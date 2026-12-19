@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary · Kubernetes Labs</title>
+  <meta name="description" content="Plain-language definitions of Kubernetes and DevSecOps terms, from Pod and Service to SBOM and admission control, each linked to the lesson that explains it.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/reference/glossary.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Glossary · Kubernetes Labs">
+  <meta property="og:description" content="Plain-language definitions of Kubernetes and DevSecOps terms, from Pod and Service to SBOM and admission control, each linked to the lesson that explains it.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/reference/glossary.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Glossary · Kubernetes Labs">
+  <meta name="twitter:description" content="Plain-language definitions of Kubernetes and DevSecOps terms, from Pod and Service to SBOM and admission control, each linked to the lesson that explains it.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Glossary · Kubernetes Labs","description":"Plain-language definitions of Kubernetes and DevSecOps terms, from Pod and Service to SBOM and admission control, each linked to the lesson that explains it.","url":"https://bishalchapagain123.com.np/learn/kubernetes/reference/glossary.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-reference"},{"@type":"ListItem","position":3,"name":"Glossary","item":"https://bishalchapagain123.com.np/learn/kubernetes/reference/glossary.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-page="reference" data-ref="glossary" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../reference/glossary.html" data-ref-link="glossary" aria-current="page"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#letter-a" data-toc-for="letter-a">A</a></li><li><a href="#letter-c" data-toc-for="letter-c">C</a></li><li><a href="#letter-d" data-toc-for="letter-d">D</a></li><li><a href="#letter-e" data-toc-for="letter-e">E</a></li><li><a href="#letter-f" data-toc-for="letter-f">F</a></li><li><a href="#letter-g" data-toc-for="letter-g">G</a></li><li><a href="#letter-h" data-toc-for="letter-h">H</a></li><li><a href="#letter-i" data-toc-for="letter-i">I</a></li><li><a href="#letter-j" data-toc-for="letter-j">J</a></li><li><a href="#letter-k" data-toc-for="letter-k">K</a></li><li><a href="#letter-l" data-toc-for="letter-l">L</a></li><li><a href="#letter-m" data-toc-for="letter-m">M</a></li><li><a href="#letter-n" data-toc-for="letter-n">N</a></li><li><a href="#letter-o" data-toc-for="letter-o">O</a></li><li><a href="#letter-p" data-toc-for="letter-p">P</a></li><li><a href="#letter-q" data-toc-for="letter-q">Q</a></li><li><a href="#letter-r" data-toc-for="letter-r">R</a></li><li><a href="#letter-s" data-toc-for="letter-s">S</a></li><li><a href="#letter-t" data-toc-for="letter-t">T</a></li><li><a href="#letter-u" data-toc-for="letter-u">U</a></li><li><a href="#letter-v" data-toc-for="letter-v">V</a></li></ol></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="reference">
+    <header class="page-head">
+      <h1>Glossary</h1>
+      <p class="lede">Plain-language definitions of the terms used in this course, with the lesson where each one comes up. Type in the box to filter.</p>
+      <input type="search" class="filter" data-filter="#terms" placeholder="Filter terms…" aria-label="Filter glossary terms">
+    </header>
+
+    <div id="terms">
+      <section data-filter-group>
+        <h2 id="letter-a">A</h2>
+        <dl class="glossary">
+          <div data-filter-item id="access-mode"><dt>Access mode</dt><dd>How many nodes or Pods may mount a volume at once: <code>ReadWriteOnce</code> (RWO, one node), <code>ReadOnlyMany</code> (ROX), <code>ReadWriteMany</code> (RWX, many nodes) or <code>ReadWriteOncePod</code> (RWOP, one Pod). Block storage such as a cloud disk offers only the single-node modes; RWX needs a shared file system such as NFS. See <a href="../lessons/11-storage.html">Lesson 11</a>.</dd></div>
+          <div data-filter-item id="admission-controller"><dt>Admission controller</dt><dd>Built-in code or a webhook that the API server calls to change or reject an object before storing it. Pod Security Admission and ResourceQuota are built in; Kyverno is a webhook. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+          <div data-filter-item id="admission-webhook"><dt>Admission webhook</dt><dd>An HTTPS service that the API server calls with each matching request before it stores the object. A mutating webhook may change the object; a validating webhook can only allow or reject it, and mutating ones run first. They are registered as MutatingWebhookConfiguration and ValidatingWebhookConfiguration objects. Kyverno is one. See <a href="../lessons/21-security-fundamentals.html">Lesson 21</a>.</dd></div>
+          <div data-filter-item id="affinity"><dt>Affinity</dt><dd>Rules that place a Pod relative to node labels (node affinity) or to other Pods (pod affinity and anti-affinity), as a requirement or a preference. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="alertmanager"><dt>Alertmanager</dt><dd>Receives the alerts that Prometheus rules fire, groups and silences them, and sends notifications to chat, email or a paging service. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+          <div data-filter-item id="api-stability"><dt>Alpha, beta and stable APIs</dt><dd>The maturity of an API version. <code>v1alpha1</code> is off by default and may change or disappear. <code>v1beta1</code> is better tested but can still change, and new beta APIs are off by default. <code>v1</code> is stable: it keeps working across releases. See <a href="../lessons/07-declarative-yaml.html">Lesson 7</a>.</dd></div>
+          <div data-filter-item id="annotation"><dt>Annotation</dt><dd>A key/value note on an object for people and tools, such as a change cause. Unlike labels, nothing selects on annotations. See <a href="../lessons/08-namespaces-labels.html">Lesson 8</a>.</dd></div>
+          <div data-filter-item id="api-group"><dt>API group</dt><dd>The family an object kind belongs to, written before the version in <code>apiVersion</code>, as in <code>apps/v1</code>, <code>batch/v1</code> or <code>networking.k8s.io/v1</code>. The original core group has no name, so Pods and Services use plain <code>v1</code>. <code>kubectl api-versions</code> lists every group and version the cluster serves. See <a href="../lessons/07-declarative-yaml.html">Lesson 7</a>.</dd></div>
+          <div data-filter-item id="api-server"><dt>API server</dt><dd>The front door of the cluster: kubectl, controllers and kubelets all talk to it, and only it reads and writes etcd. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="apparmor"><dt>AppArmor</dt><dd>A Linux security module that limits which files and programs a process may use, through a named profile. Kubernetes sets it per container with <code>securityContext.appArmorProfile</code>; the baseline Pod Security level rejects <code>Unconfined</code>. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+          <div data-filter-item id="appproject"><dt>AppProject</dt><dd>An Argo CD object that limits what a group of Applications may do: which Git repositories they read, which clusters and namespaces they deploy to, and which kinds they may create. Every Application names one; the built-in <code>default</code> project allows everything. See <a href="../lessons/20-gitops-argocd.html">Lesson 20</a>.</dd></div>
+          <div data-filter-item id="argo-cd"><dt>Argo CD</dt><dd>A GitOps controller that keeps the cluster in sync with manifests in Git and shows where they differ. See <a href="../lessons/20-gitops-argocd.html">Lesson 20</a>.</dd></div>
+          <div data-filter-item id="attestation"><dt>Attestation and provenance</dt><dd>An attestation is a signed statement about an artefact that names it by digest, in the in-toto format. Provenance is the attestation that records how an image was built: from which source commit, by which builder, with which inputs. SBOMs and scan results can be attached the same way. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-c">C</h2>
+        <dl class="glossary">
+          <div data-filter-item id="linux-capability"><dt>Capability (Linux)</dt><dd>One of about 40 separate powers that together make up root, such as <code>NET_BIND_SERVICE</code> (bind to ports below 1024) or <code>SYS_ADMIN</code>. Containers get a default set. The restricted Pod Security level requires <code>drop: ["ALL"]</code> and allows only <code>NET_BIND_SERVICE</code> to be added back. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+          <div data-filter-item id="cni"><dt>CNI (Container Network Interface)</dt><dd>The plugin standard that wires up Pod networking. Plugins such as Calico and Cilium also enforce NetworkPolicies. See <a href="../lessons/25-network-policies.html">Lesson 25</a>.</dd></div>
+          <div data-filter-item id="configmap"><dt>ConfigMap</dt><dd>An object that holds non-secret configuration as key/value pairs, handed to Pods as environment variables or files. See <a href="../lessons/10-config-secrets.html">Lesson 10</a>.</dd></div>
+          <div data-filter-item id="container-image"><dt>Container image</dt><dd>A packaged filesystem plus a default command that a container runs, identified by a name, a tag such as <code>1.30</code>, and a content digest. See <a href="../lessons/04-pods.html">Lesson 4</a>.</dd></div>
+          <div data-filter-item id="container-runtime"><dt>Container runtime</dt><dd>The software on each node that pulls images and runs containers, such as containerd or CRI-O. The kubelet drives it through the CRI (Container Runtime Interface). minikube uses containerd by default since v1.39, so inspect containers on the node with <code>crictl</code>, not <code>docker</code>. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="context"><dt>Context</dt><dd>A named kubeconfig entry that combines a cluster, a user and a default namespace. <code>kubectl config use-context</code> switches between them. See <a href="../lessons/02-setup.html">Lesson 2</a>.</dd></div>
+          <div data-filter-item id="control-plane"><dt>Control plane</dt><dd>The components that run the cluster itself: the API server, etcd, the scheduler and the controller manager. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="controller"><dt>Controller</dt><dd>A loop that watches objects and keeps acting until the actual state matches the desired state. Deployments, Jobs and autoscalers all work this way. See <a href="../lessons/01-why-kubernetes.html">Lesson 1</a>.</dd></div>
+          <div data-filter-item id="cordon"><dt>Cordon</dt><dd>Marking a node unschedulable so no new Pods land on it. Pods already there keep running. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="cosign"><dt>Cosign</dt><dd>A Sigstore tool that signs container images and verifies their signatures and attestations. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="crd"><dt>CRD (CustomResourceDefinition)</dt><dd>Teaches the API server a new kind of object, such as an HTTPRoute or a Kyverno ValidatingPolicy. On its own a CRD only stores those objects; a controller, such as Traefik or Argo CD, watches them and acts. <code>kubectl get crd</code> lists them. See <a href="../lessons/17-gateway-api.html">Lesson 17</a>.</dd></div>
+          <div data-filter-item id="cronjob"><dt>CronJob</dt><dd>Creates a Job on a cron schedule, such as every night at 02:00. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+          <div data-filter-item id="cve"><dt>CVE (Common Vulnerabilities and Exposures)</dt><dd>A publicly catalogued security flaw with its own ID. Scanners such as Trivy list the CVEs in an image's packages. See <a href="../lessons/22-image-scanning.html">Lesson 22</a>.</dd></div>
+          <div data-filter-item id="cvss"><dt>CVSS (Common Vulnerability Scoring System)</dt><dd>A score from 0.0 to 10.0 for how severe a CVE is. Scanners turn it into a severity: CRITICAL from 9.0, HIGH from 7.0, MEDIUM from 4.0, and LOW below that. See <a href="../lessons/22-image-scanning.html">Lesson 22</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-d">D</h2>
+        <dl class="glossary">
+          <div data-filter-item id="daemonset"><dt>DaemonSet</dt><dd>Runs one copy of a Pod on every node, or every matching node. Used for agents such as kube-proxy, log shippers and Falco. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+          <div data-filter-item id="defence-in-depth"><dt>Defence in depth</dt><dd>Stacking independent security layers, such as scanning, admission policies, RBAC, NetworkPolicies and runtime detection, so that one failing layer does not expose everything. See <a href="../lessons/21-security-fundamentals.html">Lesson 21</a>.</dd></div>
+          <div data-filter-item id="deployment"><dt>Deployment</dt><dd>The standard controller for stateless apps. It keeps a number of replicas running through ReplicaSets and handles rolling updates and rollbacks. See <a href="../lessons/05-deployments.html">Lesson 5</a>.</dd></div>
+          <div data-filter-item id="desired-state"><dt>Desired state</dt><dd>What you declare in a manifest; controllers work to make the cluster match it. See <a href="../lessons/01-why-kubernetes.html">Lesson 1</a>.</dd></div>
+          <div data-filter-item id="downward-api"><dt>Downward API</dt><dd>A way for a container to learn about its own Pod without calling the API server. Environment variables can read fields such as <code>metadata.name</code>, <code>metadata.namespace</code>, <code>status.podIP</code> or <code>spec.nodeName</code> through <code>fieldRef</code>, and its own requests and limits through <code>resourceFieldRef</code>. A <code>downwardAPI</code> volume can also show labels and annotations as files. See <a href="../lessons/10-config-secrets.html">Lesson 10</a>.</dd></div>
+          <div data-filter-item id="drain"><dt>Drain</dt><dd>Cordoning a node and evicting its Pods, so their controllers recreate them elsewhere before maintenance. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="drift"><dt>Drift</dt><dd>A difference between the live cluster and what Git says it should be. GitOps tools detect and can undo it. See <a href="../lessons/20-gitops-argocd.html">Lesson 20</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-e">E</h2>
+        <dl class="glossary">
+          <div data-filter-item id="east-west"><dt>East-west and north-south traffic</dt><dd>East-west traffic flows between workloads inside the cluster; north-south traffic enters or leaves it, for example through a Gateway. NetworkPolicies control east-west traffic. See <a href="../lessons/25-network-policies.html">Lesson 25</a>.</dd></div>
+          <div data-filter-item id="ebpf"><dt>eBPF</dt><dd>A Linux kernel technology for running small, safe programs inside the kernel. Falco uses it to watch system calls, Cilium to run Pod networking. See <a href="../lessons/28-runtime-falco.html">Lesson 28</a>.</dd></div>
+          <div data-filter-item id="endpoints"><dt>Endpoints</dt><dd>The original v1 API object listing the Pod IPs behind a Service, one object per Service. It is deprecated since v1.33 and cannot represent more than 1,000 endpoints; <code>kubectl get endpoints</code> still works but prints a warning. See <a href="#endpointslice">EndpointSlice</a> and <a href="../lessons/06-services.html">Lesson 6</a>.</dd></div>
+          <div data-filter-item id="endpointslice"><dt>EndpointSlice</dt><dd>The Pod IPs and ports behind a Service, with each one's readiness (Ready, Serving, Terminating conditions), kept up to date by Kubernetes. A Service usually has one or more slices, found with <code>kubectl get endpointslices -l kubernetes.io/service-name=NAME</code>. It replaces the Endpoints API, deprecated since v1.33. See <a href="../lessons/06-services.html">Lesson 6</a>.</dd></div>
+          <div data-filter-item id="etcd"><dt>etcd</dt><dd>The key/value database where the cluster stores every object. Only the API server talks to it. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="eviction"><dt>Eviction</dt><dd>Removing a Pod from its node on purpose: by the kubelet when the node runs short of memory or disk, or by <code>kubectl drain</code> through the eviction API, which respects PodDisruptionBudgets. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+          <div data-filter-item id="exporter"><dt>Exporter</dt><dd>A small adapter that exposes a system's metrics in the format Prometheus scrapes. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-f">F</h2>
+        <dl class="glossary">
+          <div data-filter-item id="falco"><dt>Falco</dt><dd>A runtime security tool that watches system calls on every node and alerts on suspicious behaviour, such as a shell opening in a container. See <a href="../lessons/28-runtime-falco.html">Lesson 28</a>.</dd></div>
+          <div data-filter-item id="fulcio"><dt>Fulcio</dt><dd>Sigstore's certificate authority. It issues short-lived signing certificates tied to an OIDC identity, enabling keyless signing. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-g">G</h2>
+        <dl class="glossary">
+          <div data-filter-item id="gateway-api"><dt>Gateway API</dt><dd>The modern API for routing outside traffic into a cluster, split by role into GatewayClass, Gateway and HTTPRoute objects. It succeeds Ingress. See <a href="../lessons/17-gateway-api.html">Lesson 17</a>.</dd></div>
+          <div data-filter-item id="gatewayclass"><dt>GatewayClass and Gateway</dt><dd>A GatewayClass names the controller, such as Traefik, that implements Gateways. A Gateway is one entry point into the cluster: its listeners set the port, protocol and optional hostname. The platform team usually owns both. See <a href="../lessons/17-gateway-api.html">Lesson 17</a>.</dd></div>
+          <div data-filter-item id="gitops"><dt>GitOps</dt><dd>Running a cluster by changing Git: a controller inside the cluster pulls the desired state from a repository and applies it. See <a href="../lessons/20-gitops-argocd.html">Lesson 20</a>.</dd></div>
+          <div data-filter-item id="grafana"><dt>Grafana</dt><dd>A dashboard tool, usually reading from Prometheus. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-h">H</h2>
+        <dl class="glossary">
+          <div data-filter-item id="headless-service"><dt>Headless Service</dt><dd>A Service with <code>clusterIP: None</code>: no virtual IP, but a DNS record for each Pod, such as <code>web-0.web</code>. StatefulSets use one. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+          <div data-filter-item id="helm"><dt>Helm</dt><dd>The Kubernetes package manager: it installs, upgrades and rolls back applications as releases. See <a href="../lessons/18-helm.html">Lesson 18</a>.</dd></div>
+          <div data-filter-item id="helm-chart"><dt>Helm chart, release and values</dt><dd>A chart is a versioned package of templates, a release is one installed copy of a chart, and values are the settings you pass in. See <a href="../lessons/18-helm.html">Lesson 18</a>.</dd></div>
+          <div data-filter-item id="hpa"><dt>HPA (HorizontalPodAutoscaler)</dt><dd>Adds or removes replicas based on metrics such as CPU utilisation, measured against the containers' requests. See <a href="../lessons/12-probes-autoscaling.html">Lesson 12</a>.</dd></div>
+          <div data-filter-item id="httproute"><dt>HTTPRoute</dt><dd>A Gateway API object that sends HTTP requests to Services by hostname, path or header, optionally split by weight. It attaches to a Gateway through <code>parentRefs</code> and is usually owned by the app team. See <a href="../lessons/17-gateway-api.html">Lesson 17</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-i">I</h2>
+        <dl class="glossary">
+          <div data-filter-item id="ingress"><dt>Ingress</dt><dd>The older API for HTTP routing into a cluster. It still works but is frozen; the Gateway API replaces it. The community Ingress-NGINX controller was retired in March 2026 and is no longer patched. See <a href="../lessons/17-gateway-api.html">Lesson 17</a>.</dd></div>
+          <div data-filter-item id="init-container"><dt>Init container</dt><dd>A container that runs to completion before a Pod's app containers start, for setup such as a database migration. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-j">J</h2>
+        <dl class="glossary">
+          <div data-filter-item id="job"><dt>Job</dt><dd>Runs Pods until a set number of them finish successfully, then stops. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-k">K</h2>
+        <dl class="glossary">
+          <div data-filter-item id="kubeconfig"><dt>kubeconfig</dt><dd>The file, usually <code>~/.kube/config</code>, that tells kubectl which clusters exist, how to log in and which context to use. See <a href="../lessons/02-setup.html">Lesson 2</a>.</dd></div>
+          <div data-filter-item id="kubectl"><dt>kubectl</dt><dd>The command-line client for the Kubernetes API. See <a href="../lessons/02-setup.html">Lesson 2</a>.</dd></div>
+          <div data-filter-item id="kubelet"><dt>kubelet</dt><dd>The agent on every node that starts the containers of the Pods scheduled there, runs their probes and reports their status. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="kube-prometheus-stack"><dt>kube-prometheus-stack</dt><dd>A Helm chart that installs a full monitoring setup in one release: the Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter and kube-state-metrics, with ready-made alert rules and dashboards. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+          <div data-filter-item id="kube-proxy"><dt>kube-proxy</dt><dd>The per-node component that programs the network rules sending Service traffic to Pods. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="kustomize"><dt>Kustomize</dt><dd>A tool built into kubectl that combines plain YAML without templates. A base folder holds shared manifests, and each overlay, such as one per environment, patches them. <code>kubectl kustomize DIR</code> prints the result and <code>kubectl apply -k DIR</code> applies it. See <a href="../lessons/20-gitops-argocd.html">Lesson 20</a>.</dd></div>
+          <div data-filter-item id="kyverno"><dt>Kyverno</dt><dd>A policy engine that runs as an admission webhook and validates, changes, generates or deletes objects, and verifies image signatures, using policies written in YAML with CEL expressions (ValidatingPolicy, MutatingPolicy and related kinds). See <a href="../lessons/26-kyverno.html">Lesson 26</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-l">L</h2>
+        <dl class="glossary">
+          <div data-filter-item id="label"><dt>Label</dt><dd>A key/value tag on an object, such as <code>app=web</code>. Selectors find objects by their labels. See <a href="../lessons/08-namespaces-labels.html">Lesson 8</a>.</dd></div>
+          <div data-filter-item id="least-privilege"><dt>Least privilege</dt><dd>Giving each user and workload only the permissions its job needs, and nothing more, so a stolen credential can do little damage. See <a href="../lessons/24-rbac.html">Lesson 24</a>.</dd></div>
+          <div data-filter-item id="limitrange"><dt>LimitRange</dt><dd>A namespace object that fills in default requests and limits for containers, and can set minimum and maximum values. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+          <div data-filter-item id="loki-tempo"><dt>Loki and Tempo</dt><dd>Grafana Labs' storage back ends for logs (Loki) and traces (Tempo). Grafana queries them next to Prometheus metrics, so one screen can show all three signals. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-m">M</h2>
+        <dl class="glossary">
+          <div data-filter-item id="manifest"><dt>Manifest</dt><dd>A YAML file describing the objects you want, applied with <code>kubectl apply -f</code>. See <a href="../lessons/07-declarative-yaml.html">Lesson 7</a>.</dd></div>
+          <div data-filter-item id="maxsurge-maxunavailable"><dt>maxSurge and maxUnavailable</dt><dd>The two settings that pace a rolling update. <code>maxSurge</code> is how many extra Pods may exist above the replica count; <code>maxUnavailable</code> is how many may be missing. Both default to 25%. See <a href="../lessons/09-rolling-updates.html">Lesson 9</a>.</dd></div>
+          <div data-filter-item id="metrics-server"><dt>metrics-server</dt><dd>A lightweight add-on that collects current CPU and memory usage for <code>kubectl top</code> and the HPA. See <a href="../lessons/12-probes-autoscaling.html">Lesson 12</a>.</dd></div>
+          <div data-filter-item id="minikube"><dt>Minikube</dt><dd>A tool that runs a real Kubernetes cluster on your own machine. The labs in this course simulate one. See <a href="../lessons/02-setup.html">Lesson 2</a>.</dd></div>
+          <div data-filter-item id="minreadyseconds"><dt>minReadySeconds</dt><dd>How long a new Pod must stay Ready before its Deployment counts it as available and moves on to the next one. The default is 0. A few seconds catches apps that report ready and then crash. StatefulSets and DaemonSets have the same field. See <a href="../lessons/09-rolling-updates.html">Lesson 9</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-n">N</h2>
+        <dl class="glossary">
+          <div data-filter-item id="namespace"><dt>Namespace</dt><dd>A named space inside a cluster that groups objects and scopes their names. RBAC, quotas and NetworkPolicies attach to namespaces. See <a href="../lessons/08-namespaces-labels.html">Lesson 8</a>.</dd></div>
+          <div data-filter-item id="networkpolicy"><dt>NetworkPolicy</dt><dd>A firewall rule for Pods: it selects Pods by label and allows specific incoming and outgoing traffic. The CNI plugin enforces it. See <a href="../lessons/25-network-policies.html">Lesson 25</a>.</dd></div>
+          <div data-filter-item id="node"><dt>Node</dt><dd>A machine, virtual or physical, that runs Pods. See <a href="../lessons/03-architecture.html">Lesson 3</a>.</dd></div>
+          <div data-filter-item id="nodeselector"><dt>nodeSelector</dt><dd>A Pod field that limits it to nodes carrying all the listed labels. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-o">O</h2>
+        <dl class="glossary">
+          <div data-filter-item id="oci"><dt>OCI (Open Container Initiative)</dt><dd>The open standards for container images and registries that almost every registry follows. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="oidc"><dt>OIDC (OpenID Connect)</dt><dd>A standard for proving who you are with an existing account, such as GitHub or Google. Keyless signing relies on it. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="oomkilled"><dt>OOMKilled</dt><dd>The reason given when the kernel kills a container for using more memory than its limit. The exit code is 137. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+          <div data-filter-item id="opentelemetry"><dt>OpenTelemetry</dt><dd>An open standard, with SDKs and a collector, that applications use to produce metrics, logs and traces in one format and send them to any back end. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+          <div data-filter-item id="operator"><dt>Operator</dt><dd>A controller plus its own CRDs that manages one application the way a human operator would, such as the Prometheus operator. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-p">P</h2>
+        <dl class="glossary">
+          <div data-filter-item id="persistentvolume"><dt>PersistentVolume and PersistentVolumeClaim</dt><dd>A PersistentVolume (PV) is a piece of storage. A PersistentVolumeClaim (PVC) is a request for storage that a Pod mounts, usually provisioned automatically through a StorageClass. See <a href="../lessons/11-storage.html">Lesson 11</a>.</dd></div>
+          <div data-filter-item id="pod"><dt>Pod</dt><dd>The smallest thing Kubernetes runs: one or more containers that share an IP address and volumes. See <a href="../lessons/04-pods.html">Lesson 4</a>.</dd></div>
+          <div data-filter-item id="poddisruptionbudget"><dt>PodDisruptionBudget</dt><dd>A limit on how many of an app's Pods may be taken down on purpose at once, for example during a drain. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="pod-security"><dt>Pod Security Standards</dt><dd>Three built-in security levels for Pods (privileged, baseline and restricted), enforced per namespace by Pod Security Admission. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+          <div data-filter-item id="policyexception"><dt>PolicyException</dt><dd>A Kyverno object that exempts named resources from named policies, so one workload can be let through without weakening the rule for everyone else. See <a href="../lessons/26-kyverno.html">Lesson 26</a>.</dd></div>
+          <div data-filter-item id="policyreport"><dt>PolicyReport</dt><dd>An object in which Kyverno records which resources in a namespace pass or fail each policy, including policies in Audit mode. <code>kubectl get policyreport -A</code> lists them. See <a href="../lessons/26-kyverno.html">Lesson 26</a>.</dd></div>
+          <div data-filter-item id="probe"><dt>Probe</dt><dd>A health check the kubelet runs against a container: liveness restarts it when it fails, readiness sends it traffic only when it passes, and startup gives slow apps time to boot. See <a href="../lessons/12-probes-autoscaling.html">Lesson 12</a>.</dd></div>
+          <div data-filter-item id="prometheus"><dt>Prometheus</dt><dd>A time-series database that scrapes metrics from targets, stores them and answers PromQL queries. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+          <div data-filter-item id="promql"><dt>PromQL</dt><dd>Prometheus's query language, for example <code>rate(http_requests_total[5m])</code> for requests per second. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-q">Q</h2>
+        <dl class="glossary">
+          <div data-filter-item id="qos-class"><dt>QoS class</dt><dd>Guaranteed, Burstable or BestEffort. Kubernetes derives it from a Pod's requests and limits, and uses it to decide which Pods to evict first when a node runs out of memory. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+          <div data-filter-item id="quantity"><dt>Quantity (CPU and memory units)</dt><dd>How Kubernetes writes amounts of CPU and memory. CPU is counted in cores: <code>1</code> is one core or vCPU, and <code>500m</code> equals <code>0.5</code>. Memory is in bytes: <code>Mi</code> and <code>Gi</code> are powers of 1,024, while <code>M</code> and <code>G</code> are powers of 1,000, so <code>256M</code> is about 5% less than <code>256Mi</code>. A lowercase <code>m</code> on memory means thousandths of a byte, a common typo. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-r">R</h2>
+        <dl class="glossary">
+          <div data-filter-item id="rbac"><dt>RBAC (role-based access control)</dt><dd>Kubernetes' permission system: Roles and ClusterRoles list allowed verbs on resources, and bindings grant them to users, groups and ServiceAccounts. See <a href="../lessons/24-rbac.html">Lesson 24</a>.</dd></div>
+          <div data-filter-item id="reclaim-policy"><dt>Reclaim policy</dt><dd>What happens to a PersistentVolume when its claim is deleted. <code>Delete</code> removes the volume and its data. <code>Retain</code> keeps them, and the PV turns <code>Released</code>: no new claim can bind to it until an administrator clears its old claim reference. See <a href="../lessons/11-storage.html">Lesson 11</a>.</dd></div>
+          <div data-filter-item id="rekor"><dt>Rekor</dt><dd>Sigstore's public, tamper-evident log of signatures. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="replicaset"><dt>ReplicaSet</dt><dd>Keeps a set number of identical Pods running. Deployments create and manage ReplicaSets for you. See <a href="../lessons/05-deployments.html">Lesson 5</a>.</dd></div>
+          <div data-filter-item id="requests-limits"><dt>Requests and limits</dt><dd>A request is the CPU or memory a container is promised, which the scheduler reserves on a node. A limit is the ceiling the kernel enforces: CPU is throttled, memory is OOMKilled. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+          <div data-filter-item id="resourcequota"><dt>ResourceQuota</dt><dd>A budget for a namespace that caps total requests, limits and object counts. See <a href="../lessons/13-resources-quotas.html">Lesson 13</a>.</dd></div>
+          <div data-filter-item id="role"><dt>Role and ClusterRole</dt><dd>RBAC objects listing permissions within one namespace (Role) or across the cluster (ClusterRole). A RoleBinding or ClusterRoleBinding grants them. See <a href="../lessons/24-rbac.html">Lesson 24</a>.</dd></div>
+          <div data-filter-item id="rolling-update"><dt>Rolling update</dt><dd>Replacing a Deployment's Pods a few at a time, so the app stays available. See <a href="../lessons/09-rolling-updates.html">Lesson 9</a>.</dd></div>
+          <div data-filter-item id="rollout-revision"><dt>Rollout and revision</dt><dd>A rollout is the process of moving a Deployment to a new Pod template. Each template change creates a new ReplicaSet, which is one revision. <code>kubectl rollout history</code> lists revisions, and <code>kubectl rollout undo</code> scales an older ReplicaSet back up. See <a href="../lessons/09-rolling-updates.html">Lesson 9</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-s">S</h2>
+        <dl class="glossary">
+          <div data-filter-item id="sarif"><dt>SARIF</dt><dd>Static Analysis Results Interchange Format: a JSON standard for findings from scanners and linters. Code-hosting platforms such as GitHub import it to show results next to the code. <code>trivy image --format sarif</code> writes it. See <a href="../lessons/22-image-scanning.html">Lesson 22</a>.</dd></div>
+          <div data-filter-item id="sbom"><dt>SBOM (software bill of materials)</dt><dd>An inventory of every package inside an image, with versions and licences, in a standard format: CycloneDX or SPDX. Trivy and Syft can write both. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="scheduler"><dt>Scheduler</dt><dd>The control-plane component that picks a node for each new Pod, based on requests, labels, taints and affinity. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="seccomp"><dt>Seccomp</dt><dd>A Linux filter on the system calls a process may make. <code>RuntimeDefault</code> applies the container runtime's profile, which blocks calls containers rarely need. The restricted Pod Security level requires <code>RuntimeDefault</code> or a <code>Localhost</code> profile. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+          <div data-filter-item id="secret"><dt>Secret</dt><dd>An object for sensitive values such as passwords and tokens. Its data is only base64-encoded, so protect it with RBAC and encryption at rest. See <a href="../lessons/10-config-secrets.html">Lesson 10</a>.</dd></div>
+          <div data-filter-item id="secret-types"><dt>Secret types</dt><dd>The <code>type</code> field of a Secret, which tells Kubernetes which keys to expect. <code>Opaque</code>, the default, takes any keys. Others include <code>kubernetes.io/tls</code> (<code>tls.crt</code> and <code>tls.key</code>), <code>kubernetes.io/dockerconfigjson</code> (registry credentials), <code>kubernetes.io/basic-auth</code> and <code>kubernetes.io/ssh-auth</code>. See <a href="../lessons/10-config-secrets.html">Lesson 10</a>.</dd></div>
+          <div data-filter-item id="securitycontext"><dt>securityContext</dt><dd>The Pod and container settings for how processes run: user and group IDs, <code>runAsNonRoot</code>, privilege escalation, capabilities, seccomp and a read-only root filesystem. A value set on a container overrides the same field set on the Pod. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+          <div data-filter-item id="selector"><dt>Selector</dt><dd>A query over labels, such as <code>app=web</code> or <code>env in (dev,prod)</code>, that Services, controllers and kubectl use to find objects. See <a href="../lessons/08-namespaces-labels.html">Lesson 8</a>.</dd></div>
+          <div data-filter-item id="service"><dt>Service</dt><dd>A stable virtual IP and DNS name that load-balances across a changing set of Pods. Types include ClusterIP, NodePort and LoadBalancer. See <a href="../lessons/06-services.html">Lesson 6</a>.</dd></div>
+          <div data-filter-item id="serviceaccount"><dt>ServiceAccount</dt><dd>The identity a Pod uses when it talks to the API server. See <a href="../lessons/24-rbac.html">Lesson 24</a>.</dd></div>
+          <div data-filter-item id="servicemonitor"><dt>ServiceMonitor</dt><dd>A Prometheus Operator object that tells Prometheus what to scrape: it selects Services by label and names the port and path. Prometheus only picks up ServiceMonitors that carry the label it looks for, <code>release: kps</code> in this course. See <a href="../lessons/19-observability.html">Lesson 19</a>.</dd></div>
+          <div data-filter-item id="shift-left"><dt>Shift left</dt><dd>Moving security checks earlier in the delivery process, for example scanning images in CI, where a problem is cheaper to fix than in production. See <a href="../lessons/21-security-fundamentals.html">Lesson 21</a>.</dd></div>
+          <div data-filter-item id="sidecar"><dt>Sidecar</dt><dd>A helper container that runs beside the app in the same Pod, such as a log shipper or a proxy. Native sidecars are init containers with <code>restartPolicy: Always</code>, started before the app and stopped after it. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+          <div data-filter-item id="sigstore"><dt>Sigstore</dt><dd>The open-source project behind Cosign, Fulcio and Rekor, for signing and verifying software. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="slsa"><dt>SLSA (Supply-chain Levels for Software Artifacts)</dt><dd>A framework of levels for trusting how software was produced. Its Build track asks for provenance at L1, provenance signed by a hosted build platform at L2, and a hardened, isolated build at L3. A level is named with its track, as in "Build L3". See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="statefulset"><dt>StatefulSet</dt><dd>A controller for Pods that need stable names, DNS records and their own storage, such as database replicas. See <a href="../lessons/15-workload-types.html">Lesson 15</a>.</dd></div>
+          <div data-filter-item id="storageclass"><dt>StorageClass</dt><dd>Describes a kind of storage and the provisioner, usually a CSI driver, that creates volumes for claims. Minikube's default is <code>standard</code>. See <a href="../lessons/11-storage.html">Lesson 11</a>.</dd></div>
+          <div data-filter-item id="supply-chain-security"><dt>Supply-chain security</dt><dd>Making sure what runs in the cluster is exactly what your pipeline built and checked: scanning, signing, SBOMs and verification. See <a href="../lessons/27-supply-chain.html">Lesson 27</a>.</dd></div>
+          <div data-filter-item id="sync"><dt>Sync, prune and self-heal</dt><dd>Argo CD terms. A sync applies what Git says to the cluster. Prune deletes objects that were removed from Git. Self-heal undoes manual changes made to the cluster. Prune and self-heal are off unless the Application turns them on. See <a href="../lessons/20-gitops-argocd.html">Lesson 20</a>.</dd></div>
+          <div data-filter-item id="syscall"><dt>System call (syscall)</dt><dd>A request from a program to the Linux kernel, for example to open a file, start a process or make a network connection. Seccomp filters them and Falco watches them. See <a href="../lessons/28-runtime-falco.html">Lesson 28</a>.</dd></div>
+          <div data-filter-item id="system-masters"><dt><code>system:masters</code></dt><dd>A built-in group whose members bypass RBAC completely. Deleting bindings cannot remove their access; only an expiring certificate or a new cluster CA can. Any certificate in this group works like a root password. See <a href="../lessons/24-rbac.html">Lesson 24</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-t">T</h2>
+        <dl class="glossary">
+          <div data-filter-item id="taint"><dt>Taint</dt><dd>A mark on a node that repels Pods without a matching toleration, with the effect NoSchedule, PreferNoSchedule or NoExecute. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="toleration"><dt>Toleration</dt><dd>A Pod setting that allows, but does not force, the Pod onto nodes with a matching taint. See <a href="../lessons/14-scheduling.html">Lesson 14</a>.</dd></div>
+          <div data-filter-item id="traefik"><dt>Traefik</dt><dd>A reverse proxy, used in this course as the Gateway API controller and as an example Helm chart. See <a href="../lessons/17-gateway-api.html">Lesson 17</a>.</dd></div>
+          <div data-filter-item id="trivy"><dt>Trivy</dt><dd>An open-source scanner for vulnerabilities, misconfigurations and leaked secrets, which can also produce SBOMs. See <a href="../lessons/22-image-scanning.html">Lesson 22</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-u">U</h2>
+        <dl class="glossary">
+          <div data-filter-item id="user-namespace"><dt>User namespace</dt><dd>A Linux feature that maps user IDs inside a container to different, unprivileged IDs on the node. With <code>hostUsers: false</code> in the Pod spec, root inside the container is not root on the host. See <a href="../lessons/23-pod-security.html">Lesson 23</a>.</dd></div>
+        </dl>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="letter-v">V</h2>
+        <dl class="glossary">
+          <div data-filter-item id="validatingadmissionpolicy"><dt>ValidatingAdmissionPolicy</dt><dd>A built-in admission check whose rules are CEL expressions evaluated inside the API server, with no webhook to run. A ValidatingAdmissionPolicyBinding applies it to chosen resources. It is stable since v1.30. See <a href="../lessons/26-kyverno.html">Lesson 26</a>.</dd></div>
+          <div data-filter-item id="vex"><dt>VEX (Vulnerability Exploitability eXchange)</dt><dd>A statement from a software supplier that says whether a product is really affected by a CVE. Trivy reads VEX documents with <code>--vex</code> and hides findings marked not affected. See <a href="../lessons/22-image-scanning.html">Lesson 22</a>.</dd></div>
+          <div data-filter-item id="volume"><dt>Volume</dt><dd>Storage mounted into a Pod's containers: an emptyDir that lives as long as the Pod, a ConfigMap or Secret shown as files, or a PersistentVolumeClaim. See <a href="../lessons/11-storage.html">Lesson 11</a>.</dd></div>
+          <div data-filter-item id="volumesnapshot"><dt>VolumeSnapshot</dt><dd>A point-in-time copy of a PersistentVolumeClaim, taken by a CSI driver that supports snapshots. A new PVC can be restored from it through <code>spec.dataSource</code>. A VolumeSnapshotClass names the driver. See <a href="../lessons/11-storage.html">Lesson 11</a>.</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#letter-a" data-toc-for="letter-a">A</a></li><li><a href="#letter-c" data-toc-for="letter-c">C</a></li><li><a href="#letter-d" data-toc-for="letter-d">D</a></li><li><a href="#letter-e" data-toc-for="letter-e">E</a></li><li><a href="#letter-f" data-toc-for="letter-f">F</a></li><li><a href="#letter-g" data-toc-for="letter-g">G</a></li><li><a href="#letter-h" data-toc-for="letter-h">H</a></li><li><a href="#letter-i" data-toc-for="letter-i">I</a></li><li><a href="#letter-j" data-toc-for="letter-j">J</a></li><li><a href="#letter-k" data-toc-for="letter-k">K</a></li><li><a href="#letter-l" data-toc-for="letter-l">L</a></li><li><a href="#letter-m" data-toc-for="letter-m">M</a></li><li><a href="#letter-n" data-toc-for="letter-n">N</a></li><li><a href="#letter-o" data-toc-for="letter-o">O</a></li><li><a href="#letter-p" data-toc-for="letter-p">P</a></li><li><a href="#letter-q" data-toc-for="letter-q">Q</a></li><li><a href="#letter-r" data-toc-for="letter-r">R</a></li><li><a href="#letter-s" data-toc-for="letter-s">S</a></li><li><a href="#letter-t" data-toc-for="letter-t">T</a></li><li><a href="#letter-u" data-toc-for="letter-u">U</a></li><li><a href="#letter-v" data-toc-for="letter-v">V</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

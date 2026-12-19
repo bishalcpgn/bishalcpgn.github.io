@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Least-privilege RBAC · Kubernetes Labs</title>
+  <meta name="description" content="How RBAC decides who may do what, how ServiceAccounts, Roles and RoleBindings fit together, and how kubectl auth can-i tests a boundary.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/24-rbac.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Least-privilege RBAC · Kubernetes Labs">
+  <meta property="og:description" content="How RBAC decides who may do what, how ServiceAccounts, Roles and RoleBindings fit together, and how kubectl auth can-i tests a boundary.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/24-rbac.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Least-privilege RBAC · Kubernetes Labs">
+  <meta name="twitter:description" content="How RBAC decides who may do what, how ServiceAccounts, Roles and RoleBindings fit together, and how kubectl auth can-i tests a boundary.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Least-privilege RBAC","description":"How RBAC decides who may do what, how ServiceAccounts, Roles and RoleBindings fit together, and how kubectl auth can-i tests a boundary.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/24-rbac.html","educationalLevel":"Intermediate","timeRequired":"PT16M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How RBAC decides who may do what, how ServiceAccounts, Roles and RoleBindings fit together, and how kubectl auth can-i tests a boundary.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"DevSecOps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-security"},{"@type":"ListItem","position":3,"name":"Least-privilege RBAC","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/24-rbac.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="rbac" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/24-rbac.html" data-lesson-link="rbac" aria-current="page"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#how-rbac-works" data-toc-for="how-rbac-works">How RBAC decides</a></li><li><a href="#rbac-objects" data-toc-for="rbac-objects">The four RBAC objects</a></li><li><a href="#rules" data-toc-for="rules">Reading a rule</a></li><li><a href="#service-accounts" data-toc-for="service-accounts">ServiceAccounts and their tokens</a></li><li><a href="#privilege-escalation" data-toc-for="privilege-escalation">Permissions that are stronger than they look</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: least privilege for a dashboard</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+    <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Least-privilege RBAC</h1>
+      <ul class="goals goals--learn">
+        <li>What RBAC is and how it decides yes or no</li>
+        <li>How ServiceAccounts, Roles and RoleBindings fit together</li>
+        <li>Which permissions are more dangerous than they look</li>
+        <li>How a Pod's API token can be removed when it is not needed</li>
+        <li>How permissions are tested with <code>kubectl auth can-i</code>, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="how-rbac-works">
+      <h2>How RBAC decides</h2>
+      <p>Every kubectl command becomes a request to the API server. Before acting, the API server checks whether the caller is allowed. <strong>Role-Based Access Control</strong>, or <strong>RBAC</strong>, answers that question with yes or no.</p>
+      <p>Each request has three parts: a <strong>subject</strong> (who is asking), a <strong>verb</strong> (the action, such as <code>get</code> or <code>delete</code>) and a <strong>resource</strong> (the kind of object, such as <code>pods</code>).</p>
+      <p>The answer starts as no. Roles only add permissions, and RBAC has no deny rules. A subject may do whatever all of its bindings allow together. <strong>Least privilege</strong> means each subject gets exactly the permissions its job needs, and nothing more.</p>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop runs a small dashboard that shows which storefront and checkout Pods are running. The dashboard only needs to read Pods in the <code>shop</code> namespace. Deleting Pods or reading the payments Secrets is not part of its job, so RBAC grants neither.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Subject</dt><dd>Who makes a request: a user, a group or a ServiceAccount.</dd></div>
+        <div><dt>ServiceAccount</dt><dd>A Kubernetes object that gives Pods an identity of their own.</dd></div>
+        <div><dt>Role</dt><dd>A list of allowed verbs on resources inside one namespace.</dd></div>
+        <div><dt>RoleBinding</dt><dd>The link that grants a Role to one or more subjects.</dd></div>
+        <div><dt>Least privilege</dt><dd>Giving each subject only the permissions its job needs.</dd></div>
+      </dl>
+    </section>
+
+    <section id="rbac-objects">
+      <h2>The four RBAC objects</h2>
+      <p>Roles and RoleBindings work inside one namespace. ClusterRoles and ClusterRoleBindings work across the whole cluster.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 300" role="img" aria-labelledby="rbac-title">
+          <title id="rbac-title">Subjects get Roles through RoleBindings, and ClusterRoles through ClusterRoleBindings</title>
+          <defs>
+            <marker id="rbac-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+          </defs>
+          <rect class="muted" x="228" y="16" width="396" height="124" rx="12"/>
+          <text class="muted" x="244" y="40" text-anchor="start">namespace: shop</text>
+          <line x1="168" y1="124" x2="244" y2="92" marker-end="url(#rbac-arrow)"/>
+          <line x1="168" y1="182" x2="244" y2="220" marker-end="url(#rbac-arrow)"/>
+          <line x1="404" y1="84" x2="454" y2="84" marker-end="url(#rbac-arrow)"/>
+          <line x1="404" y1="224" x2="454" y2="224" marker-end="url(#rbac-arrow)"/>
+          <line class="muted" x1="380" y1="112" x2="470" y2="194" marker-end="url(#rbac-arrow)"/>
+          <text class="muted" x="448" y="160">or</text>
+          <g class="hotspot" data-hotspot="subjects" tabindex="0" role="button" aria-label="Subjects">
+            <rect x="16" y="82" width="152" height="140" rx="10"/>
+            <text x="92" y="112">Subjects</text>
+            <text class="muted" x="92" y="142">User</text>
+            <text class="muted" x="92" y="168">Group</text>
+            <text class="muted" x="92" y="194">ServiceAccount</text>
+          </g>
+          <g class="hotspot" data-hotspot="rolebinding" tabindex="0" role="button" aria-label="RoleBinding">
+            <rect x="246" y="56" width="158" height="56" rx="10"/>
+            <text x="325" y="89">RoleBinding</text>
+          </g>
+          <g class="hotspot" data-hotspot="role" tabindex="0" role="button" aria-label="Role">
+            <rect x="456" y="56" width="152" height="56" rx="10"/>
+            <text x="532" y="89">Role</text>
+          </g>
+          <g class="hotspot" data-hotspot="clusterrolebinding" tabindex="0" role="button" aria-label="ClusterRoleBinding">
+            <rect x="246" y="196" width="158" height="56" rx="10"/>
+            <text x="325" y="229">ClusterRoleBinding</text>
+          </g>
+          <g class="hotspot" data-hotspot="clusterrole" tabindex="0" role="button" aria-label="ClusterRole">
+            <rect x="456" y="196" width="152" height="56" rx="10"/>
+            <text x="532" y="229">ClusterRole</text>
+          </g>
+          <text class="muted" x="427" y="282">applies in every namespace</text>
+        </svg>
+        <div class="hotspot-info" data-for="subjects" hidden>
+          <h3>Subjects</h3><p>Users and groups come from client certificates or an outside identity provider. Kubernetes keeps no list of users. ServiceAccounts are Kubernetes objects that give Pods an identity.</p>
+        </div>
+        <div class="hotspot-info" data-for="rolebinding" hidden>
+          <h3>RoleBinding</h3><p>Grants a Role to subjects inside one namespace. It can also point at a ClusterRole such as <code>view</code>, which then applies only in that namespace.</p>
+        </div>
+        <div class="hotspot-info" data-for="role" hidden>
+          <h3>Role</h3><p>A list of rules that applies inside one namespace. Most application permissions live here.</p>
+        </div>
+        <div class="hotspot-info" data-for="clusterrolebinding" hidden>
+          <h3>ClusterRoleBinding</h3><p>Grants a ClusterRole in every namespace at once. Typical holders are cluster-wide agents such as monitoring tools.</p>
+        </div>
+        <div class="hotspot-info" data-for="clusterrole" hidden>
+          <h3>ClusterRole</h3><p>Rules for cluster-wide resources such as nodes, or a reusable set of rules. Built-in ones include <code>view</code>, <code>edit</code>, <code>admin</code> and <code>cluster-admin</code>.</p>
+        </div>
+        <figcaption>Click an object to see what it does.</figcaption>
+      </figure>
+    </section>
+
+    <section id="rules">
+      <h2>Reading a rule</h2>
+      <p>A Role holds a list of rules. Each rule names API groups, resources and verbs. This Role lets its holder read Pods in <code>shop</code> and nothing else:</p>
+      <pre><code class="lang-yaml">apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: shop
+rules:
+- apiGroups: [""]          # "" is the core group: pods, services, secrets
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]</code></pre>
+      <p>The read verbs are <code>get</code>, <code>list</code> and <code>watch</code>. The write verbs are <code>create</code>, <code>update</code>, <code>patch</code> and <code>delete</code>. A <strong>subresource</strong> is a separate part of an object with its own permission. Access to <code>pods</code> does not include <code>pods/log</code> or <code>pods/exec</code>. <code>pods/portforward</code> and <code>pods/attach</code> are separate grants too, and both reach inside a running container.</p>
+      <p>A <code>"*"</code> in verbs or resources matches everything, including Secrets and resource types added later. The built-in <code>cluster-admin</code> ClusterRole is such a wildcard for the whole cluster.</p>
+      <p>Kubernetes ships four ready-made ClusterRoles for people. A RoleBinding that points at one of them grants it inside that one namespace only.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ClusterRole</th><th>What it grants</th></tr></thead>
+          <tbody>
+            <tr><td><code>cluster-admin</code></td><td>Everything, everywhere. It is meant for emergencies.</td></tr>
+            <tr><td><code>admin</code></td><td>Full control inside a namespace, including its Roles and RoleBindings. It cannot delete the namespace or change its ResourceQuota (Lesson 13).</td></tr>
+            <tr><td><code>edit</code></td><td>Reading and changing most objects, but not Roles or RoleBindings. It can read Secrets and start Pods as any ServiceAccount, so in practice it is close to <code>admin</code>.</td></tr>
+            <tr><td><code>view</code></td><td>Reading most objects. Secrets are left out.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="service-accounts">
+      <h2>ServiceAccounts and their tokens</h2>
+      <p>Every Pod runs as a ServiceAccount. If the Pod names none, it gets its namespace's <code>default</code> ServiceAccount. RBAC sees it as <code>system:serviceaccount:&lt;namespace&gt;:&lt;name&gt;</code>.</p>
+      <p>To prove its identity, a Pod receives a <strong>token</strong>, a signed piece of text it sends with each API request. The kubelet places it in the container at <code>/var/run/secrets/kubernetes.io/serviceaccount/</code>. The token is tied to that Pod and stops working once the Pod is deleted.</p>
+      <p>Any process in the container can read that file. An attacker who runs code in the container gets the Pod's API identity too. Most applications never call the Kubernetes API, and for them one line in the Pod spec turns the token off:</p>
+      <pre><code class="lang-yaml">spec:
+  automountServiceAccountToken: false</code></pre>
+      <p>The same field can also be set on the ServiceAccount itself. It then turns the token off for every Pod that uses that ServiceAccount. The Pod's own setting wins, so a Pod that really calls the API can set it back to <code>true</code>.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: old and new tokens</summary>
+        <p>Until v1.24, every ServiceAccount automatically got a Secret holding a token that never expired. Since v1.22, the kubelet requests a projected token for each Pod instead. It is bound to the Pod and refreshed before it expires.</p>
+        <p>For compatibility, the API server flag <code>--service-account-extend-token-expiration</code> is on by default. It keeps these auto-mounted tokens valid for up to a year while the Pod exists. The CIS Kubernetes Benchmark recommends turning it off.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: where user and group names come from</summary>
+        <p>Kubernetes keeps no list of people. It reads their names from the credential each request carries. With a client certificate, the certificate's Common Name (CN) becomes the username and each Organization (O) entry becomes a group. With an outside login service using OIDC (OpenID Connect), fields in its login token supply them. Every caller that logs in also joins the group <code>system:authenticated</code>.</p>
+        <p><code>kubectl auth whoami</code> shows what the API server sees. On minikube it reports a certificate user in a special group:</p>
+        <pre class="output"><code>ATTRIBUTE   VALUE
+Username    minikube-user
+Groups      [system:masters system:authenticated]</code></pre>
+        <p>Members of <code>system:masters</code> skip the RBAC check entirely. Deleting bindings cannot take their access away; only the certificate expiring, or the cluster's certificate authority being replaced, ends it. A certificate in that group therefore needs the same care as a root password.</p>
+      </details>
+      <aside class="callout security"><p><strong>Security note.</strong> A Pod that does not name a ServiceAccount runs as <code>default</code>. Any Role bound to <code>default</code> is therefore inherited by every such Pod in the namespace.</p></aside>
+    </section>
+
+    <section id="privilege-escalation">
+      <h2>Permissions that are stronger than they look</h2>
+      <p>RBAC has built-in guardrails. A subject cannot create a Role that grants more than it already holds, and it cannot bind a Role it does not fully hold. Some permissions still reach much further than their names suggest:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Permission</th><th>What it really allows</th></tr></thead>
+          <tbody>
+            <tr><td><code>create</code> on <code>pods</code> or any workload</td><td>A new Pod can run as any ServiceAccount in the namespace and mount any Secret there.</td></tr>
+            <tr><td><code>create</code> on <code>pods/exec</code></td><td>A shell in a container, with its files, settings and token. It is as strong as SSH.</td></tr>
+            <tr><td><code>list</code> or <code>watch</code> on <code>secrets</code></td><td>The full value of every Secret, not only its name.</td></tr>
+            <tr><td><code>impersonate</code></td><td>Acting as another user, group or ServiceAccount.</td></tr>
+            <tr><td><code>bind</code> and <code>escalate</code></td><td>Skipping the guardrails, so the holder can grant itself anything.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="deep-dive">
+        <summary>Under the hood: a read-only RBAC audit</summary>
+        <p>These commands only read.</p>
+        <pre class="cmd"><code>SA=system:serviceaccount:shop:api
+kubectl get rolebindings -n shop -o wide         # every binding and who it points at
+kubectl auth can-i --list -n shop --as=$SA         # everything the identity can do here
+kubectl auth can-i list secrets -n shop --as=$SA
+kubectl auth can-i create pods --subresource=exec -n shop --as=$SA</code></pre>
+        <p>Writing <code>can-i create pods/exec</code> does not work: kubectl reads it as a Pod named <code>exec</code>.</p>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab uses these commands:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl create serviceaccount dashboard -n shop</code></td><td>Creates the identity.</td></tr>
+            <tr><td><code>kubectl create role … --verb=… --resource=…</code></td><td>Creates a Role from flags instead of a YAML file.</td></tr>
+            <tr><td><code>kubectl create rolebinding … --role=… --serviceaccount=shop:dashboard</code></td><td>Grants the Role to the ServiceAccount.</td></tr>
+            <tr><td><code>kubectl auth can-i list pods -n shop --as=…</code></td><td>Asks the API server whether that subject may do that.</td></tr>
+            <tr><td><code>kubectl auth can-i --list -n shop --as=…</code></td><td>Prints every permission the subject holds in the namespace.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The <code>--as</code> flag asks on behalf of another subject. The admin account in the lab is allowed to do that. A single <code>can-i</code> question prints <code>yes</code> or <code>no</code>. With <code>--list</code>, the output is a table with a <code>Resources</code> column and a <code>Verbs</code> column. Self-review entries such as <code>selfsubjectaccessreviews</code> appear for every identity.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="rbac">
+      <h2>Lab: least privilege for a dashboard</h2>
+      <p>Seven tasks build a read-only identity for the shop's dashboard, prove its limits and remove an API token from a Pod that never uses it. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">A new ServiceAccount has no bindings yet. What may it do?</p>
+        <ol class="q-options">
+          <li data-option="a">Almost nothing, because RBAC starts from no</li>
+          <li data-option="b">Read everything in its namespace</li>
+          <li data-option="c">Everything, until a Role restricts it</li>
+        </ol>
+        <p class="q-explain">RBAC denies by default and has no deny rules. A permission exists only once a binding grants it.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A RoleBinding in the namespace <code>dev</code> grants the ClusterRole <code>view</code> to a user. What can that user read?</p>
+        <ol class="q-options">
+          <li data-option="a">Most resources in every namespace</li>
+          <li data-option="b">Most resources in <code>dev</code> only</li>
+          <li data-option="c">Nothing, because the kinds do not match</li>
+        </ol>
+        <p class="q-explain">A RoleBinding limits whatever role it references to its own namespace. Only a ClusterRoleBinding grants a ClusterRole everywhere.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A ServiceAccount may <code>get</code>, <code>list</code> and <code>watch</code> Pods. Can it open a shell in them with <code>kubectl exec</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">Yes, reading a Pod includes exec</li>
+          <li data-option="b">Yes, if the Pod runs as root</li>
+          <li data-option="c">No, exec needs <code>create</code> on <code>pods/exec</code></li>
+        </ol>
+        <p class="q-explain">Subresources such as <code>pods/exec</code> are granted by name. Read access to Pods never includes a shell.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text"><code>kubectl auth can-i --list --as=…</code> shows <code>pods</code> with <code>[get list watch]</code> and the self-review entries. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The subject may also delete Pods</li>
+          <li data-option="b">Reading Pods is the only real permission</li>
+          <li data-option="c">The subject holds no permissions at all</li>
+        </ol>
+        <p class="q-explain">The self-review entries appear for every identity. The only granted resource is <code>pods</code> with the three read verbs.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A web frontend never calls the Kubernetes API. What reduces the damage if an attacker runs code inside it?</p>
+        <ol class="q-options">
+          <li data-option="a">Setting <code>automountServiceAccountToken: false</code></li>
+          <li data-option="b">Binding <code>view</code> to the <code>default</code> ServiceAccount</li>
+          <li data-option="c">Giving the Pod a longer-lived token</li>
+        </ol>
+        <p class="q-explain">With no token in the container, there is no API identity to steal.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>RBAC denies by default; a permission exists only when a binding joins a subject to a role.</li>
+        <li>Roles and RoleBindings apply in one namespace, which is where most application permissions live.</li>
+        <li>Subresources such as <code>pods/exec</code> are separate permissions, and wildcards grant far more than they seem to.</li>
+        <li><code>kubectl auth can-i --as</code> shows what a subject can really do, and Pods that never call the API need no token.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#how-rbac-works" data-toc-for="how-rbac-works">How RBAC decides</a></li><li><a href="#rbac-objects" data-toc-for="rbac-objects">The four RBAC objects</a></li><li><a href="#rules" data-toc-for="rules">Reading a rule</a></li><li><a href="#service-accounts" data-toc-for="service-accounts">ServiceAccounts and their tokens</a></li><li><a href="#privilege-escalation" data-toc-for="privilege-escalation">Permissions that are stronger than they look</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: least privilege for a dashboard</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/24-rbac.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

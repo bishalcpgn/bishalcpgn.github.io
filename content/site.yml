@@ -1,0 +1,38 @@
+# Site-wide settings used by tools/blog.py. The one file to edit when your focus changes.
+
+url: https://bishalchapagain123.com.np
+author: Bishal Chapagain
+language: en
+
+blog:
+  # Shown under the "Blog" heading, in search results for /blog/, in the RSS feed and llms.txt.
+  intro: Long-form notes on supply chain security, cloud security and AI.
+  description: Posts by Bishal Chapagain on supply chain security, cloud security and AI.
+  related_posts: 2     # "Keep reading" links at the end of each post
+
+learn:
+  # Shown under the "Learn" heading, in search results for /learn/ and in llms.txt.
+  # Each course has its own card text in content/learn/<slug>/course.yml.
+  intro: Free hands-on courses. Every lesson ends in a lab you run in your browser.
+  description: Free hands-on courses by Bishal Chapagain on Kubernetes and DevSecOps, with labs that run in a simulated cluster right in your browser.
+
+# What you work on and write about. Goes into the home page's structured data
+# ("knowsAbout"), which helps search engines connect your name with these topics.
+# Add a topic when you start writing about it regularly.
+topics:
+  - DevSecOps
+  - SSDLC
+  - Application security
+  - Cloud security
+  - AWS security
+  - Software supply chain security
+  - SLSA
+  - Container security
+  - Kubernetes security
+  - Threat modeling
+  - AI for red teaming
+
+profiles:
+  linkedin: https://www.linkedin.com/in/bishal123/
+  github: https://github.com/bishalcpgn
+  medium: https://medium.com/@bishal_cpgn

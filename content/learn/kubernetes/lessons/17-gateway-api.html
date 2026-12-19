@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP routing with the Gateway API · Kubernetes Labs</title>
+  <meta name="description" content="Why routing by URL path needs an HTTP proxy, how GatewayClass, Gateway and HTTPRoute split the work between teams, and how Traefik turns them into live routes.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/17-gateway-api.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="HTTP routing with the Gateway API · Kubernetes Labs">
+  <meta property="og:description" content="Why routing by URL path needs an HTTP proxy, how GatewayClass, Gateway and HTTPRoute split the work between teams, and how Traefik turns them into live routes.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/17-gateway-api.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HTTP routing with the Gateway API · Kubernetes Labs">
+  <meta name="twitter:description" content="Why routing by URL path needs an HTTP proxy, how GatewayClass, Gateway and HTTPRoute split the work between teams, and how Traefik turns them into live routes.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTTP routing with the Gateway API","description":"Why routing by URL path needs an HTTP proxy, how GatewayClass, Gateway and HTTPRoute split the work between teams, and how Traefik turns them into live routes.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/17-gateway-api.html","educationalLevel":"Intermediate","timeRequired":"PT20M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"Why routing by URL path needs an HTTP proxy, how GatewayClass, Gateway and HTTPRoute split the work between teams, and how Traefik turns them into live routes.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Production operations","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-production"},{"@type":"ListItem","position":3,"name":"HTTP routing with the Gateway API","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/17-gateway-api.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="gateway-api" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson is-current" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api" aria-current="page"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#why-gateway-api" data-toc-for="why-gateway-api">Why a Service is not enough</a></li><li><a href="#three-objects" data-toc-for="three-objects">Three objects, three owners</a></li><li><a href="#traefik" data-toc-for="traefik">Traefik does the work</a></li><li><a href="#httproute" data-toc-for="httproute">Anatomy of an HTTPRoute</a></li><li><a href="#advanced-gateway" data-toc-for="advanced-gateway">Splitting traffic between versions</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: route two apps through one Gateway</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>HTTP routing with the Gateway API</h1>
+      <ul class="goals goals--learn">
+        <li>Why a Service alone cannot route by URL path</li>
+        <li>What the Gateway API is and how it replaces Ingress</li>
+        <li>What a GatewayClass, a Gateway and an HTTPRoute do, and who owns each</li>
+        <li>How a request reaches the right app, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="why-gateway-api">
+      <h2>Why a Service is not enough</h2>
+      <p>A Service gives a group of Pods one stable address and spreads connections across them. It never reads the request itself. So it cannot send <code>/checkout</code> to one app and <code>/search</code> to another. That job needs an <strong>HTTP proxy</strong>. A proxy receives each web request, reads its path and hostname, and forwards it.</p>
+      <p>A Gateway works like the front desk of an office building. Every visitor comes through one door, and the desk sends each one to the right floor.</p>
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop has one public address. Requests for <code>/</code> go to the storefront Service, and requests for <code>/checkout</code> go to the checkout Service. One proxy at the entrance reads each path and picks the Service.</p>
+      </div>
+      <p>Kubernetes first described these rules with an object called <strong>Ingress</strong>. Its successor is the <strong>Gateway API</strong>, a set of object kinds for HTTP routing made by the Kubernetes networking group. The Gateway API is not built into Kubernetes. It is added as <strong>custom resource definitions</strong> (CRDs), which teach the API server new kinds of object.</p>
+      <p>Once a CRD is installed, the usual commands such as <code>kubectl get</code>, <code>describe</code> and <code>apply</code> work on the new kind, and <code>kubectl get crd</code> lists every CRD in the cluster. A CRD on its own only stores objects. A <strong>controller</strong> that watches them and acts on them makes them do something, the same loop that runs Deployments. Many tools in later lessons, such as Argo CD and Kyverno, follow this pattern.</p>
+      <dl class="key-terms">
+        <div><dt>HTTP proxy</dt><dd>A program that reads each web request and forwards it to a backend chosen by path or hostname.</dd></div>
+        <div><dt>CRD</dt><dd>A custom resource definition: it adds a new kind of object to the Kubernetes API.</dd></div>
+        <div><dt>Gateway</dt><dd>An entry point into the cluster: the ports and protocols a proxy listens on.</dd></div>
+        <div><dt>HTTPRoute</dt><dd>A set of rules that sends matching requests to a Service.</dd></div>
+      </dl>
+      <details class="deep-dive">
+        <summary>Under the hood: what happened to Ingress</summary>
+        <p>Ingress put platform settings and app routes in one object. Many features lived in annotations that differ per controller. The Ingress API is now frozen: it stays available but gets no new features. The community Ingress-NGINX controller is retired. Its maintenance ended in March 2026, so it receives no more security fixes. The <code>ingress2gateway</code> tool converts Ingress objects into Gateway API objects.</p>
+      </details>
+    </section>
+
+    <section id="three-objects">
+      <h2>Three objects, three owners</h2>
+      <p>The Gateway API splits routing into three objects. Each one belongs to a different role, so each team gets only the permissions it needs. Click each part to see what it does.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 300" role="img" aria-labelledby="gw-title gw-desc">
+          <title id="gw-title">Gateway API objects and who owns them</title>
+          <desc id="gw-desc">The platform team owns the GatewayClass and the Gateway. The app team owns the HTTPRoute, which attaches to the Gateway through parentRefs. Traefik implements all three and sends each client request to the matching Service.</desc>
+          <defs>
+            <marker id="gw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+          </defs>
+          <text class="muted" x="170" y="24">Platform team</text>
+          <text class="muted" x="490" y="24">App team</text>
+          <g class="hotspot" data-hotspot="gatewayclass" tabindex="0" role="button" aria-label="GatewayClass">
+            <rect x="60" y="38" width="220" height="56" rx="10"/>
+            <text x="170" y="62">GatewayClass</text>
+            <text class="muted" x="170" y="82" font-size="13">which controller?</text>
+          </g>
+          <line x1="170" y1="94" x2="170" y2="122" marker-end="url(#gw-arrow)"/>
+          <g class="hotspot" data-hotspot="gateway" tabindex="0" role="button" aria-label="Gateway">
+            <rect x="60" y="124" width="220" height="56" rx="10"/>
+            <text x="170" y="148">Gateway</text>
+            <text class="muted" x="170" y="168" font-size="13">listen: HTTP on port 8000</text>
+          </g>
+          <g class="hotspot" data-hotspot="httproute" tabindex="0" role="button" aria-label="HTTPRoute">
+            <rect x="380" y="124" width="220" height="56" rx="10"/>
+            <text x="490" y="148">HTTPRoute</text>
+            <text class="muted" x="490" y="168" font-size="13">/app1 → Service app1</text>
+          </g>
+          <line class="muted" x1="378" y1="152" x2="284" y2="152" marker-end="url(#gw-arrow)"/>
+          <text class="muted" x="331" y="143" font-size="13">parentRefs</text>
+          <line x1="170" y1="180" x2="170" y2="208" marker-end="url(#gw-arrow)"/>
+          <g class="hotspot" data-hotspot="traefik" tabindex="0" role="button" aria-label="Traefik">
+            <rect x="60" y="210" width="220" height="44" rx="10"/>
+            <text x="170" y="237">Traefik (the proxy)</text>
+          </g>
+          <line x1="280" y1="232" x2="378" y2="232" marker-end="url(#gw-arrow)"/>
+          <text class="muted" x="329" y="224" font-size="13">by path</text>
+          <g class="hotspot" data-hotspot="services" tabindex="0" role="button" aria-label="Services">
+            <rect x="380" y="210" width="220" height="44" rx="10"/>
+            <text x="490" y="237">Services app1, app2</text>
+          </g>
+          <line x1="170" y1="278" x2="170" y2="258" marker-end="url(#gw-arrow)"/>
+          <text class="muted" x="170" y="294" font-size="13">client: curl localhost:8080/app1</text>
+        </svg>
+        <div class="hotspot-info" data-for="gatewayclass" hidden>
+          <h3>GatewayClass</h3>
+          <p>Names the controller that handles Gateways of this class. It comes with the controller: installing Traefik creates one called <code>traefik</code>.</p>
+        </div>
+        <div class="hotspot-info" data-for="gateway" hidden>
+          <h3>Gateway</h3>
+          <p>An entry point: the ports and protocols to listen on, the certificates for HTTPS, and which namespaces may attach routes. One Gateway can serve many apps. The platform team usually owns it.</p>
+        </div>
+        <div class="hotspot-info" data-for="httproute" hidden>
+          <h3>HTTPRoute</h3>
+          <p>Matches requests by path, hostname or header and forwards them to a Service. An app team writes it in its own namespace, without admin rights to the whole cluster.</p>
+        </div>
+        <div class="hotspot-info" data-for="traefik" hidden>
+          <h3>Traefik</h3>
+          <p>The controller. It watches Gateway API objects, updates its own settings within seconds and forwards every request. Without a controller, the objects are only stored data.</p>
+        </div>
+        <div class="hotspot-info" data-for="services" hidden>
+          <h3>Services</h3>
+          <p>Ordinary ClusterIP Services. The proxy sends traffic to their ready Pods, so readiness probes and rolling updates work as before.</p>
+        </div>
+        <figcaption>Click a part to see what it does and who owns it.</figcaption>
+      </figure>
+      <p>The platform team controls the entry point: the GatewayClass and the Gateway. App teams change only their own routes.</p>
+    </section>
+
+    <section id="traefik">
+      <h2>Traefik does the work</h2>
+      <p>The three objects only describe the desired routing. A controller watches them and configures a real proxy. This course uses <strong>Traefik</strong>, an open-source proxy with Gateway API support. It runs as an ordinary Deployment behind a Service and is installed with Helm (Lesson 18).</p>
+      <p>Inside its Pod, Traefik listens on port 8000 for plain HTTP. Its Service maps port 80 to that port. That is why the Gateway in the lab listens on 8000, while clients connect on port 80.</p>
+      <aside class="callout note version-note"><p><strong>Changed in Traefik v3.8.</strong> Traefik v3.8 needs Gateway API CRDs v1.7.0 or newer, so the two are upgraded together. The lab installs both at those versions. <a href="https://doc.traefik.io/traefik/v3.8/migrate/v3/">Traefik v3.8 migration guide</a></p></aside>
+    </section>
+
+    <section id="httproute">
+      <h2>Anatomy of an HTTPRoute</h2>
+      <p>This is the route the lab applies. It claims every request whose path starts with <code>/app1</code> and sends it to port 5678 of the <code>app1</code> Service:</p>
+      <pre><code class="lang-yaml">apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: app1-route
+spec:
+  parentRefs:
+  - name: demo-gateway          # attach to this Gateway
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /app1            # paths that start with /app1 ...
+    backendRefs:
+    - name: app1                # ... go to the app1 Service
+      port: 5678</code></pre>
+      <p><code>parentRefs</code> attaches the route to a Gateway. <code>matches</code> decides which requests the route claims. <code>backendRefs</code> says where they go. A request that no route claims gets a 404 answer from the proxy itself. Besides the path, a match can also test request headers, query parameters or the HTTP method.</p>
+      <p>Two status conditions show whether a route works. <code>Accepted</code> means the Gateway took the route. <code>ResolvedRefs</code> means every backend Service exists. Both appear in <code>kubectl describe httproute</code>.</p>
+      <aside class="callout security"><p><strong>Security note.</strong> A Gateway's <code>allowedRoutes</code> decides which namespaces may attach routes, and the default is its own namespace only. With <code>from: All</code>, any team that can create an HTTPRoute can claim paths that belong to someone else.</p></aside>
+    </section>
+
+    <section id="advanced-gateway">
+      <h2>Splitting traffic between versions</h2>
+      <p>A route can send one path to two Services with <strong>weights</strong>. The proxy splits requests in that proportion, and a weight of 0 sends a Service nothing. This makes a <strong>canary</strong> release possible: a new version gets a small share of real traffic first.</p>
+      <pre><code class="lang-yaml">backendRefs:
+- name: checkout-v1
+  port: 8080
+  weight: 90    # about 90% of requests stay on the stable version
+- name: checkout-v2
+  port: 8080
+  weight: 10    # about 10% go to the new version</code></pre>
+      <details class="deep-dive">
+        <summary>Under the hood: routes to another namespace</summary>
+        <p>A route may point at a Service in a different namespace. That only works once the other namespace allows it with a <strong>ReferenceGrant</strong>, an object stored next to the shared Service. Without one, the route reports <code>ResolvedRefs: False</code> with the reason <code>RefNotPermitted</code>.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: HTTPS on a Gateway</summary>
+        <p>For HTTPS, a Gateway gets a second listener with <code>protocol: HTTPS</code>. Its <code>tls</code> section uses <code>mode: Terminate</code> and names a TLS Secret in <code>certificateRefs</code>. Such a Secret holds a certificate and its private key, and <code>kubectl create secret tls</code> makes one from two files. The proxy decrypts the traffic, so the Pods behind it receive plain HTTP.</p>
+        <p>With the Traefik chart, the HTTPS entry point is called <code>websecure</code> and listens on port 8443 inside the Pod, while the Service exposes it on 443. The listener therefore uses port 8443, just as the HTTP listener uses 8000. The cert-manager add-on can create and renew the TLS Secret automatically.</p>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab plays both roles: the platform team installs the pieces, and the app team adds routes. These commands appear:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl apply -f URL</code></td><td>Applies a manifest straight from a web address, here the Gateway API CRDs</td></tr>
+            <tr><td><code>helm repo add</code>, <code>helm install</code></td><td>Adds a chart source and installs Traefik from it</td></tr>
+            <tr><td><code>kubectl get gateway</code></td><td>Lists Gateways; <code>PROGRAMMED True</code> means the proxy is listening</td></tr>
+            <tr><td><code>kubectl describe httproute NAME</code></td><td>Shows the route and its <code>Accepted</code> and <code>ResolvedRefs</code> conditions</td></tr>
+            <tr><td><code>kubectl port-forward … 8080:80 &amp;</code></td><td>Connects local port 8080 to a Service, running in the background</td></tr>
+            <tr><td><code>curl -i URL</code></td><td>Sends a web request; <code>-i</code> also prints the status line</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A healthy Gateway looks like this:</p>
+      <pre class="output"><code>NAME           CLASS     ADDRESS   PROGRAMMED   AGE
+demo-gateway   traefik             True         10s</code></pre>
+      <p>Right after an apply, <code>PROGRAMMED</code> can be empty for a few seconds while Traefik catches up.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="gateway-api">
+      <h2>Lab: route two apps through one Gateway</h2>
+      <p>Install the Gateway API and Traefik, open a Gateway, and route <code>/app1</code> and <code>/app2</code> to two apps. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">Why can a plain Service not send <code>/checkout</code> and <code>/search</code> to different apps?</p>
+        <ol class="q-options">
+          <li data-option="a">Services only work inside one node</li>
+          <li data-option="b">A Service never reads the request's path</li>
+          <li data-option="c">Services cannot have more than one Pod</li>
+        </ol>
+        <p class="q-explain">A Service spreads connections without looking inside them. Routing by path needs an HTTP proxy that reads each request.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Which object does an app team write to route <code>/api</code> to its own Service?</p>
+        <ol class="q-options">
+          <li data-option="a">A GatewayClass</li>
+          <li data-option="b">A Gateway</li>
+          <li data-option="c">An HTTPRoute</li>
+        </ol>
+        <p class="q-explain">An HTTPRoute maps paths and hostnames to Services. The GatewayClass and the Gateway belong to the platform team.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A Gateway is applied, but no Gateway API controller runs in the cluster. What happens to requests?</p>
+        <ol class="q-options">
+          <li data-option="a">Kubernetes routes them by itself</li>
+          <li data-option="b">Nothing routes them, because the objects are only stored data</li>
+          <li data-option="c">The API server rejects the Gateway</li>
+        </ol>
+        <p class="q-explain">The API server stores the Gateway, but only a controller turns it into a listening proxy. It never becomes Programmed.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text"><code>curl -i</code> to a path that no HTTPRoute matches prints <code>HTTP/1.1 404 Not Found</code>. Who sent that answer?</p>
+        <ol class="q-options">
+          <li data-option="a">The proxy, before any app saw the request</li>
+          <li data-option="b">The first app in the list</li>
+          <li data-option="c">The Kubernetes API server</li>
+        </ol>
+        <p class="q-explain">The proxy answers requests that no route claims with 404. The apps never see them.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A Gateway uses <code>allowedRoutes: from: All</code>. What is the risk?</p>
+        <ol class="q-options">
+          <li data-option="a">The Gateway stops listening on port 80</li>
+          <li data-option="b">Routes lose their status conditions</li>
+          <li data-option="c">Any team can attach a route and claim another team's paths</li>
+        </ol>
+        <p class="q-explain">With <code>All</code>, routes from every namespace may attach. Limiting attachment to chosen namespaces keeps teams from taking each other's traffic.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A Service spreads connections; routing by URL path or hostname needs an HTTP proxy such as Traefik.</li>
+        <li>A GatewayClass picks the controller, a Gateway opens the entry point and an HTTPRoute sends matching requests to a Service.</li>
+        <li>The platform team owns the Gateway, and app teams own their HTTPRoutes.</li>
+        <li><code>Accepted</code> and <code>ResolvedRefs</code> show whether a route is attached and its backends exist.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#why-gateway-api" data-toc-for="why-gateway-api">Why a Service is not enough</a></li><li><a href="#three-objects" data-toc-for="three-objects">Three objects, three owners</a></li><li><a href="#traefik" data-toc-for="traefik">Traefik does the work</a></li><li><a href="#httproute" data-toc-for="httproute">Anatomy of an HTTPRoute</a></li><li><a href="#advanced-gateway" data-toc-for="advanced-gateway">Splitting traffic between versions</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: route two apps through one Gateway</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/17-gateway-api.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

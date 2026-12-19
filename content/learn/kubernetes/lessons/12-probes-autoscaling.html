@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Health probes and autoscaling · Kubernetes Labs</title>
+  <meta name="description" content="How liveness, readiness and startup probes report a container's health, and how the HorizontalPodAutoscaler adds Pods as CPU load rises.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/12-probes-autoscaling.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Health probes and autoscaling · Kubernetes Labs">
+  <meta property="og:description" content="How liveness, readiness and startup probes report a container's health, and how the HorizontalPodAutoscaler adds Pods as CPU load rises.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/12-probes-autoscaling.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Health probes and autoscaling · Kubernetes Labs">
+  <meta name="twitter:description" content="How liveness, readiness and startup probes report a container's health, and how the HorizontalPodAutoscaler adds Pods as CPU load rises.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Health probes and autoscaling","description":"How liveness, readiness and startup probes report a container's health, and how the HorizontalPodAutoscaler adds Pods as CPU load rises.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/12-probes-autoscaling.html","educationalLevel":"Intermediate","timeRequired":"PT18M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How liveness, readiness and startup probes report a container's health, and how the HorizontalPodAutoscaler adds Pods as CPU load rises.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Running real apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-apps"},{"@type":"ListItem","position":3,"name":"Health probes and autoscaling","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/12-probes-autoscaling.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="probes-autoscaling" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling" aria-current="page"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#why-probes" data-toc-for="why-probes">Running is not the same as healthy</a></li><li><a href="#probe-types" data-toc-for="probe-types">Three kinds of probe</a></li><li><a href="#readiness" data-toc-for="readiness">Reading a failing readiness probe</a></li><li><a href="#autoscaling" data-toc-for="autoscaling">Autoscaling on CPU</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: fix a probe and autoscale an app</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Health probes and autoscaling</h1>
+      <ul class="goals goals--learn">
+        <li>Why a running container is not always a healthy one</li>
+        <li>How liveness, readiness and startup probes differ</li>
+        <li>How a failing readiness probe shows up in kubectl</li>
+        <li>How the HorizontalPodAutoscaler adds Pods under load, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="why-probes">
+      <h2>Running is not the same as healthy</h2>
+      <p>Kubernetes knows whether a container's main process is running. It cannot tell, on its own, whether the program inside works. An application can be stuck, still warming up, or answering every request with an error while its process keeps running.</p>
+      <p>A <strong>probe</strong> is a small health check that the <strong>kubelet</strong>, the agent on each node, runs again and again. The result decides whether a container is restarted and whether it receives traffic. Probes are part of the container's definition in the Pod template.</p>
+
+      <div class="example">
+        <p class="example-label">Example: a slow checkout</p>
+        <p>The shop's checkout loads prices into memory for twenty seconds after it starts. During that time it should get no customers. Later, if it freezes, it should be restarted. Probes tell Kubernetes about both situations.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Probe</dt><dd>A repeated health check the kubelet runs against a container.</dd></div>
+        <div><dt>Ready</dt><dd>A Pod condition meaning the Pod may receive Service traffic.</dd></div>
+        <div><dt>Autoscaler</dt><dd>A controller that changes the number of replicas based on measured load.</dd></div>
+        <div><dt>metrics-server</dt><dd>An add-on that collects CPU and memory usage from every node.</dd></div>
+      </dl>
+    </section>
+
+    <section id="probe-types">
+      <h2>Three kinds of probe</h2>
+      <p>Each probe asks a different question and leads to a different action when it fails.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Probe</th><th>Question</th><th>On failure</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Startup</strong></td><td>Has the application finished starting?</td><td>The other probes wait. After too many failures the container is restarted.</td></tr>
+            <tr><td><strong>Liveness</strong></td><td>Is the process stuck?</td><td>The container is <strong>restarted</strong>.</td></tr>
+            <tr><td><strong>Readiness</strong></td><td>Can it handle requests right now?</td><td>The Pod is marked not ready and Services stop sending it traffic. <strong>No restart.</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A probe checks the container in one of four ways. <code>httpGet</code> passes on any HTTP status from 200 to 399. <code>tcpSocket</code> passes if a connection opens. <code>exec</code> runs a command and passes on exit code 0. <code>grpc</code> calls a standard gRPC health check.</p>
+      <p>This container has all three probes. The comments show what each one waits for:</p>
+      <pre><code class="lang-yaml">containers:
+- name: web
+  image: nginx:1.30
+  startupProbe:          # up to 30 x 1 s to start
+    httpGet: { path: /, port: 80 }
+    failureThreshold: 30
+    periodSeconds: 1
+  readinessProbe:        # checked every 5 s
+    httpGet: { path: /, port: 80 }
+    periodSeconds: 5
+  livenessProbe:         # 3 failures in a row = restart
+    httpGet: { path: /, port: 80 }
+    periodSeconds: 10
+    failureThreshold: 3</code></pre>
+      <p>Each check must answer within <code>timeoutSeconds</code>, which defaults to one second. A healthy but busy application can miss that under load, so the timeout is usually set close to its slowest normal response time.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: probe timing fields</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>initialDelaySeconds</code></td><td>0</td><td>Wait before the first check. A startup probe handles slow starts better, because a long delay also slows every later detection.</td></tr>
+              <tr><td><code>periodSeconds</code></td><td>10</td><td>Time between checks.</td></tr>
+              <tr><td><code>timeoutSeconds</code></td><td>1</td><td>How long one check may take before it counts as a failure.</td></tr>
+              <tr><td><code>failureThreshold</code></td><td>3</td><td>Failures in a row before the probe acts.</td></tr>
+              <tr><td><code>successThreshold</code></td><td>1</td><td>Successes in a row before a failed probe passes again. Must be 1 for liveness and startup probes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>failureThreshold × periodSeconds</code> is roughly how long a problem lasts before anything happens. For a startup probe, it is the longest time the application may take to start. A readiness probe with <code>successThreshold: 2</code> waits for two good checks, so a flapping Pod does not rejoin the Service too early.</p>
+      </details>
+      <p>A liveness probe only asks about the process itself. If it checked a database, a slow database would fail every replica's probe at once. Kubernetes would restart them all, and the reconnecting Pods would add load to the struggling database.</p>
+    </section>
+
+    <section id="readiness">
+      <h2>Reading a failing readiness probe</h2>
+      <p>After three failed checks in a row (the default <code>failureThreshold</code>), the Pod's <code>Ready</code> condition turns <code>False</code>. Its address stays in the Service's <strong>EndpointSlice</strong>, the list of Pods behind the Service, but marked not ready. The container keeps running and gets traffic again once the probe passes.</p>
+      <pre class="output"><code>NAME                   READY   STATUS    RESTARTS   AGE
+web-7958db688d-q9knd   0/1     Running   0          30s
+web-7958db688d-zvmw9   0/1     Running   0          30s</code></pre>
+      <p>The pattern is <strong>STATUS Running, READY 0/1, RESTARTS 0</strong>. A failing liveness probe would raise RESTARTS instead. The Events at the end of <code>kubectl describe pod</code> give the reason:</p>
+      <pre class="output"><code>Warning  Unhealthy  3s (x2 over 8s)  kubelet  Readiness probe failed: HTTP probe failed with statuscode: 404</code></pre>
+      <p>A 404 means the probe asked for a path the application does not serve. <code>kubectl describe endpointslice</code> shows each Pod's address with <code>Ready: false</code> next to it.</p>
+    </section>
+
+    <section id="autoscaling">
+      <h2>Autoscaling on CPU</h2>
+      <p>The <strong>HorizontalPodAutoscaler</strong> (HPA) changes a Deployment's replica count to match the load. "Horizontal" means more copies, not bigger ones. It reads CPU usage from metrics-server, which collects it from the kubelet on every node.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 680 250" role="img" aria-labelledby="hpa-title">
+          <title id="hpa-title">The HPA controller reads Pod metrics through the API server, which proxies metrics.k8s.io to metrics-server, and then sets the Deployment's replica count</title>
+          <defs><marker id="hpa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="hpa-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+          <rect class="accent" x="12" y="40" width="150" height="62" rx="10"/>
+          <text x="87" y="66">HPA controller</text>
+          <text class="muted" x="87" y="86">every 15 s</text>
+          <rect x="266" y="40" width="150" height="62" rx="10"/>
+          <text x="341" y="66">kube-apiserver</text>
+          <text class="muted" x="341" y="86">metrics.k8s.io</text>
+          <rect x="518" y="40" width="150" height="62" rx="10"/>
+          <text x="593" y="66">metrics-server</text>
+          <text class="muted" x="593" y="86">CPU and memory</text>
+          <rect x="518" y="170" width="150" height="62" rx="10"/>
+          <text x="593" y="196">kubelet</text>
+          <text class="muted" x="593" y="216">/metrics/resource</text>
+          <rect x="12" y="170" width="150" height="62" rx="10"/>
+          <text x="87" y="196">Deployment</text>
+          <text class="muted" x="87" y="216">spec.replicas</text>
+          <path d="M162 71 H264" marker-end="url(#hpa-arrow)"/>
+          <text class="muted" x="213" y="62">reads</text>
+          <path d="M416 71 H516" marker-end="url(#hpa-arrow)"/>
+          <text class="muted" x="467" y="62">proxies</text>
+          <path d="M593 102 V168" marker-end="url(#hpa-arrow)"/>
+          <text class="muted" x="603" y="140" text-anchor="start">scrapes</text>
+          <path class="accent" d="M87 102 V168" marker-end="url(#hpa-accent)"/>
+          <text class="muted" x="97" y="140" text-anchor="start">sets replicas (/scale)</text>
+        </svg>
+        <figcaption>metrics-server collects usage from every kubelet; the HPA reads it and sets the Deployment's replica count.</figcaption>
+      </figure>
+      <p>CPU is measured against the container's <strong>CPU request</strong>, the amount of CPU it asked for (Lesson 13). A Pod using 100m of a 200m request runs at 50%. Without a request there is nothing to compare against, and <code>TARGETS</code> shows <code>&lt;unknown&gt;</code>.</p>
+      <p>Every 15 seconds the HPA works out the replica count it needs:</p>
+      <pre class="output"><code>desiredReplicas = ceil( currentReplicas × currentUsage / targetUsage )</code></pre>
+      <p>One Pod at 150% against a 50% target gives <code>ceil(1 × 150 / 50) = 3</code>. The result always stays between the minimum and maximum. Scaling up happens within a cycle or two. Scaling down waits five minutes, so short dips do not remove Pods too early.</p>
+      <pre class="output"><code>NAME         REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+php-apache   Deployment/php-apache   cpu: 1%/50%   1         5         1          60s</code></pre>
+      <aside class="callout security"><p><strong>Security note.</strong> <code>maxReplicas</code> is the most an attack or a runaway bug can make the cluster spend. A traffic flood scales straight to it, so it is sized to the budget, and a ResourceQuota (Lesson 13) caps the namespace as a whole.</p></aside>
+      <details class="deep-dive">
+        <summary>Under the hood: version notes and vertical scaling</summary>
+        <p>In Kubernetes v1.37 the <code>metrics.k8s.io</code> API is stable (v1). metrics-server v0.9.0, which Minikube installs, still serves <code>v1beta1</code>, and the HPA reads that. Scaling to zero is on by default but only for Object and External metrics, so a CPU-based HPA keeps at least one replica.</p>
+        <p>The HPA's optional <code>behavior</code> field sets how fast it may scale in each direction. Under <code>scaleDown</code>, <code>stabilizationWindowSeconds</code> changes the five-minute wait, and a policy such as <code>{type: Pods, value: 1, periodSeconds: 60}</code> removes at most one Pod per minute.</p>
+        <p>The <strong>VerticalPodAutoscaler</strong> is a separate add-on. It adjusts a container's requests instead of the replica count, and it should not act on the same metric as an HPA. When new Pods do not fit, a node autoscaler such as Cluster Autoscaler or Karpenter adds nodes.</p>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab gives two files: <code>web.yaml</code> (nginx with a broken readiness probe, plus a Service) and <code>php-apache.yaml</code> (a small PHP app that burns CPU on every request, with a <code>200m</code> CPU request). These commands appear in it:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl describe endpointslice -l kubernetes.io/service-name=web</code></td><td>Lists the Pods behind Service <code>web</code>, each with <code>Ready: true</code> or <code>false</code>.</td></tr>
+            <tr><td><code>kubectl patch deployment web …</code></td><td>Changes one field of the Deployment, which starts a rollout.</td></tr>
+            <tr><td><code>minikube addons enable metrics-server</code></td><td>Installs metrics-server in <code>kube-system</code>.</td></tr>
+            <tr><td><code>kubectl top pods</code></td><td>Shows each Pod's CPU (<code>m</code> = thousandths of a core) and memory. Right after installation it prints <code>metrics not available yet</code> for about a minute.</td></tr>
+            <tr><td><code>kubectl autoscale deployment … --cpu=50% --min=1 --max=5</code></td><td>Creates an HPA with a 50% target and 1 to 5 replicas.</td></tr>
+            <tr><td><code>kubectl get hpa php-apache -w</code></td><td>Shows the HPA and keeps printing changes. <kbd>Ctrl</kbd>+<kbd>C</kbd> stops watching.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In <code>kubectl get hpa</code>, <code>TARGETS</code> reads <em>current usage / target</em>, and <code>REPLICAS</code> is the count the HPA has set.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="probes-autoscaling">
+      <h2>Lab: fix a probe and autoscale an app</h2>
+      <p>Find and fix the readiness probe that keeps a web app out of its Service, then give a CPU-hungry app an autoscaler and watch it scale under load. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">What is a probe?</p>
+        <ol class="q-options">
+          <li data-option="a">A log file that records crashes</li>
+          <li data-option="b">A repeated health check the kubelet runs on a container</li>
+          <li data-option="c">A tool that scans images for bugs</li>
+        </ol>
+        <p class="q-explain">The kubelet runs each probe on a schedule. Its result decides whether the container is restarted or receives traffic.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">How does a failing readiness probe differ from a failing liveness probe?</p>
+        <ol class="q-options">
+          <li data-option="a">Readiness stops traffic, liveness restarts the container</li>
+          <li data-option="b">Readiness restarts the container, liveness stops traffic</li>
+          <li data-option="c">Both delete the Pod</li>
+        </ol>
+        <p class="q-explain">A not-ready Pod keeps running but gets no Service traffic. Liveness failures make the kubelet restart the container.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">An HPA targets 50% CPU. One Pod runs at 150%. How many replicas does the HPA want?</p>
+        <ol class="q-options">
+          <li data-option="a">1</li>
+          <li data-option="b">2</li>
+          <li data-option="c">3</li>
+        </ol>
+        <p class="q-explain"><code>ceil(1 × 150 / 50) = 3</code>. Three Pods share the load at about 50% each.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">Pods show <code>READY 0/1</code>, <code>STATUS Running</code> and <code>RESTARTS 0</code>. What is most likely failing?</p>
+        <ol class="q-options">
+          <li data-option="a">The liveness probe</li>
+          <li data-option="b">The readiness probe</li>
+          <li data-option="c">The image download</li>
+        </ol>
+        <p class="q-explain">The container runs and was never restarted, so liveness passes. Only readiness keeps the Pod out of traffic.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Long after metrics-server started, an HPA still shows <code>cpu: &lt;unknown&gt;/50%</code>. What is the most likely cause?</p>
+        <ol class="q-options">
+          <li data-option="a">The Pods have no CPU request</li>
+          <li data-option="b">The maximum is set too low</li>
+          <li data-option="c">The Service has no endpoints</li>
+        </ol>
+        <p class="q-explain">Usage is measured as a percentage of the request. Without a request, the HPA has no number to compare against.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Liveness restarts a stuck container, readiness removes a Pod from traffic, and startup holds both back while an app boots.</li>
+        <li>A failing readiness probe shows as Running with READY <code>0/1</code>, and the Pod's Events name the reason.</li>
+        <li>An HPA needs metrics-server and CPU requests, and scales on usage as a percentage of the request.</li>
+        <li><code>maxReplicas</code> caps how far load, or an attack, can grow the bill.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#why-probes" data-toc-for="why-probes">Running is not the same as healthy</a></li><li><a href="#probe-types" data-toc-for="probe-types">Three kinds of probe</a></li><li><a href="#readiness" data-toc-for="readiness">Reading a failing readiness probe</a></li><li><a href="#autoscaling" data-toc-for="autoscaling">Autoscaling on CPU</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: fix a probe and autoscale an app</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/12-probes-autoscaling.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

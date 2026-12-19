@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Debugging broken apps · Kubernetes Labs</title>
+  <meta name="description" content="A repeatable triage order of get, describe and logs, what common failure states and exit codes mean, and why a Service can end up with no endpoints.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/16-debugging.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Debugging broken apps · Kubernetes Labs">
+  <meta property="og:description" content="A repeatable triage order of get, describe and logs, what common failure states and exit codes mean, and why a Service can end up with no endpoints.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/16-debugging.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Debugging broken apps · Kubernetes Labs">
+  <meta name="twitter:description" content="A repeatable triage order of get, describe and logs, what common failure states and exit codes mean, and why a Service can end up with no endpoints.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Debugging broken apps","description":"A repeatable triage order of get, describe and logs, what common failure states and exit codes mean, and why a Service can end up with no endpoints.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/16-debugging.html","educationalLevel":"Intermediate","timeRequired":"PT20M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"A repeatable triage order of get, describe and logs, what common failure states and exit codes mean, and why a Service can end up with no endpoints.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Running real apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-apps"},{"@type":"ListItem","position":3,"name":"Debugging broken apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/16-debugging.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="debugging" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/16-debugging.html" data-lesson-link="debugging" aria-current="page"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#workflow" data-toc-for="workflow">A repeatable triage workflow</a></li><li><a href="#states" data-toc-for="states">Failure states and what they mean</a></li><li><a href="#exit-codes" data-toc-for="exit-codes">Exit codes</a></li><li><a href="#services" data-toc-for="services">Services with no endpoints</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: fix four broken apps</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Debugging broken apps</h1>
+      <ul class="goals goals--learn">
+        <li>A repeatable order for finding what is wrong: get, describe, logs</li>
+        <li>What the common failure states mean</li>
+        <li>How exit codes describe the way a container stopped</li>
+        <li>Why a Service can lose all of its Pods</li>
+      </ul>
+    </header>
+
+    <section id="workflow">
+      <h2>A repeatable triage workflow</h2>
+      <p>When an app breaks, guessing wastes time. Kubernetes keeps a record of what it tried and what failed. <strong>Triage</strong> means reading that record in a fixed order, from the broad picture to the detail. Each step narrows the problem down.</p>
+      <p>A car mechanic works the same way. The warning lights on the dashboard come first, then the service log, and the bonnet opens only at the end.</p>
+      <dl class="key-terms">
+        <div><dt>Triage</dt><dd>Sorting out what is wrong, broad picture first, details later.</dd></div>
+        <div><dt>Event</dt><dd>A short message Kubernetes records when something happens to an object, such as a failed image download.</dd></div>
+        <div><dt>Exit code</dt><dd>The number a program returns when it stops. Zero means success.</dd></div>
+        <div><dt>Back-off</dt><dd>A growing wait between retries, so a failing step does not run in a tight loop.</dd></div>
+        <div><dt>Endpoint</dt><dd>The address of one ready Pod behind a Service.</dd></div>
+      </dl>
+
+      <div class="stepper" data-stepper>
+        <section data-step="1. kubectl get shows the state">
+          <p><code>kubectl get pods</code> gives one line per Pod. Three columns matter most:</p>
+          <ul>
+            <li><strong>READY</strong>: ready containers out of all containers, such as <code>0/1</code>.</li>
+            <li><strong>STATUS</strong>: the kind of failure, such as <code>Pending</code> or <code>CrashLoopBackOff</code>.</li>
+            <li><strong>RESTARTS</strong>: a rising count means the program keeps stopping.</li>
+          </ul>
+          <pre class="output"><code>NAME                      READY   STATUS             RESTARTS     AGE
+db-69c4b467dc-ks6dz       0/1     CrashLoopBackOff   1 (1s ago)   7s
+report-7cdc5c87f7-tshsm   0/1     Pending            0            7s
+web-98d799c45-7mmqd       0/1     ImagePullBackOff   0            7s</code></pre>
+        </section>
+        <section data-step="2. kubectl describe shows what Kubernetes saw">
+          <p><code>kubectl describe pod NAME</code> prints the Pod's details. The <strong>Events</strong> list at the bottom is the most useful part. The scheduler and the kubelet write there why something failed. Events are kept for about an hour.</p>
+        </section>
+        <section data-step="3. kubectl logs shows what the app said">
+          <p><code>kubectl logs NAME</code> prints what the program wrote to its output. After a crash the container restarts, so plain logs show the new run. The <code>--previous</code> flag prints the run that crashed.</p>
+        </section>
+        <section data-step="4. exec and debug look inside">
+          <p><code>kubectl exec -it NAME -- sh</code> opens a shell inside the container to check files and settings. Some images have no shell. For those, <code>kubectl debug</code> adds a temporary helper container to the Pod.</p>
+        </section>
+      </div>
+
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 680 456" role="img" aria-labelledby="tr-title">
+          <title id="tr-title">Triage flow: kubectl get shows the state, each failure state points to its own first check, and exec or kubectl debug comes last</title>
+          <defs><marker id="tr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="accent" x="10" y="10" width="190" height="54" rx="10"/>
+          <text x="105" y="33">kubectl get pods</text>
+          <text class="muted" x="105" y="52">what state is it in?</text>
+          <path d="M40 64 V338"/>
+          <path d="M40 106 H70" marker-end="url(#tr-arrow)"/>
+          <rect x="70" y="82" width="180" height="48" rx="10"/>
+          <text x="160" y="111">Pending</text>
+          <path d="M250 106 H290" marker-end="url(#tr-arrow)"/>
+          <rect x="290" y="82" width="350" height="48" rx="10"/>
+          <text x="465" y="102">kubectl describe pod</text>
+          <text class="muted" x="465" y="120">Events: resources, taints, PVC</text>
+          <path d="M640 106 H660"/>
+          <path d="M40 164 H70" marker-end="url(#tr-arrow)"/>
+          <rect x="70" y="140" width="180" height="48" rx="10"/>
+          <text x="160" y="169">ImagePullBackOff</text>
+          <path d="M250 164 H290" marker-end="url(#tr-arrow)"/>
+          <rect x="290" y="140" width="350" height="48" rx="10"/>
+          <text x="465" y="160">kubectl describe pod</text>
+          <text class="muted" x="465" y="178">Failed event: image, registry auth</text>
+          <path d="M640 164 H660"/>
+          <path d="M40 222 H70" marker-end="url(#tr-arrow)"/>
+          <rect x="70" y="198" width="180" height="48" rx="10"/>
+          <text x="160" y="227">CrashLoopBackOff</text>
+          <path d="M250 222 H290" marker-end="url(#tr-arrow)"/>
+          <rect x="290" y="198" width="350" height="48" rx="10"/>
+          <text x="465" y="218">kubectl logs --previous</text>
+          <text class="muted" x="465" y="236">output of the crashed run</text>
+          <path d="M640 222 H660"/>
+          <path d="M40 280 H70" marker-end="url(#tr-arrow)"/>
+          <rect x="70" y="256" width="180" height="48" rx="10"/>
+          <text x="160" y="285">Running, 0/1 Ready</text>
+          <path d="M250 280 H290" marker-end="url(#tr-arrow)"/>
+          <rect x="290" y="256" width="350" height="48" rx="10"/>
+          <text x="465" y="276">kubectl describe pod</text>
+          <text class="muted" x="465" y="294">Unhealthy events: readiness probe</text>
+          <path d="M640 280 H660"/>
+          <path d="M40 338 H70" marker-end="url(#tr-arrow)"/>
+          <rect x="70" y="314" width="180" height="48" rx="10"/>
+          <text x="160" y="343">Service: no endpoints</text>
+          <path d="M250 338 H290" marker-end="url(#tr-arrow)"/>
+          <rect x="290" y="314" width="350" height="48" rx="10"/>
+          <text x="465" y="334">kubectl get pods --show-labels</text>
+          <text class="muted" x="465" y="352">compare labels with the selector</text>
+          <path d="M640 338 H660"/>
+          <path d="M660 106 V374 H465 V396" marker-end="url(#tr-arrow)"/>
+          <rect x="290" y="396" width="350" height="52" rx="10"/>
+          <text x="465" y="417">Still unclear? Look inside</text>
+          <text class="muted" x="465" y="436">kubectl exec / kubectl debug</text>
+        </svg>
+        <figcaption>The status points to the next command. Most problems are found before a shell is needed.</figcaption>
+      </figure>
+    </section>
+
+    <section id="states">
+      <h2>Failure states and what they mean</h2>
+      <p>The STATUS column names the layer that is broken. Each state points to a different first check.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>STATUS</th><th>Usual cause</th><th>Where the reason shows</th></tr></thead>
+          <tbody>
+            <tr><td><code>ImagePullBackOff</code>, <code>ErrImagePull</code></td><td>The image cannot be downloaded: a wrong name or tag, or a private registry without credentials.</td><td>A <code>Failed</code> event in describe</td></tr>
+            <tr><td><code>CrashLoopBackOff</code></td><td>The container starts and stops again and again. The wait between restarts grows up to five minutes.</td><td><code>kubectl logs --previous</code></td></tr>
+            <tr><td><code>Pending</code></td><td>No node can take the Pod. It asks for more CPU or memory than is free, or a taint blocks it.</td><td>A <code>FailedScheduling</code> event in describe</td></tr>
+            <tr><td><code>CreateContainerConfigError</code></td><td>A ConfigMap or Secret that the container needs does not exist.</td><td>An event in describe naming the missing object</td></tr>
+            <tr><td><code>OOMKilled</code></td><td>The container used more memory than its limit and was stopped.</td><td><code>Last State</code> in describe</td></tr>
+            <tr><td><code>Running</code>, READY <code>0/1</code></td><td>The readiness probe (Lesson 12) fails, so the Pod gets no traffic.</td><td><code>Unhealthy</code> events in describe</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>On Monday the shop's checkout page fails. <code>kubectl get pods</code> shows the payments Pod in <code>CrashLoopBackOff</code>. <code>kubectl logs --previous</code> prints "database password not set". The cause is a missing setting, not a bug in the code.</p>
+      </div>
+    </section>
+
+    <section id="exit-codes">
+      <h2>Exit codes</h2>
+      <p>When a container stops, Kubernetes stores its exit code. <code>kubectl describe</code> shows it under <code>Last State</code>. Codes above 128 mean the process was stopped by a <strong>signal</strong>, a message from the operating system. The code is 128 plus the signal's number.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0</strong></td><td>Success. Normal for a Job; in a Deployment the program stopped on its own.</td></tr>
+            <tr><td><strong>1</strong></td><td>The application reported an error, often a bad setting. The logs say more.</td></tr>
+            <tr><td><strong>127</strong></td><td>The command named in the Pod does not exist in the image.</td></tr>
+            <tr><td><strong>137</strong></td><td>Killed (signal 9). Usually the memory limit, sometimes a failed liveness probe.</td></tr>
+            <tr><td><strong>143</strong></td><td>Asked to stop (signal 15), for example during a rollout, and it did.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A container killed for using too much memory looks like this in describe:</p>
+      <pre class="output"><code>    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Restart Count:  4</code></pre>
+    </section>
+
+    <section id="services">
+      <h2>Services with no endpoints</h2>
+      <p>A Service finds its Pods by label selector, never by name (Lesson 06). If the selector differs from the Pods' labels by one character, it matches nothing. The Pods run fine, but the Service has no endpoints, so every request through it fails.</p>
+      <p>The describe output shows the problem. Here the selector says <code>app=api-server</code> while the Pods carry <code>app=api</code>, and the <code>Endpoints</code> line is empty:</p>
+      <pre class="output"><code>Name:              api
+Selector:          app=api-server
+Type:              ClusterIP
+TargetPort:        5678/TCP
+Endpoints:</code></pre>
+      <p><code>kubectl get pods --show-labels</code> lists the labels the Pods really have. Once the selector matches, the ready Pods appear as endpoints within moments. If endpoints exist but connections still fail, the Service's <code>targetPort</code> may not match the port the container listens on.</p>
+      <aside class="callout security"><p><strong>Security note.</strong> A quick fix often pastes a password into a manifest, where everyone with read access to the file can see it. A reference to a Secret (Lesson 10) keeps the value out of the manifest and out of Git.</p></aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab starts with four broken apps. The commands below find each problem and fix it:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl describe pod -l app=web</code></td><td>Describes every Pod with that label; the Events are at the bottom</td></tr>
+            <tr><td><code>kubectl logs -l app=db --previous</code></td><td>Prints the output of the run that crashed</td></tr>
+            <tr><td><code>kubectl set image deployment/web nginx=nginx:1.30</code></td><td>Changes the image of the container named <code>nginx</code></td></tr>
+            <tr><td><code>kubectl set resources deployment/report --requests=cpu=250m</code></td><td>Changes the CPU request; <code>250m</code> is a quarter of a CPU</td></tr>
+            <tr><td><code>kubectl patch service api -p '…'</code></td><td>Changes one field of an object in place</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In describe output, an event line reads as type, reason, age, source and message. A <code>Warning</code> line usually holds the answer:</p>
+      <pre class="output"><code>Type     Reason            Age   From               Message
+Warning  FailedScheduling  13s   default-scheduler  0/1 nodes are available: 1 Insufficient cpu.</code></pre>
+      <p>A <code>set</code> or <code>patch</code> changes only the live object. The YAML file stays wrong until it is edited too.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="debugging">
+      <h2>Lab: fix four broken apps</h2>
+      <p>Four apps were deployed on Friday and none of them works. Find each cause with get, describe and logs, then fix it. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">In which order does the triage workflow read the cluster's record?</p>
+        <ol class="q-options">
+          <li data-option="a">get, then describe, then logs</li>
+          <li data-option="b">logs, then exec, then get</li>
+          <li data-option="c">exec, then describe, then get</li>
+        </ol>
+        <p class="q-explain">The workflow goes from broad to detailed. A shell inside the container comes last, because most causes show up earlier.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">What separates <code>ImagePullBackOff</code> from <code>CrashLoopBackOff</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">Nothing, they are two names for one state</li>
+          <li data-option="b">ImagePullBackOff means the app crashed</li>
+          <li data-option="c">The first never starts the container, the second starts it and it stops</li>
+        </ol>
+        <p class="q-explain">ImagePullBackOff means the image could not be downloaded. CrashLoopBackOff means the container ran and exited, so its logs hold the reason.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A Pod is in CrashLoopBackOff and <code>kubectl logs web</code> shows nothing useful. Which command shows why it crashed?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>kubectl delete pod web</code></li>
+          <li data-option="b"><code>kubectl logs web --previous</code></li>
+          <li data-option="c"><code>kubectl get pod web</code></li>
+        </ol>
+        <p class="q-explain">The current container restarted moments ago. The <code>--previous</code> flag prints the output of the run that crashed.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">describe shows <code>Last State: Terminated, Reason: OOMKilled, Exit Code: 137</code>. What happened?</p>
+        <ol class="q-options">
+          <li data-option="a">The image could not be found</li>
+          <li data-option="b">The program finished successfully</li>
+          <li data-option="c">The container used more memory than its limit</li>
+        </ol>
+        <p class="q-explain">137 is 128 plus signal 9, a kill. The reason OOMKilled says the memory limit caused it.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Pods are Running and Ready, but their Service has no endpoints. What is the most likely cause?</p>
+        <ol class="q-options">
+          <li data-option="a">The Service's selector does not match the Pods' labels</li>
+          <li data-option="b">The image tag is wrong</li>
+          <li data-option="c">The namespace has a ResourceQuota</li>
+        </ol>
+        <p class="q-explain">Endpoints are the ready Pods that match the selector. With healthy Pods, an empty list points straight at the selector.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Triage reads the cluster's record in order: get, then describe, then logs, with exec and debug last.</li>
+        <li>The STATUS column names the broken layer, and describe's Events usually state the cause.</li>
+        <li>Exit codes above 128 mean a signal stopped the container; 137 with OOMKilled means the memory limit.</li>
+        <li>A Service without endpoints while its Pods run is almost always a selector mismatch.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#workflow" data-toc-for="workflow">A repeatable triage workflow</a></li><li><a href="#states" data-toc-for="states">Failure states and what they mean</a></li><li><a href="#exit-codes" data-toc-for="exit-codes">Exit codes</a></li><li><a href="#services" data-toc-for="services">Services with no endpoints</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: fix four broken apps</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/16-debugging.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

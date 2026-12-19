@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your lab: kubectl and Minikube · Kubernetes Labs</title>
+  <meta name="description" content="kubectl, Minikube and the kubeconfig file: how kubectl finds a cluster, what happens when Minikube starts, and how a cluster's health is checked.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/02-setup.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Your lab: kubectl and Minikube · Kubernetes Labs">
+  <meta property="og:description" content="kubectl, Minikube and the kubeconfig file: how kubectl finds a cluster, what happens when Minikube starts, and how a cluster's health is checked.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/02-setup.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Your lab: kubectl and Minikube · Kubernetes Labs">
+  <meta name="twitter:description" content="kubectl, Minikube and the kubeconfig file: how kubectl finds a cluster, what happens when Minikube starts, and how a cluster's health is checked.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Your lab: kubectl and Minikube","description":"kubectl, Minikube and the kubeconfig file: how kubectl finds a cluster, what happens when Minikube starts, and how a cluster's health is checked.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/02-setup.html","educationalLevel":"Beginner","timeRequired":"PT10M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"kubectl, Minikube and the kubeconfig file: how kubectl finds a cluster, what happens when Minikube starts, and how a cluster's health is checked.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Get started","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-start"},{"@type":"ListItem","position":3,"name":"Your lab: kubectl and Minikube","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/02-setup.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="setup" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/02-setup.html" data-lesson-link="setup" aria-current="page"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#tools" data-toc-for="tools">The tools: kubectl and Minikube</a></li><li><a href="#kubeconfig" data-toc-for="kubeconfig">How kubectl finds a cluster</a></li><li><a href="#minikube-start" data-toc-for="minikube-start">What happens when Minikube starts</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: start a cluster and see how kubectl finds it</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Your lab: kubectl and Minikube</h1>
+      <ul class="goals goals--learn">
+        <li>What kubectl and Minikube are</li>
+        <li>How kubectl finds a cluster through a kubeconfig file</li>
+        <li>What happens when a Minikube cluster starts</li>
+        <li>How a cluster's health is checked, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="tools">
+      <h2>The tools: kubectl and Minikube</h2>
+      <p>Working with Kubernetes takes two things: a cluster and a way to talk to it. The tool for talking is <strong>kubectl</strong>, the Kubernetes command-line program. Each kubectl command becomes a request to the <strong>API server</strong>, the front door of the cluster. kubectl never touches nodes or containers itself. The API server and the programs on each node do that work.</p>
+      <p>Each request is an ordinary HTTPS call to a web address on the API server. For example, <code>kubectl get pods</code> becomes a <code>GET</code> request for <code>/api/v1/namespaces/default/pods</code>, and the answer comes back as data that kubectl turns into a table.</p>
+      <p>A real cluster spans many servers, which is a lot to set up for learning. <strong>Minikube</strong> builds a complete cluster with a single node on one computer. The labs in this course run a simulated Minikube in the browser, so nothing needs to be installed.</p>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop's developers try the storefront and checkout on Minikube on their laptops. The same kubectl commands later reach the shared test cluster and the production cluster that customers use.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>kubectl</dt><dd>The command-line tool that sends requests to a Kubernetes cluster.</dd></div>
+        <div><dt>API server</dt><dd>The part of the cluster that receives and answers every request.</dd></div>
+        <div><dt>Minikube</dt><dd>A tool that runs a small, one-node Kubernetes cluster on a single computer.</dd></div>
+        <div><dt>kubeconfig</dt><dd>A file that tells kubectl which clusters exist and how to sign in to them.</dd></div>
+        <div><dt>Context</dt><dd>A named entry in the kubeconfig that pairs one cluster with one user.</dd></div>
+      </dl>
+    </section>
+
+    <section id="kubeconfig">
+      <h2>How kubectl finds a cluster</h2>
+      <p>kubectl reads its settings from a file called a <strong>kubeconfig</strong>. By default it lives at <code>~/.kube/config</code>. The file is written in YAML, a plain-text format of names and values. It has four parts:</p>
+      <ul>
+        <li><strong>clusters</strong>: the address of each API server, plus a certificate that proves the server is genuine.</li>
+        <li><strong>users</strong>: the credentials kubectl presents, such as a client certificate or a token.</li>
+        <li><strong>contexts</strong>: named pairs of one cluster and one user, with an optional default namespace (a folder for objects, Lesson 08).</li>
+        <li><strong>current-context</strong>: the context kubectl uses unless a command names another.</li>
+      </ul>
+      <p>A shortened kubeconfig, as Minikube writes it, looks like this:</p>
+      <div class="code-block">
+        <pre><code>apiVersion: v1
+kind: Config
+clusters:
+- cluster:
+    certificate-authority: /home/user/.minikube/ca.crt
+    server: https://192.168.49.2:8443     <span class="muted"># where the API server is</span>
+  name: minikube
+users:
+- name: minikube
+  user:
+    client-certificate: /home/user/.minikube/profiles/minikube/client.crt
+    client-key: /home/user/.minikube/profiles/minikube/client.key
+contexts:
+- context:
+    cluster: minikube                      <span class="muted"># this cluster…</span>
+    user: minikube                         <span class="muted"># …with this user</span>
+    namespace: default
+  name: minikube
+current-context: minikube                  <span class="muted"># the context in use</span></code></pre>
+      </div>
+
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 680 284" role="img" aria-labelledby="kcfg-title">
+          <title id="kcfg-title">kubectl reads the kubeconfig ($KUBECONFIG, else ~/.kube/config), follows current-context to a context, and sends an HTTPS request to that context's cluster with its user's credentials and default namespace</title>
+          <defs><marker id="kcfg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect x="20" y="20" width="140" height="76" rx="10"/>
+          <text x="90" y="53">kubectl</text>
+          <text class="muted" x="90" y="74">get pods</text>
+
+          <rect x="200" y="20" width="160" height="76" rx="10"/>
+          <text x="280" y="44">kubeconfig</text>
+          <text class="muted" x="280" y="64">$KUBECONFIG, else</text>
+          <text class="muted" x="280" y="84">~/.kube/config</text>
+
+          <rect x="400" y="20" width="160" height="76" rx="10"/>
+          <text x="480" y="53">current-context</text>
+          <text class="muted" x="480" y="74">minikube</text>
+
+          <path d="M160 58 H200" marker-end="url(#kcfg-arrow)"/>
+          <path d="M360 58 H400" marker-end="url(#kcfg-arrow)"/>
+
+          <text class="muted" x="280" y="120">--kubeconfig overrides</text>
+          <text class="muted" x="505" y="120">--context overrides</text>
+
+          <path d="M420 96 V146" marker-end="url(#kcfg-arrow)"/>
+
+          <rect class="accent" x="20" y="146" width="450" height="126" rx="12"/>
+          <text class="accent" x="36" y="170" text-anchor="start">context: minikube</text>
+          <rect x="34" y="184" width="134" height="72" rx="10"/>
+          <text x="101" y="214">cluster</text>
+          <text class="muted" x="101" y="236">server URL + CA</text>
+          <rect x="182" y="184" width="134" height="72" rx="10"/>
+          <text x="249" y="214">user</text>
+          <text class="muted" x="249" y="236">credentials</text>
+          <rect x="330" y="184" width="126" height="72" rx="10"/>
+          <text x="393" y="214">namespace</text>
+          <text class="muted" x="393" y="236">default</text>
+
+          <path d="M470 220 H530" marker-end="url(#kcfg-arrow)"/>
+          <text class="muted" x="500" y="210">HTTPS</text>
+
+          <rect x="530" y="184" width="140" height="72" rx="10"/>
+          <text x="600" y="214">API server</text>
+          <text class="muted" x="600" y="236">192.168.49.2:8443</text>
+        </svg>
+        <figcaption>A different current-context sends the same command to another cluster, as another user.</figcaption>
+      </figure>
+
+      <p>One kubeconfig often holds several contexts, such as <code>dev</code>, <code>staging</code> and <code>production</code>.</p>
+
+      <aside class="callout security">
+        <p><strong>Security note.</strong> A kubeconfig holds the keys to a cluster, so a copied file gives full access to anyone who has it. A command run in the wrong context changes the wrong cluster, which is a common cause of outages.</p>
+      </aside>
+
+      <details class="deep-dive">
+        <summary>Under the hood: the localhost:8080 error and other kubeconfig details</summary>
+        <p>The <code>KUBECONFIG</code> environment variable can list several files, which kubectl merges. The <code>--kubeconfig</code> flag points at one file instead. When no file names a cluster at all, kubectl falls back to an old default address, <code>http://localhost:8080</code>, and fails with "connection refused". The cure is a valid kubeconfig, not a reinstall.</p>
+        <p>kubectl works best within one minor version of the cluster: a v1.37 cluster works with kubectl v1.36, v1.37 and v1.38.</p>
+      </details>
+    </section>
+
+    <section id="minikube-start">
+      <h2>What happens when Minikube starts</h2>
+      <p>The command <code>minikube start --driver=docker</code> builds a cluster in four steps. The <strong>driver</strong> decides what holds the node: with the Docker driver it is a container, and with drivers such as KVM2 or Hyper-V it is a virtual machine.</p>
+
+      <div class="stepper" data-stepper>
+        <section data-step="1. The node is created">
+          <p>Docker starts a container named <code>minikube</code> that acts as a whole server. It has its own IP address, such as <code>192.168.49.2</code>, and its own container runtime, the program that runs containers.</p>
+        </section>
+        <section data-step="2. The control plane boots">
+          <p>Inside the node, the parts of Kubernetes that make decisions start up: the API server, the database and the scheduler. Lesson 03 describes each of them.</p>
+        </section>
+        <section data-step="3. Networking and storage are added">
+          <p>Minikube installs a network plugin so every Pod gets an IP address. It also turns on two add-ons for storage, which the lab finds already enabled.</p>
+        </section>
+        <section data-step="4. The kubeconfig is updated">
+          <p>Minikube creates certificates and adds a <code>minikube</code> cluster, user and context to the kubeconfig. The current-context now points at the new cluster.</p>
+        </section>
+      </div>
+
+      <p>After the start, three commands look after the cluster. <code>minikube status</code> reports whether each part is running. <code>minikube stop</code> shuts the node down and keeps every object for the next start. <code>minikube delete</code> removes the node and everything in it.</p>
+      <p>A new cluster is ready when four checks pass. <code>minikube status</code> shows <code>host</code>, <code>kubelet</code> and <code>apiserver</code> as <code>Running</code> and <code>kubeconfig</code> as <code>Configured</code>. <code>kubectl version</code> prints both a <code>Client Version</code> and a <code>Server Version</code>; a missing server line means kubectl cannot reach the cluster. <code>kubectl get nodes</code> shows the node as <code>Ready</code>, and <code>kubectl get pods -A</code> shows the system Pods as <code>Running</code>.</p>
+      <p>A final smoke test, a quick trial run, starts a throwaway Pod with <code>kubectl run smoke-test --image=nginx:1.30 --restart=Never</code>. Once it reaches <code>Running</code>, the cluster can download images and run containers, and the Pod can be deleted.</p>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab gives you a terminal with kubectl and Minikube ready, but no cluster yet. These are the commands it uses:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th><th>How to read the output</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl version --client</code></td><td>Prints the kubectl version without contacting a cluster.</td><td><code>Client Version: v1.37.3</code> means kubectl is installed.</td></tr>
+            <tr><td><code>minikube start</code></td><td>Creates and starts the cluster.</td><td>The last line starts with <code>Done!</code> once kubectl can reach it.</td></tr>
+            <tr><td><code>minikube status</code></td><td>Checks each part of the Minikube node.</td><td><code>host</code>, <code>kubelet</code> and <code>apiserver</code> read <code>Running</code>.</td></tr>
+            <tr><td><code>kubectl get nodes</code></td><td>Lists the cluster's servers.</td><td><code>STATUS</code> reads <code>Ready</code> for a healthy node.</td></tr>
+            <tr><td><code>kubectl config current-context</code></td><td>Prints the context in use.</td><td>One name, such as <code>minikube</code>.</td></tr>
+            <tr><td><code>kubectl config get-contexts</code></td><td>Lists every context in the kubeconfig.</td><td>A <code>*</code> in the <code>CURRENT</code> column marks the one in use.</td></tr>
+            <tr><td><code>minikube addons list</code></td><td>Lists optional extras for Minikube.</td><td><code>STATUS</code> shows <code>enabled</code> or <code>disabled</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="setup">
+      <h2>Lab: start a cluster and see how kubectl finds it</h2>
+      <p>Five tasks: meet the error kubectl gives without a cluster, start Minikube, check its health and read the kubeconfig contexts. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">Which part of the cluster does kubectl talk to?</p>
+        <ol class="q-options">
+          <li data-option="a">Each node directly</li>
+          <li data-option="b">The API server</li>
+          <li data-option="c">The containers themselves</li>
+        </ol>
+        <p class="q-explain">Every kubectl command is a request to the API server. The node programs carry out the work afterwards.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">What is the difference between <code>minikube stop</code> and <code>minikube delete</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">Stop removes the objects, delete keeps them</li>
+          <li data-option="b">There is no difference</li>
+          <li data-option="c">Stop keeps the cluster for later, delete removes it</li>
+        </ol>
+        <p class="q-explain">A stopped cluster starts again with all its objects. A deleted cluster is gone, and the next start builds a fresh one.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A kubeconfig has a <code>dev</code> and a <code>production</code> context, and current-context is <code>production</code>. Where does <code>kubectl get pods</code> go?</p>
+        <ol class="q-options">
+          <li data-option="a">To the production cluster</li>
+          <li data-option="b">To both clusters</li>
+          <li data-option="c">To the dev cluster, because it is listed first</li>
+        </ol>
+        <p class="q-explain">kubectl follows current-context unless a command names another context. The order of the list does not matter.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text"><code>kubectl get nodes</code> prints <em>The connection to the server localhost:8080 was refused</em>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">kubectl is broken and needs reinstalling</li>
+          <li data-option="b">No kubeconfig names a cluster, so kubectl tried its old default address</li>
+          <li data-option="c">The node is running but not Ready</li>
+        </ol>
+        <p class="q-explain">With no cluster configured, kubectl falls back to <code>localhost:8080</code>, where nothing listens. A valid kubeconfig fixes it.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Why does a kubeconfig file need the same care as a password?</p>
+        <ol class="q-options">
+          <li data-option="a">It contains the source code of the applications</li>
+          <li data-option="b">It slows down the cluster if it is copied</li>
+          <li data-option="c">It holds credentials that give access to the cluster</li>
+        </ol>
+        <p class="q-explain">The users part holds certificates or tokens. Anyone with the file can act on the cluster as that user.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li><strong>kubectl</strong> sends every command to the cluster's <strong>API server</strong>; <strong>Minikube</strong> runs a one-node cluster on a single computer.</li>
+        <li>A <strong>kubeconfig</strong> lists clusters, users and contexts, and <strong>current-context</strong> decides where commands go.</li>
+        <li><code>minikube status</code> and <code>kubectl get nodes</code> together show whether a cluster is healthy.</li>
+        <li>A kubeconfig holds credentials, so it deserves the same care as a password.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#tools" data-toc-for="tools">The tools: kubectl and Minikube</a></li><li><a href="#kubeconfig" data-toc-for="kubeconfig">How kubectl finds a cluster</a></li><li><a href="#minikube-start" data-toc-for="minikube-start">What happens when Minikube starts</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: start a cluster and see how kubectl finds it</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/02-setup.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

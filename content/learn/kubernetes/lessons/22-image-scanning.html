@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shift-left scanning with Trivy · Kubernetes Labs</title>
+  <meta name="description" content="How Trivy finds vulnerable packages, risky manifest settings and leaked secrets, how CVE severity is read, and how a scan becomes a gate that fails a build.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/22-image-scanning.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Shift-left scanning with Trivy · Kubernetes Labs">
+  <meta property="og:description" content="How Trivy finds vulnerable packages, risky manifest settings and leaked secrets, how CVE severity is read, and how a scan becomes a gate that fails a build.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/22-image-scanning.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shift-left scanning with Trivy · Kubernetes Labs">
+  <meta name="twitter:description" content="How Trivy finds vulnerable packages, risky manifest settings and leaked secrets, how CVE severity is read, and how a scan becomes a gate that fails a build.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Shift-left scanning with Trivy","description":"How Trivy finds vulnerable packages, risky manifest settings and leaked secrets, how CVE severity is read, and how a scan becomes a gate that fails a build.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/22-image-scanning.html","educationalLevel":"Intermediate","timeRequired":"PT18M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How Trivy finds vulnerable packages, risky manifest settings and leaked secrets, how CVE severity is read, and how a scan becomes a gate that fails a build.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"DevSecOps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-security"},{"@type":"ListItem","position":3,"name":"Shift-left scanning with Trivy","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/22-image-scanning.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="image-scanning" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning" aria-current="page"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#what-trivy-scans" data-toc-for="what-trivy-scans">What a scanner does</a></li><li><a href="#cves" data-toc-for="cves">Reading a vulnerability report</a></li><li><a href="#misconfig-secrets" data-toc-for="misconfig-secrets">Risky settings and leaked secrets</a></li><li><a href="#ci-gate" data-toc-for="ci-gate">From report to gate</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: scan a release before it ships</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Shift-left scanning with Trivy</h1>
+      <ul class="goals goals--learn">
+        <li>What a security scanner finds in images, manifests and source code</li>
+        <li>How CVE severity and the Fixed Version column are read</li>
+        <li>Why small, maintained base images carry fewer vulnerabilities</li>
+        <li>How a scan becomes a gate that stops a build, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="what-trivy-scans">
+      <h2>What a scanner does</h2>
+      <p>Lesson 21 described shifting checks to the start of delivery. A <strong>security scanner</strong> is the tool that makes this possible. It reads an image, a folder or a manifest and compares what it finds with lists of known problems. <strong>Trivy</strong> is a widely used open-source scanner, and one program covers several kinds of target.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Target</th><th>Command</th><th>What it finds</th></tr></thead>
+        <tbody>
+          <tr><td>Container image</td><td><code>trivy image nginx:1.21</code></td><td>Known vulnerabilities in the image's packages and libraries</td></tr>
+          <tr><td>Source folder</td><td><code>trivy fs .</code></td><td>Vulnerable libraries and leaked secrets such as cloud keys</td></tr>
+          <tr><td>Manifests</td><td><code>trivy config k8s/</code></td><td>Risky settings in Kubernetes YAML, Dockerfiles and Helm charts</td></tr>
+          <tr><td>Running cluster</td><td><code>trivy k8s --report summary</code></td><td>The same problems in what is already deployed</td></tr>
+        </tbody>
+      </table></div>
+      <p>A scanner works like checking a pantry against a food recall list. It only knows the recalls published so far. The image does not change, but the list of known vulnerabilities grows every day, so an image that passed last week can fail today.</p>
+
+      <dl class="key-terms">
+        <div><dt>Package</dt><dd>One piece of installed software inside an image, such as <code>openssl</code> or <code>curl</code>.</dd></div>
+        <div><dt>Severity</dt><dd>How dangerous a vulnerability is: LOW, MEDIUM, HIGH or CRITICAL.</dd></div>
+        <div><dt>Misconfiguration</dt><dd>A setting that makes a workload less safe, such as running as root.</dd></div>
+        <div><dt>Secret</dt><dd>A password, key or token that grants access to something.</dd></div>
+        <div><dt>Exit code</dt><dd>The number a command returns when it ends: 0 means success, anything else means failure.</dd></div>
+      </dl>
+    </section>
+
+    <section id="cves">
+      <h2>Reading a vulnerability report</h2>
+      <p>Each finding names a <strong>CVE</strong>, the public ID of one known flaw. Its severity comes from the <strong>CVSS</strong> score, a rating from 0.0 to 10.0: CRITICAL is 9.0 and above, HIGH 7.0 to 8.9, MEDIUM 4.0 to 6.9 and LOW below 4.0. Trivy prefers the rating of the operating system vendor when one exists, so the same CVE can show different severities in different images.</p>
+      <p>An image scan prints a <code>Total:</code> line with a count per severity, then a table. Each row names the package (<em>Library</em>), the CVE, its severity, the <em>Installed Version</em> and the <em>Fixed Version</em>. A value under Fixed Version means a newer package closes the flaw. An empty cell means no fix exists yet, and the risk can only be reduced, for example by limiting what the container may do.</p>
+      <div class="example">
+        <p class="example-label">Example: the storefront's base image</p>
+        <p>The online shop's storefront is built on <code>nginx:1.21</code>, which runs on Debian 11 and is no longer rebuilt. A scan finds 42 vulnerabilities, 14 of them HIGH or CRITICAL. The current <code>nginx:1.30-alpine</code> has none at those levels, so moving the storefront to it removes them all at once.</p>
+      </div>
+      <p>A <strong>base image</strong> is the image a Dockerfile starts from, and most packages come from it. Small bases such as Alpine, or distroless images that hold only the application and its runtime, contain fewer packages and so fewer places for flaws. Package fixes arrive through new base images, so images are rebuilt on a schedule, not only when the code changes.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: deciding what to fix first</summary>
+        <p>Severity says how bad a flaw would be, not how likely an attack is. <strong>EPSS</strong> gives the probability, from 0 to 1, that a CVE will be exploited in the next 30 days. The US agency CISA keeps the <strong>KEV</strong> catalogue of CVEs already used in real attacks. A HIGH finding listed in KEV usually comes before a CRITICAL one that nobody exploits.</p>
+        <p>Many teams set target times by severity: CRITICAL at once, HIGH within days, MEDIUM in the normal patch cycle and LOW when convenient. A Linux distribution sometimes copies a fix into an older package version, called a <strong>backport</strong>, so a version that looks old may already be safe; Trivy reads each distribution's own advisories to account for this.</p>
+      </details>
+    </section>
+
+    <section id="misconfig-secrets">
+      <h2>Risky settings and leaked secrets</h2>
+      <p>A fully patched image can still run dangerously. <code>trivy config</code> checks manifests against a library of rules, each with an ID such as <code>KSV-0017</code> (privileged container) or <code>KSV-0014</code> (writable root filesystem). Each finding names the field to change. Lesson 23 explains these fields.</p>
+      <p><code>trivy fs</code> also searches source code for secrets. It recognises the shape of real credentials, such as AWS access keys, which start with <code>AKIA</code>, or GitHub tokens and private keys. That catches the key a teammate pasted in "for a quick test".</p>
+      <aside class="callout security">
+        <p><strong>Security note.</strong> A key deleted from a file still lives in the Git history and in every copy of the repository. A leaked key counts as stolen until it is revoked and replaced.</p>
+      </aside>
+    </section>
+
+    <section id="ci-gate">
+      <h2>From report to gate</h2>
+      <p>By default Trivy prints its findings and exits with code 0. A build pipeline only stops when a step fails, so the build passes with every vulnerability still inside. Two flags turn a scan into a <strong>gate</strong>. <code>--severity HIGH,CRITICAL</code> limits the report to what matters, and <code>--exit-code 1</code> makes Trivy fail when anything is left.</p>
+      <pre class="cmd"><code>trivy config --severity HIGH,CRITICAL --exit-code 1 k8s/
+trivy image --severity HIGH,CRITICAL --exit-code 1 ghcr.io/acme/shop:1.4.2</code></pre>
+      <p>Scans can run at five points on the way to production. Two of them, the build and admission to the cluster, can stop an image.</p>
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 690 214" role="img" aria-labelledby="sl-title">
+          <title id="sl-title">Five places to catch a vulnerable or misconfigured image, from cheapest to most expensive to fix, and what each one does</title>
+          <defs><marker id="sl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="muted" x="8" y="22" text-anchor="start">cheapest to fix</text>
+          <text class="muted" x="678" y="22" text-anchor="end">most expensive</text>
+          <path class="muted" d="M8 34 H676" marker-end="url(#sl-arrow)"/>
+
+          <rect x="8" y="56" width="118" height="62" rx="10"/>
+          <text x="67" y="81">Developer</text>
+          <text class="muted" x="67" y="100">trivy fs .</text>
+
+          <rect class="accent" x="146" y="56" width="118" height="62" rx="10"/>
+          <text x="205" y="81">CI build</text>
+          <text class="muted" x="205" y="100">trivy image</text>
+
+          <rect x="284" y="56" width="118" height="62" rx="10"/>
+          <text x="343" y="81">Registry</text>
+          <text class="muted" x="343" y="100">rescans images</text>
+
+          <rect class="accent" x="422" y="56" width="118" height="62" rx="10"/>
+          <text x="481" y="81">Admission</text>
+          <text class="muted" x="481" y="100">policy gate</text>
+
+          <rect x="560" y="56" width="118" height="62" rx="10"/>
+          <text x="619" y="81">Runtime</text>
+          <text class="muted" x="619" y="100">Falco</text>
+
+          <path d="M126 87 H146" marker-end="url(#sl-arrow)"/>
+          <path d="M264 87 H284" marker-end="url(#sl-arrow)"/>
+          <path d="M402 87 H422" marker-end="url(#sl-arrow)"/>
+          <path d="M540 87 H560" marker-end="url(#sl-arrow)"/>
+
+          <text class="muted" x="67" y="142">advises</text>
+          <text class="muted" x="205" y="142">fails the build</text>
+          <text class="muted" x="343" y="142">alerts on new CVEs</text>
+          <text class="muted" x="481" y="142">blocks deploys</text>
+          <text class="muted" x="619" y="142">detects behaviour</text>
+
+          <rect class="accent" x="8" y="176" width="22" height="16" rx="4"/>
+          <text x="38" y="189" text-anchor="start">a gate: the image cannot move past it</text>
+          <text class="muted" x="678" y="189" text-anchor="end">runtime tools see behaviour, not CVEs</text>
+        </svg>
+        <figcaption>Two of the five points are gates that stop an image; the others advise, alert or watch behaviour.</figcaption>
+      </figure>
+      <details class="deep-dive">
+        <summary>Under the hood: accepted risks and pinned scanners</summary>
+        <p>A gate that fails on every unfixable finding soon gets switched off. <code>--ignore-unfixed</code> hides findings without a fix, and a <code>.trivyignore</code> file lists accepted CVE IDs, each with a reason and an expiry date such as <code>CVE-2023-3817 exp:2027-03-31</code>. Suppliers can also publish <strong>VEX</strong> statements that a product is not affected by a CVE, which Trivy reads with <code>--vex</code>.</p>
+        <p>The scanner is software too. In March 2026 almost all version tags of the <code>aquasecurity/trivy-action</code> GitHub Action were moved to a credential stealer, and a malicious Trivy v0.69.4 was published (<a href="https://github.com/advisories/GHSA-69fq-xp46-6x23">GHSA-69fq-xp46-6x23</a>). This edition uses v0.76.1, released afterwards. Pipelines pin actions to a full commit ID rather than a movable tag for this reason.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: a scan job in GitHub Actions</summary>
+        <p>A pipeline in GitHub Actions is a YAML file under <code>.github/workflows/</code>. This job checks the manifests, builds the image, scans it and uploads the findings in <strong>SARIF</strong>, a standard format for scanner results that GitHub shows in the repository's Security tab:</p>
+        <pre><code class="lang-yaml">name: security
+on: [push, pull_request]
+permissions:
+  contents: read             # read the code
+  security-events: write     # upload results to the Security tab
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@&lt;full-commit-ID&gt;
+    # an earlier step installs Trivy v0.76.1 and checks its checksum
+    - run: trivy config --severity HIGH,CRITICAL --exit-code 1 k8s/
+    - run: docker build -t shop:${{ github.sha }} .
+    - run: >-
+        trivy image --severity HIGH,CRITICAL --exit-code 1
+        --format sarif --output trivy.sarif shop:${{ github.sha }}
+    - uses: github/codeql-action/upload-sarif@&lt;full-commit-ID&gt;
+      if: always()               # upload even when the gate failed
+      with:
+        sarif_file: trivy.sarif</code></pre>
+        <p>Without <code>if: always()</code>, a failed gate would skip the upload, and the findings that stopped the build would be lost. <code>--format json --output results.json</code> writes the same findings for dashboards and for <code>jq</code>.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: scanning what already runs, continuously</summary>
+        <p><code>trivy k8s</code> scans once and prints a report. The <strong>Trivy Operator</strong> is a controller that stays in the cluster, scans each workload's images and settings, and scans again when they change. It stores the results as custom objects, such as <code>VulnerabilityReport</code>, <code>ConfigAuditReport</code> and <code>ExposedSecretReport</code>, so they are read with kubectl. It is installed from the Helm repository <code>https://aquasecurity.github.io/helm-charts/</code> as the chart <code>aqua/trivy-operator</code>.</p>
+        <pre class="cmd"><code>kubectl get vulnerabilityreports -A</code></pre>
+        <pre class="output"><code>NAMESPACE   NAME                             REPOSITORY      TAG    SCANNER   AGE
+default     replicaset-web-9797b4cb7-nginx   library/nginx   1.21   Trivy     104s</code></pre>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>Trivy is installed on the lab machine. Its first run downloads the vulnerability database and prints <code>INFO</code> and <code>WARN</code> log lines before the report; the report starts at <code>Report Summary</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>trivy image IMAGE | head -n 30</code></td><td>Scans an image and shows only the first 30 lines, which hold the summary.</td></tr>
+          <tr><td><code>trivy config FILE</code></td><td>Lists misconfigurations, starting with a <code>Failures:</code> count per severity.</td></tr>
+          <tr><td><code>trivy fs --scanners secret FOLDER</code></td><td>Searches a folder for secrets only and shows the file and line.</td></tr>
+          <tr><td><code>echo $?</code></td><td>Prints the exit code of the previous command.</td></tr>
+          <tr><td><code>cat &lt;&lt;'EOF' &gt; FILE</code> … <code>EOF</code></td><td>Writes the lines in between into a file.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="image-scanning">
+      <h2>Lab: scan a release before it ships</h2>
+      <p>Scan an old and a new image, fix a risky manifest, find a leaked cloud key and build the gate a pipeline would run. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">What does an image scanner compare the image against?</p>
+        <ol class="q-options">
+          <li data-option="a">Lists of known vulnerabilities in packages</li>
+          <li data-option="b">The behaviour of the running container</li>
+          <li data-option="c">The cluster's RBAC rules</li>
+        </ol>
+        <p class="q-explain">A scanner matches package versions against a database of published CVEs. It cannot see what a container does at run time.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">Why does <code>nginx:1.30-alpine</code> show far fewer findings than <code>nginx:1.21</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">Alpine images are never scanned</li>
+          <li data-option="b">It is maintained and built on a smaller base</li>
+          <li data-option="c">Trivy ignores newer images</li>
+        </ol>
+        <p class="q-explain">The old image is no longer rebuilt, so it lacks years of fixes. The Alpine base also holds fewer packages that could carry flaws.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">Trivy reports 14 HIGH and CRITICAL findings, yet the build still passes. What is missing?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>--severity HIGH,CRITICAL</code></li>
+          <li data-option="b"><code>--exit-code 1</code></li>
+          <li data-option="c"><code>--scanners secret</code></li>
+        </ol>
+        <p class="q-explain">Without <code>--exit-code 1</code>, Trivy exits with 0 whatever it finds, so the pipeline never stops.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A HIGH finding has an empty Fixed Version column. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">Trivy could not read the package version</li>
+          <li data-option="b">The CVE does not affect containers</li>
+          <li data-option="c">No patched version exists yet</li>
+        </ol>
+        <p class="q-explain">Upgrading will not help today. The team limits what the container may do and records the accepted risk with an expiry date.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A teammate committed a cloud key and removed it in the next commit. What comes first?</p>
+        <ol class="q-options">
+          <li data-option="a">Revoking and replacing the key</li>
+          <li data-option="b">Nothing, as the file no longer holds it</li>
+          <li data-option="c">Adding the file to <code>.trivyignore</code></li>
+        </ol>
+        <p class="q-explain">The key is still in the Git history and in every clone, so it counts as leaked.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>One scanner checks images, folders, manifests and clusters for vulnerabilities, risky settings and secrets.</li>
+        <li>Severity shows where to look first; the Fixed Version column shows whether an upgrade helps.</li>
+        <li>Small, maintained base images carry fewer CVEs, and images are rebuilt on a schedule as new CVEs appear.</li>
+        <li>Only <code>--exit-code 1</code> turns a scan into a gate that stops a build.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#what-trivy-scans" data-toc-for="what-trivy-scans">What a scanner does</a></li><li><a href="#cves" data-toc-for="cves">Reading a vulnerability report</a></li><li><a href="#misconfig-secrets" data-toc-for="misconfig-secrets">Risky settings and leaked secrets</a></li><li><a href="#ci-gate" data-toc-for="ci-gate">From report to gate</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: scan a release before it ships</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/22-image-scanning.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

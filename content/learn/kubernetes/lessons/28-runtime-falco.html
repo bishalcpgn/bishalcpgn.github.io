@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runtime security with Falco · Kubernetes Labs</title>
+  <meta name="description" content="How Falco watches system calls through eBPF to spot shells, password-file reads and API calls in running containers, and how alerts lead to a response.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/28-runtime-falco.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Runtime security with Falco · Kubernetes Labs">
+  <meta property="og:description" content="How Falco watches system calls through eBPF to spot shells, password-file reads and API calls in running containers, and how alerts lead to a response.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/28-runtime-falco.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Runtime security with Falco · Kubernetes Labs">
+  <meta name="twitter:description" content="How Falco watches system calls through eBPF to spot shells, password-file reads and API calls in running containers, and how alerts lead to a response.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Runtime security with Falco","description":"How Falco watches system calls through eBPF to spot shells, password-file reads and API calls in running containers, and how alerts lead to a response.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/28-runtime-falco.html","educationalLevel":"Advanced","timeRequired":"PT17M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How Falco watches system calls through eBPF to spot shells, password-file reads and API calls in running containers, and how alerts lead to a response.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"DevSecOps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-security"},{"@type":"ListItem","position":3,"name":"Runtime security with Falco","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/28-runtime-falco.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="runtime-falco" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco" aria-current="page"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#why-runtime" data-toc-for="why-runtime">Why runtime detection</a></li><li><a href="#syscalls-ebpf" data-toc-for="syscalls-ebpf">How Falco sees inside containers</a></li><li><a href="#rules" data-toc-for="rules">How Falco rules work</a></li><li><a href="#respond" data-toc-for="respond">Detect, then respond</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: catch an intruder with Falco</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+      <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Runtime security with Falco</h1>
+      <ul class="goals goals--learn">
+        <li>Why detection at runtime complements prevention</li>
+        <li>How Falco sees what containers do through system calls</li>
+        <li>How a Falco rule is built and how to read an alert</li>
+        <li>How alerts lead to a response</li>
+        <li>How Falco catches an intruder's typical moves, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="why-runtime">
+      <h2>Why runtime detection</h2>
+      <p>The earlier lessons in this track prevent problems. Image scanning finds known flaws before deployment, Pod Security rejects risky settings, RBAC limits API access and NetworkPolicies limit connections. Attackers can still get in, for example through an unknown flaw or a stolen password.</p>
+      <p>What an intruder does next is fairly predictable. They open a shell, look around, read password files or the Pod's API token, contact the API server and download more tools. <strong>Runtime security</strong> watches what running containers actually do and raises an alert when they behave like this. It also catches problems that earlier checks cannot see: a cryptominer quietly using the CPU, a colleague abusing <code>kubectl exec</code> that RBAC allowed, or a container that runs a program which was not in its image.</p>
+      <p>A building's security cameras work the same way. Locks keep most people out, and cameras show what happens when someone gets past them anyway.</p>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>An attacker exploits a bug in the storefront and gets a shell inside its container. The storefront never runs a shell or reads <code>/etc/shadow</code> in normal work. Within seconds, an alert names the Pod, the namespace and the exact command.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Runtime security</dt><dd>Watching running workloads for suspicious behaviour, as it happens.</dd></div>
+        <div><dt>System call</dt><dd>A request from a program to the operating system kernel, such as "start a program" or "open a file".</dd></div>
+        <div><dt>Falco</dt><dd>An open-source CNCF tool that watches system calls and raises alerts that match its rules.</dd></div>
+        <div><dt>Rule</dt><dd>A Falco condition that describes suspicious behaviour, plus the alert text to print.</dd></div>
+      </dl>
+    </section>
+
+    <section id="syscalls-ebpf">
+      <h2>How Falco sees inside containers</h2>
+      <p>A container is not a small virtual machine. It is an ordinary process that shares the node's kernel, the core of the operating system. Everything a container does goes through that kernel as a <strong>system call</strong>: starting a program, opening a file or making a network connection.</p>
+      <p>Falco watches those calls from inside the kernel using <strong>eBPF</strong>, a safe way to run small, checked programs in the kernel. The program, called a <strong>probe</strong>, reports each event to Falco. Falco runs as a DaemonSet, so every node has its own copy watching every container on it.</p>
+      <p>This design has two strengths. The application Pods need no changes, sidecars or agents. A process inside a container also cannot hide its system calls, even as root, because the probe sits below the container.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 220" role="img" aria-labelledby="falco-title">
+          <title id="falco-title">A container's syscalls pass through the kernel, where Falco's eBPF probe reports them to Falco, which raises alerts</title>
+          <defs>
+            <marker id="falco-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+          </defs>
+          <rect class="muted" x="8" y="10" width="624" height="200" rx="12"/>
+          <text class="muted" x="24" y="34" text-anchor="start">node: minikube</text>
+          <g class="hotspot" data-hotspot="container" tabindex="0" role="button" aria-label="Container">
+            <rect x="24" y="78" width="130" height="64" rx="10"/>
+            <text x="89" y="105">Container</text>
+            <text class="muted" x="89" y="127">sh, cat, curl</text>
+          </g>
+          <g class="hotspot" data-hotspot="kernel" tabindex="0" role="button" aria-label="Kernel eBPF probe">
+            <rect class="accent" x="184" y="78" width="130" height="64" rx="10"/>
+            <text x="249" y="105">Kernel</text>
+            <text class="muted" x="249" y="127">eBPF probe</text>
+          </g>
+          <g class="hotspot" data-hotspot="falco" tabindex="0" role="button" aria-label="Falco DaemonSet">
+            <rect x="344" y="78" width="130" height="64" rx="10"/>
+            <text x="409" y="105">Falco Pod</text>
+            <text class="muted" x="409" y="127">rules engine</text>
+          </g>
+          <g class="hotspot" data-hotspot="alerts" tabindex="0" role="button" aria-label="Alerts and Integrations">
+            <rect x="504" y="78" width="112" height="64" rx="10"/>
+            <text x="560" y="105">Alerts</text>
+            <text class="muted" x="560" y="127">logs, Slack</text>
+          </g>
+          <line x1="154" y1="110" x2="182" y2="110" marker-end="url(#falco-arrow)"/>
+          <line x1="314" y1="110" x2="342" y2="110" marker-end="url(#falco-arrow)"/>
+          <line x1="474" y1="110" x2="502" y2="110" marker-end="url(#falco-arrow)"/>
+          <text class="muted" x="169" y="66">syscalls</text>
+          <text class="muted" x="329" y="66">events</text>
+          <text class="muted" x="489" y="66">matches</text>
+          <text class="muted" x="320" y="184">Falco runs as a DaemonSet, so every node has its own probe</text>
+        </svg>
+        <div class="hotspot-info" data-for="container" hidden>
+          <h3>Container</h3>
+          <p>Commands such as <code>sh</code>, <code>cat /etc/shadow</code> or <code>curl</code> run inside the container. Each one asks the kernel for help through system calls.</p>
+        </div>
+        <div class="hotspot-info" data-for="kernel" hidden>
+          <h3>Kernel and eBPF probe</h3>
+          <p>The probe sees calls such as <code>execve</code> (start a program), <code>openat</code> (open a file) and <code>connect</code> (open a connection). A container process has no way around the kernel.</p>
+        </div>
+        <div class="hotspot-info" data-for="falco" hidden>
+          <h3>Falco Pod</h3>
+          <p>Falco compares each event with its rules and adds Kubernetes details: Pod name, namespace and image. The default rules live in <code>/etc/falco/falco_rules.yaml</code>, custom ones in <code>/etc/falco/rules.d/</code>.</p>
+        </div>
+        <div class="hotspot-info" data-for="alerts" hidden>
+          <h3>Alerts</h3>
+          <p>Alerts go to Falco's log by default. A companion tool, Falcosidekick, can forward them to chat, paging or log storage.</p>
+        </div>
+        <figcaption>Click a part to see how a system call travels from a container to an alert.</figcaption>
+      </figure>
+      <details class="deep-dive">
+        <summary>Under the hood: the modern eBPF driver</summary>
+        <p>Falco's default driver is the modern eBPF probe (<code>driver.kind=modern_ebpf</code>). It is built with CO-RE (Compile Once, Run Everywhere), so it ships inside the Falco binary and nodes need no compiler or kernel headers. It needs a kernel of roughly 5.8 or later with BTF type information.</p>
+        <p>Falco chart 9.0 removed the legacy eBPF probe, the gRPC output and gVisor support. <a href="https://github.com/falcosecurity/charts/blob/master/charts/falco/CHANGELOG.md">Falco chart changelog</a></p>
+      </details>
+    </section>
+
+    <section id="rules">
+      <h2>How Falco rules work</h2>
+      <p>A rule has a <code>condition</code>, which decides when it fires, and an <code>output</code>, the alert text. Conditions test fields such as <code>proc.name</code>, the program's name. They also reuse <strong>macros</strong>, named pieces of conditions: <code>spawned_process</code> means a new program started, and <code>container</code> means it happened inside a container.</p>
+      <pre><code class="lang-yaml">- rule: Download Tool in Container
+  desc: curl or wget ran inside a container
+  condition: spawned_process and container and proc.name in (curl, wget)
+  output: Download tool run in container (command=%proc.cmdline pod=%k8s.pod.name ns=%k8s.ns.name)
+  priority: WARNING
+  tags: [container, network]</code></pre>
+      <p>Falco ships with rules for common attacker moves, such as a terminal shell in a container, reading sensitive files and contacting the API server. Custom rules are added through the Helm chart's <code>customRules</code> value and kept in Git. Each alert line looks like this:</p>
+      <pre class="output"><code>Notice A shell was spawned in a container with an attached terminal | evt_type=execve
+  user=root process=sh command=sh -c id; hostname … container_name=victim</code></pre>
+      <p>The word after the timestamp is the <strong>priority</strong>, from <code>Debug</code> up to <code>Emergency</code>. The details name the system call, user, program, command and container. The rule behind this alert tests the field <code>proc.tty</code>, the process's terminal. A non-zero value means a terminal is attached, so <code>kubectl exec -it</code> sets it off.</p>
+      <details class="deep-dive"><summary>Under the hood: tuning noisy rules</summary>
+        <p>Every default rule is noisy somewhere. Turning a rule off with <code>enabled: false</code> trades noise for a blind spot. An <strong>exception</strong> is narrower: it excuses one known-good behaviour and keeps the rule active.</p>
+        <pre><code class="lang-yaml">- rule: Write below binary dir
+  exceptions:
+  - name: proc_writer
+    values:
+    - [apk, /usr/lib/alpine]
+  override:
+    exceptions: append</code></pre>
+        <p>The <code>priority</code> setting in <code>falco.yaml</code> is a minimum: rules below it are not loaded at all. Filtering alerts by priority later, in Falcosidekick, keeps every rule active.</p>
+      </details>
+    </section>
+
+    <section id="respond">
+      <h2>Detect, then respond</h2>
+      <p>Falco detects and alerts; it does not block. When it reports a shell in a container, that shell keeps running until a person or another tool acts.</p>
+      <p><strong>Falcosidekick</strong> forwards Falco's alerts to chat, paging and log tools. It can also pass them to <strong>Falco Talon</strong>, a response engine from the Falco project. Talon rules match alerts by rule name or priority and then act:</p>
+      <ul>
+        <li><strong>Isolate:</strong> add a label such as <code>quarantine: "true"</code> to the Pod, so a NetworkPolicy cuts off its traffic.</li>
+        <li><strong>Terminate:</strong> delete the Pod. This also destroys the evidence inside it.</li>
+        <li><strong>Cordon:</strong> stop new Pods from being scheduled on a node that may be compromised.</li>
+      </ul>
+      <aside class="callout security"><p><strong>Security note.</strong> Automated response is only as good as the rule that triggers it. A noisy rule tied to Pod deletion can take down a healthy application.</p></aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab installs Falco with Helm (Lesson 18), then plays the attacker against an nginx Pod named <code>victim</code>. Falco's alerts are read from its log:</p>
+      <pre class="cmd"><code>kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco | grep -i shell</code></pre>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>-n falco -l app.kubernetes.io/name=falco</code></td><td>The Falco Pods, found by label.</td></tr>
+            <tr><td><code>-c falco</code></td><td>The container named <code>falco</code>; the Pod also has a helper container.</td></tr>
+            <tr><td><code>| grep -i shell</code></td><td>Keeps only lines that contain "shell", ignoring case.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The attacks use <code>kubectl exec</code>. With <code>-it</code> it attaches a terminal, which is what the shell rule looks for. <code>helm upgrade --reuse-values -f &lt;file&gt;</code> keeps the earlier settings and adds the values from a file.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="runtime-falco">
+      <h2>Lab: catch an intruder with Falco</h2>
+      <p>Six tasks install Falco, open a shell, read a password file and call the API from inside a Pod, then add a custom rule. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">What does runtime security add to scanning, RBAC and network policies?</p>
+        <ol class="q-options">
+          <li data-option="a">It fixes vulnerable images automatically</li>
+          <li data-option="b">It spots suspicious behaviour in running containers</li>
+          <li data-option="c">It replaces the need for those controls</li>
+        </ol>
+        <p class="q-explain">Prevention can be bypassed. Runtime detection notices what an intruder does once inside.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Why does Falco run as a DaemonSet rather than as a sidecar in each Pod?</p>
+        <ol class="q-options">
+          <li data-option="a">Each node's kernel sees every container on that node</li>
+          <li data-option="b">DaemonSets are the only workloads that can read logs</li>
+          <li data-option="c">Sidecars cannot use Helm</li>
+        </ol>
+        <p class="q-explain">One probe per node covers every container on it through the shared kernel, with no changes to the application Pods.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Falco raises "A shell was spawned in a container". What happens to that shell?</p>
+        <ol class="q-options">
+          <li data-option="a">Falco kills it immediately</li>
+          <li data-option="b">The Pod is restarted</li>
+          <li data-option="c">It keeps running until someone responds</li>
+        </ol>
+        <p class="q-explain">Falco only detects and alerts. A person or a response tool such as Falco Talon has to act.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">An alert starts with <code>Warning Sensitive file opened for reading</code> and contains <code>file=/etc/shadow process=cat</code>. What happened?</p>
+        <ol class="q-options">
+          <li data-option="a">Falco itself read the password file</li>
+          <li data-option="b">The <code>cat</code> program opened <code>/etc/shadow</code> in a container</li>
+          <li data-option="c">The file was deleted from the node</li>
+        </ol>
+        <p class="q-explain"><code>Warning</code> is the priority, and the details name the file and the program that opened it.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">In a Falco rule, what does the <code>condition</code> do?</p>
+        <ol class="q-options">
+          <li data-option="a">It formats the alert text</li>
+          <li data-option="b">It sets the alert's priority</li>
+          <li data-option="c">It decides which events make the rule fire</li>
+        </ol>
+        <p class="q-explain">The condition filters events. <code>output</code> formats the alert, and <code>priority</code> sets its severity.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Runtime detection catches what prevention missed, by watching what running containers actually do.</li>
+        <li>Falco reads system calls through eBPF on every node, so workloads need no changes.</li>
+        <li>A rule is a condition plus an output; a good output names the Pod, namespace and command.</li>
+        <li>Falco alerts but does not block, so its alerts need a person or a response tool behind them.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#why-runtime" data-toc-for="why-runtime">Why runtime detection</a></li><li><a href="#syscalls-ebpf" data-toc-for="syscalls-ebpf">How Falco sees inside containers</a></li><li><a href="#rules" data-toc-for="rules">How Falco rules work</a></li><li><a href="#respond" data-toc-for="respond">Detect, then respond</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: catch an intruder with Falco</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/28-runtime-falco.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

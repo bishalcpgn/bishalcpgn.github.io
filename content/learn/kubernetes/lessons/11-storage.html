@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persistent storage · Kubernetes Labs</title>
+  <meta name="description" content="How PersistentVolumeClaims, PersistentVolumes and StorageClasses keep data safe when Pods are replaced, and when emptyDir scratch space is enough.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/11-storage.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Persistent storage · Kubernetes Labs">
+  <meta property="og:description" content="How PersistentVolumeClaims, PersistentVolumes and StorageClasses keep data safe when Pods are replaced, and when emptyDir scratch space is enough.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/11-storage.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Persistent storage · Kubernetes Labs">
+  <meta name="twitter:description" content="How PersistentVolumeClaims, PersistentVolumes and StorageClasses keep data safe when Pods are replaced, and when emptyDir scratch space is enough.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Persistent storage","description":"How PersistentVolumeClaims, PersistentVolumes and StorageClasses keep data safe when Pods are replaced, and when emptyDir scratch space is enough.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/11-storage.html","educationalLevel":"Intermediate","timeRequired":"PT16M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How PersistentVolumeClaims, PersistentVolumes and StorageClasses keep data safe when Pods are replaced, and when emptyDir scratch space is enough.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Running real apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-apps"},{"@type":"ListItem","position":3,"name":"Persistent storage","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/11-storage.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="storage" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/11-storage.html" data-lesson-link="storage" aria-current="page"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#containers-forget" data-toc-for="containers-forget">Why containers forget</a></li><li><a href="#claims" data-toc-for="claims">Claims, volumes and classes</a></li><li><a href="#modes" data-toc-for="modes">Access modes and reclaim policy</a></li><li><a href="#emptydir" data-toc-for="emptydir">Scratch space with emptyDir</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: keep the shop's orders on disk</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Persistent storage</h1>
+      <ul class="goals goals--learn">
+        <li>Why files written inside a container disappear</li>
+        <li>How claims, volumes and StorageClasses fit together</li>
+        <li>What access modes and reclaim policies control</li>
+        <li>When a short-lived <code>emptyDir</code> volume is enough</li>
+        <li>How data outlives a deleted Pod, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="containers-forget">
+      <h2>Why containers forget</h2>
+      <p>A container writes its files into a thin temporary layer on top of its image. When the container restarts or its Pod is deleted, that layer is thrown away. The next container starts from a clean copy of the image. For a web server this is fine. For a database it means lost data.</p>
+      <p>The answer is a <strong>volume</strong>: a directory that is mounted into the container but lives outside its temporary layer. To <strong>mount</strong> means to attach storage at a path, such as <code>/data</code>, so files written there land on the volume. How long the data lasts depends on the type of volume.</p>
+
+      <div class="example">
+        <p class="example-label">Example: the shop's orders</p>
+        <p>The online shop's checkout writes every order to a file. Inside the container, a crash or an update would erase the day's orders. On a persistent volume, a replacement checkout Pod finds every order where the old one left it.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Volume</dt><dd>Storage mounted into a container at a path, outside the container's own files.</dd></div>
+        <div><dt>PersistentVolumeClaim (PVC)</dt><dd>A request for storage: how much and how it may be used.</dd></div>
+        <div><dt>PersistentVolume (PV)</dt><dd>A piece of real storage in the cluster, such as a disk.</dd></div>
+        <div><dt>StorageClass</dt><dd>A type of storage that creates PersistentVolumes on demand.</dd></div>
+        <div><dt>emptyDir</dt><dd>A scratch volume that starts empty and is deleted with its Pod.</dd></div>
+      </dl>
+    </section>
+
+    <section id="claims">
+      <h2>Claims, volumes and classes</h2>
+      <p>Durable storage has three layers. They let an application ask for storage without knowing which disk is behind it. A claim works like a cloakroom ticket: it says what is needed, and the attendant finds a match. Click each part of the diagram.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 290" role="img" aria-labelledby="storage-title">
+          <title id="storage-title">A Pod mounts a PersistentVolumeClaim, the claim is bound to a PersistentVolume, and a StorageClass creates the volume</title>
+          <g class="hotspot" data-hotspot="pod" tabindex="0" role="button" aria-label="Pod">
+            <rect x="16" y="40" width="150" height="72" rx="10"/>
+            <text x="91" y="72">Pod</text>
+            <text x="91" y="96">app</text>
+          </g>
+          <line x1="166" y1="76" x2="237" y2="76"/>
+          <polygon points="245,76 235,71 235,81" fill="currentColor"/>
+          <text x="205" y="64">mounts</text>
+          <g class="hotspot" data-hotspot="pvc" tabindex="0" role="button" aria-label="PersistentVolumeClaim">
+            <rect x="245" y="40" width="150" height="72" rx="10"/>
+            <text x="320" y="72">PVC</text>
+            <text x="320" y="96">data · 1Gi</text>
+          </g>
+          <line x1="395" y1="76" x2="466" y2="76"/>
+          <polygon points="474,76 464,71 464,81" fill="currentColor"/>
+          <text x="434" y="64">bound</text>
+          <g class="hotspot" data-hotspot="pv" tabindex="0" role="button" aria-label="PersistentVolume">
+            <rect x="474" y="40" width="150" height="72" rx="10"/>
+            <text x="549" y="72">PV</text>
+            <text x="549" y="96">pvc-… · 1Gi</text>
+          </g>
+          <line x1="549" y1="196" x2="549" y2="120"/>
+          <polygon points="549,112 544,122 554,122" fill="currentColor"/>
+          <text x="495" y="160">creates</text>
+          <g class="hotspot" data-hotspot="storageclass" tabindex="0" role="button" aria-label="StorageClass">
+            <rect x="474" y="196" width="150" height="72" rx="10"/>
+            <text x="549" y="228">StorageClass</text>
+            <text x="549" y="252">standard</text>
+          </g>
+          <text class="muted" x="205" y="150">namespaced</text>
+          <text class="muted" x="380" y="232">cluster-wide</text>
+        </svg>
+        <div class="hotspot-info" data-for="pod" hidden>
+          <h3>Pod</h3>
+          <p>Names the claim in its list of volumes and mounts it at a path such as <code>/data</code>. The Pod can crash or be replaced. The claim and the disk stay.</p>
+        </div>
+        <div class="hotspot-info" data-for="pvc" hidden>
+          <h3>PersistentVolumeClaim (PVC)</h3>
+          <p>The request: a size such as <code>1Gi</code> and an access mode. It lives in a namespace, next to the Pods that use it.</p>
+        </div>
+        <div class="hotspot-info" data-for="pv" hidden>
+          <h3>PersistentVolume (PV)</h3>
+          <p>The storage itself: a cloud disk, a network share or, on Minikube, a directory on the node. One PV is bound to exactly one claim.</p>
+        </div>
+        <div class="hotspot-info" data-for="storageclass" hidden>
+          <h3>StorageClass</h3>
+          <p>A recipe for new volumes. It names the <strong>provisioner</strong>, the program that creates disks, plus options such as the disk type.</p>
+        </div>
+        <figcaption>Click a component to see what it does.</figcaption>
+      </figure>
+
+      <p>With <strong>dynamic provisioning</strong>, only the claim is written by hand. The StorageClass's provisioner creates a matching PV, and the claim's status changes from <code>Pending</code> to <code>Bound</code>. This claim asks for one gibibyte:</p>
+      <pre><code class="lang-yaml">apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi</code></pre>
+      <p>A Pod names the claim in its volumes:</p>
+      <pre><code class="lang-yaml">volumes:
+- name: data
+  persistentVolumeClaim:
+    claimName: data</code></pre>
+      <p>A claim without <code>storageClassName</code> gets the cluster's default class. On Minikube that is <code>standard</code>, which creates directories on the node. Managed clouds create real disks instead, and those disks usually belong to one zone.</p>
+
+      <details class="deep-dive">
+        <summary>Under the hood: binding modes and CSI drivers</summary>
+        <p>A StorageClass's <code>volumeBindingMode</code> decides when the disk is made. <code>Immediate</code> creates it as soon as the claim exists. <code>WaitForFirstConsumer</code> waits until a Pod using the claim is scheduled, so a zonal disk is created in that Pod's zone. Until then the claim stays <code>Pending</code>, which is normal.</p>
+        <p>Most provisioners are <strong>CSI drivers</strong> (Container Storage Interface). The driver creates the disk and attaches it to the node, and the kubelet mounts it into the container.</p>
+      </details>
+    </section>
+
+    <section id="modes">
+      <h2>Access modes and reclaim policy</h2>
+      <p>Two settings shape a volume's life. The <strong>access mode</strong> says how many nodes or Pods may use it. The <strong>reclaim policy</strong> says what happens to the disk when its claim is deleted.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Setting</th><th>Value</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Access mode</strong></td><td><code>ReadWriteOnce</code> (RWO)</td><td>Read-write from one node. Pods on that node can share it.</td></tr>
+            <tr><td></td><td><code>ReadOnlyMany</code> (ROX)</td><td>Read-only from many nodes.</td></tr>
+            <tr><td></td><td><code>ReadWriteMany</code> (RWX)</td><td>Read-write from many nodes. Needs shared file storage such as NFS.</td></tr>
+            <tr><td></td><td><code>ReadWriteOncePod</code> (RWOP)</td><td>Read-write by a single Pod in the whole cluster.</td></tr>
+            <tr><td><strong>Reclaim policy</strong></td><td><code>Delete</code></td><td>Deleting the claim deletes the PV and the disk. The default for dynamic volumes.</td></tr>
+            <tr><td></td><td><code>Retain</code></td><td>Deleting the claim keeps the PV and its data for an administrator to recover.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A cloud block disk attaches to one node at a time, so it offers only <code>ReadWriteOnce</code>. A claim asking such a class for <code>ReadWriteMany</code> stays <code>Pending</code>. Access modes are matching rules, not write protection. A read-only mount is set separately with <code>readOnly: true</code>.</p>
+      <p>With <code>Delete</code>, one mistaken <code>kubectl delete pvc</code> erases the disk. Production databases therefore tend to use <code>Retain</code> together with regular backups.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: reusing a retained volume and snapshots</summary>
+        <p>With <code>Retain</code>, deleting the claim leaves the PV in the <code>Released</code> state. It still records the old claim in its <code>spec.claimRef</code> field, so no new claim can bind to it. Once the data is checked or copied, removing that field makes the PV <code>Available</code> again:</p>
+        <pre class="cmd"><code>kubectl patch pv PV_NAME --type=json -p='[{"op":"remove","path":"/spec/claimRef"}]'</code></pre>
+        <p>A new claim with the same size, access mode and <code>storageClassName</code> can then bind to it. Setting <code>volumeName</code> in the claim asks for that exact PV.</p>
+        <p>A <strong>VolumeSnapshot</strong> is a point-in-time copy of one claim's disk. It is an add-on API in the group <code>snapshot.storage.k8s.io</code>, and it needs a CSI driver that supports snapshots. A <code>VolumeSnapshotClass</code> names the driver, much like a StorageClass. Restoring means creating a new claim whose <code>dataSource</code> names the snapshot.</p>
+        <p>A snapshot captures the disk as if the power had been cut. A database may hold unwritten data in memory at that moment, so it is paused first, or a backup tool such as Velero is used instead.</p>
+      </details>
+    </section>
+
+    <section id="emptydir">
+      <h2>Scratch space with emptyDir</h2>
+      <p>Not every file needs to last. An <code>emptyDir</code> volume starts empty when its Pod starts and is deleted with the Pod. It survives a container restart, because the Pod itself is still there.</p>
+      <pre><code class="lang-yaml">volumes:
+- name: cache
+  emptyDir:
+    sizeLimit: 500Mi</code></pre>
+      <p>Every container in the Pod can mount the same emptyDir. That suits caches and files passed between an application and a helper container.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event</th><th>emptyDir</th><th>PersistentVolumeClaim</th></tr></thead>
+          <tbody>
+            <tr><td>Container restarts</td><td>Data kept</td><td>Data kept</td></tr>
+            <tr><td>Pod deleted or replaced</td><td>Data gone</td><td>Data kept</td></tr>
+            <tr><td>Claim deleted (policy <code>Delete</code>)</td><td>Not applicable</td><td>Data gone</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="callout security"><p><strong>Security note.</strong> A <code>hostPath</code> volume mounts a directory of the node itself into the container. Access to paths such as <code>/var/run</code> can hand a container the whole node, so the Baseline Pod Security Standard forbids hostPath (Lesson 23).</p></aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab gives three ready files: <code>data-pvc.yaml</code> (a 1Gi claim), <code>app.yaml</code> (a Pod that mounts it at <code>/data</code>) and <code>scratch.yaml</code> (a Pod with an emptyDir at <code>/cache</code>). These commands appear in it:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl get storageclass</code></td><td>Lists storage types. The default one has <code>(default)</code> after its name.</td></tr>
+            <tr><td><code>kubectl get pvc data</code></td><td>Shows the claim. <code>STATUS</code> is <code>Pending</code> until a volume is bound, then <code>Bound</code>.</td></tr>
+            <tr><td><code>kubectl get pv</code></td><td>Lists volumes, with their <code>RECLAIM POLICY</code> and the <code>CLAIM</code> they belong to.</td></tr>
+            <tr><td><code>kubectl wait --for=condition=Ready pod/app</code></td><td>Pauses until the Pod is ready, then prints <code>condition met</code>.</td></tr>
+            <tr><td><code>kubectl exec app -- cat /data/orders.txt</code></td><td>Runs a command inside the Pod's container and prints its output.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>To write a file inside the Pod, the lab runs a small shell in the container with <code>sh -c 'echo "…" &gt; /data/orders.txt'</code>. The <code>&gt;</code> sends the text into the file.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="storage">
+      <h2>Lab: keep the shop's orders on disk</h2>
+      <p>Claim storage, write an order, replace the Pod and read the order back, then watch the same test fail with an emptyDir. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">Why does a file written inside a container disappear when its Pod is deleted?</p>
+        <ol class="q-options">
+          <li data-option="a">Kubernetes encrypts it and hides it</li>
+          <li data-option="b">It sat in the container's temporary layer, which is thrown away</li>
+          <li data-option="c">The image deletes old files on start-up</li>
+        </ol>
+        <p class="q-explain">Each new container starts from a clean copy of its image. Only a volume keeps data outside that temporary layer.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">How does a PersistentVolumeClaim differ from a PersistentVolume?</p>
+        <ol class="q-options">
+          <li data-option="a">The claim is the request, the volume is the actual storage</li>
+          <li data-option="b">The claim is for cloud disks, the volume for local disks</li>
+          <li data-option="c">They are two names for the same object</li>
+        </ol>
+        <p class="q-explain">A Pod names a claim. The claim is bound to one PersistentVolume, which a StorageClass usually creates on demand.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A Pod mounts the claim <code>data</code> and writes a file. The Pod is deleted and created again with the same claim. What is in the mounted directory?</p>
+        <ol class="q-options">
+          <li data-option="a">Nothing, because the volume was deleted with the Pod</li>
+          <li data-option="b">The file the old Pod wrote</li>
+          <li data-option="c">A fresh copy of the image's files</li>
+        </ol>
+        <p class="q-explain">The claim and its volume live on their own, independent of any Pod. Any Pod that mounts the same claim sees the same data.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text"><code>kubectl get pvc data</code> shows <code>STATUS Pending</code> a second after the claim was created. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The claim is broken and must be deleted</li>
+          <li data-option="b">The claim is bound and ready to use</li>
+          <li data-option="c">No volume has been bound to it yet</li>
+        </ol>
+        <p class="q-explain"><code>Pending</code> means the claim waits for a matching volume. With dynamic provisioning it turns <code>Bound</code> once the provisioner has created one.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Why do Pod security rules forbid <code>hostPath</code> volumes for ordinary workloads?</p>
+        <ol class="q-options">
+          <li data-option="a">They can expose the node's own files to the container</li>
+          <li data-option="b">They are slower than emptyDir volumes</li>
+          <li data-option="c">They only work on Minikube</li>
+        </ol>
+        <p class="q-explain">A hostPath mounts a directory of the node itself. Sensitive paths there can let a container take control of the node.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Files in a container's own layer vanish with the container; a <strong>volume</strong> keeps data outside it.</li>
+        <li>A <strong>PVC</strong> requests storage, a <strong>PV</strong> is the storage, and a <strong>StorageClass</strong> creates PVs on demand.</li>
+        <li>Data on a claim survives Pod deletion; with reclaim policy <code>Delete</code>, deleting the claim deletes the data.</li>
+        <li>An <code>emptyDir</code> is scratch space shared inside one Pod and deleted with it.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#containers-forget" data-toc-for="containers-forget">Why containers forget</a></li><li><a href="#claims" data-toc-for="claims">Claims, volumes and classes</a></li><li><a href="#modes" data-toc-for="modes">Access modes and reclaim policy</a></li><li><a href="#emptydir" data-toc-for="emptydir">Scratch space with emptyDir</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: keep the shop's orders on disk</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/11-storage.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

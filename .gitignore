@@ -1,16 +1,16 @@
-# Python local artifacts
+# Build output (made by tools/blog.py, deployed by GitHub Actions)
+/_site/
+/.cache/
+
+# Node (course simulator tests run without dependencies; ignore any local installs)
+node_modules/
+
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# Local Medium exports
-/medium-export*.zip
-/medium-export/
-
 # Operating system files
 .DS_Store
 Thumbs.db
-
-tools/
-README.md

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observability with Prometheus · Kubernetes Labs</title>
+  <meta name="description" content="How metrics, logs and traces differ, how Prometheus scrapes and stores metrics, how PromQL queries them, and how a ServiceMonitor adds a new app.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/19-observability.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Observability with Prometheus · Kubernetes Labs">
+  <meta property="og:description" content="How metrics, logs and traces differ, how Prometheus scrapes and stores metrics, how PromQL queries them, and how a ServiceMonitor adds a new app.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/19-observability.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Observability with Prometheus · Kubernetes Labs">
+  <meta name="twitter:description" content="How metrics, logs and traces differ, how Prometheus scrapes and stores metrics, how PromQL queries them, and how a ServiceMonitor adds a new app.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Observability with Prometheus","description":"How metrics, logs and traces differ, how Prometheus scrapes and stores metrics, how PromQL queries them, and how a ServiceMonitor adds a new app.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/19-observability.html","educationalLevel":"Intermediate","timeRequired":"PT20M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How metrics, logs and traces differ, how Prometheus scrapes and stores metrics, how PromQL queries them, and how a ServiceMonitor adds a new app.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Production operations","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-production"},{"@type":"ListItem","position":3,"name":"Observability with Prometheus","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/19-observability.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="observability" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/19-observability.html" data-lesson-link="observability" aria-current="page"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#signals" data-toc-for="signals">What observability is</a></li><li><a href="#metrics-server" data-toc-for="metrics-server">metrics-server and Prometheus</a></li><li><a href="#prometheus" data-toc-for="prometheus">How Prometheus collects metrics</a></li><li><a href="#promql" data-toc-for="promql">Asking questions with PromQL</a></li><li><a href="#servicemonitor" data-toc-for="servicemonitor">How a new app gets monitored</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: monitor a cluster with Prometheus</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Observability with Prometheus</h1>
+      <ul class="goals goals--learn">
+        <li>What metrics, logs and traces are, and which question each one answers</li>
+        <li>How metrics-server differs from Prometheus</li>
+        <li>How Prometheus collects metrics and how PromQL asks questions about them</li>
+        <li>How a new application gets monitored, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="signals">
+      <h2>What observability is</h2>
+      <p>A running application is hard to see into. <strong>Observability</strong> is the ability to work out what is happening inside a system from the data it gives off. That data comes in three kinds, often called <strong>signals</strong>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Signal</th><th>What it is</th><th>Question it answers</th><th>Common tools</th></tr></thead>
+        <tbody>
+          <tr><td>Metrics</td><td>Numbers measured again and again over time</td><td>Is something wrong, and how badly?</td><td>Prometheus</td></tr>
+          <tr><td>Logs</td><td>Text lines that record single events, each with a time</td><td>What exactly happened?</td><td>Fluent Bit, Loki</td></tr>
+          <tr><td>Traces</td><td>The path of one request through every service it touched</td><td>Where did the time go?</td><td>Tempo, Jaeger</td></tr>
+        </tbody>
+      </table></div>
+      <p>A car shows the same split. The dashboard gauges are metrics, the service book is the log, and a GPS record of one trip is a trace. <strong>OpenTelemetry</strong> is a shared open standard that applications use to produce all three signals in one format.</p>
+
+      <div class="example">
+        <p class="example-label">Example: a slow checkout</p>
+        <p>During a sale, paying in the online shop takes ten seconds. A metric shows checkout became slow at 14:05. A trace of one slow request shows the wait is in the payments service, and its logs show the exact error.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Metric</dt><dd>A named number, such as requests served, measured at regular intervals.</dd></div>
+        <div><dt>Time series</dt><dd>The list of values one metric had over time.</dd></div>
+        <div><dt>Prometheus</dt><dd>The standard database for metrics in Kubernetes.</dd></div>
+        <div><dt>Scrape</dt><dd>One visit by Prometheus to collect the current numbers from a program.</dd></div>
+        <div><dt>PromQL</dt><dd>The query language used to ask Prometheus questions.</dd></div>
+      </dl>
+    </section>
+
+    <section id="metrics-server">
+      <h2>metrics-server and Prometheus</h2>
+      <p><strong>metrics-server</strong> keeps only the latest CPU and memory reading of each node and Pod. It feeds <code>kubectl top</code> and the Horizontal Pod Autoscaler from Lesson 12. It keeps no history and sends no alerts.</p>
+      <p><strong>Prometheus</strong> stores every reading for days or weeks. That history makes it possible to draw graphs, compare today with yesterday and raise an <strong>alert</strong>, a message to the team when a number crosses a limit. A useful alert describes something users feel, such as many failed requests, rather than a cause such as high CPU.</p>
+    </section>
+
+    <section id="prometheus">
+      <h2>How Prometheus collects metrics</h2>
+      <p>Programs that want to be monitored publish their numbers as plain text on a web page, usually at the path <code>/metrics</code>. Every 15 to 30 seconds, Prometheus requests that page from each <strong>target</strong> and stores the numbers. Prometheus pulls the data; targets never send it. A target that stops answering therefore shows up at once.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 290" role="img" aria-labelledby="prom-title prom-desc">
+          <title id="prom-title">How Prometheus finds and scrapes its targets</title>
+          <desc id="prom-desc">A ServiceMonitor tells the Prometheus Operator what to scrape. The Operator writes Prometheus's scrape configuration. Prometheus pulls /metrics from node-exporter, kube-state-metrics, the kubelet and the app. Grafana queries Prometheus with PromQL, and Prometheus sends alerts to Alertmanager.</desc>
+          <defs>
+            <marker id="prom-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+          </defs>
+          <g class="hotspot" data-hotspot="servicemonitor" tabindex="0" role="button" aria-label="ServiceMonitor">
+            <rect x="16" y="16" width="200" height="48" rx="10"/>
+            <text x="116" y="36">ServiceMonitor</text>
+            <text class="muted" x="116" y="55" font-size="13">which Services to scrape</text>
+          </g>
+          <line x1="216" y1="40" x2="260" y2="40" marker-end="url(#prom-arrow)"/>
+          <g class="hotspot" data-hotspot="operator" tabindex="0" role="button" aria-label="Prometheus Operator">
+            <rect x="262" y="16" width="190" height="48" rx="10"/>
+            <text x="357" y="36">Prometheus Operator</text>
+            <text class="muted" x="357" y="55" font-size="13">writes scrape config</text>
+          </g>
+          <line x1="357" y1="64" x2="357" y2="118" marker-end="url(#prom-arrow)"/>
+          <g class="hotspot" data-hotspot="targets" tabindex="0" role="button" aria-label="Scrape targets">
+            <rect x="16" y="92" width="200" height="34" rx="8"/>
+            <text x="116" y="114">node-exporter</text>
+            <rect x="16" y="136" width="200" height="34" rx="8"/>
+            <text x="116" y="158">kube-state-metrics</text>
+            <rect x="16" y="180" width="200" height="34" rx="8"/>
+            <text x="116" y="202">kubelet (cAdvisor)</text>
+            <rect x="16" y="224" width="200" height="34" rx="8"/>
+            <text x="116" y="246">the app: /metrics</text>
+          </g>
+          <text class="muted" x="116" y="280" font-size="13">scrape targets</text>
+          <line x1="260" y1="160" x2="218" y2="110" marker-end="url(#prom-arrow)"/>
+          <line x1="260" y1="160" x2="218" y2="153" marker-end="url(#prom-arrow)"/>
+          <line x1="260" y1="160" x2="218" y2="197" marker-end="url(#prom-arrow)"/>
+          <line x1="260" y1="160" x2="218" y2="240" marker-end="url(#prom-arrow)"/>
+          <g class="hotspot" data-hotspot="prometheus" tabindex="0" role="button" aria-label="Prometheus">
+            <rect class="accent" x="262" y="120" width="190" height="80" rx="10"/>
+            <text x="357" y="156">Prometheus</text>
+            <text class="muted" x="357" y="178" font-size="13">stores time series</text>
+          </g>
+          <text class="muted" x="357" y="222" font-size="13">pulls /metrics every 30 s</text>
+          <g class="hotspot" data-hotspot="grafana" tabindex="0" role="button" aria-label="Grafana">
+            <rect x="504" y="104" width="120" height="40" rx="10"/>
+            <text x="564" y="129">Grafana</text>
+          </g>
+          <line x1="502" y1="124" x2="454" y2="124" marker-end="url(#prom-arrow)"/>
+          <text class="muted" x="478" y="116" font-size="13">PromQL</text>
+          <g class="hotspot" data-hotspot="alertmanager" tabindex="0" role="button" aria-label="Alertmanager">
+            <rect x="504" y="176" width="120" height="40" rx="10"/>
+            <text x="564" y="201">Alertmanager</text>
+          </g>
+          <line x1="454" y1="196" x2="502" y2="196" marker-end="url(#prom-arrow)"/>
+          <text class="muted" x="478" y="188" font-size="13">alerts</text>
+        </svg>
+        <div class="hotspot-info" data-for="servicemonitor" hidden>
+          <h3>ServiceMonitor</h3>
+          <p>An object that picks Services by label and names the port to scrape. Each app usually has its own.</p>
+        </div>
+        <div class="hotspot-info" data-for="operator" hidden>
+          <h3>Prometheus Operator</h3>
+          <p>A controller installed with the stack. It watches ServiceMonitors and rewrites the Prometheus configuration to match, so that file is never edited by hand.</p>
+        </div>
+        <div class="hotspot-info" data-for="targets" hidden>
+          <h3>Scrape targets</h3>
+          <p>Anything that serves <code>/metrics</code>: node-exporter (node CPU, memory, disk), kube-state-metrics (object state such as ready replicas), the kubelet (container usage) and the apps themselves. An <strong>exporter</strong> is a small program that translates a system's state into a <code>/metrics</code> page. The metric name shows the source: <code>node_…</code> comes from node-exporter, <code>kube_…</code> from kube-state-metrics and <code>container_…</code> from the kubelet.</p>
+        </div>
+        <div class="hotspot-info" data-for="prometheus" hidden>
+          <h3>Prometheus</h3>
+          <p>The metrics database. It scrapes every target, stores the values, checks alert rules and answers PromQL queries on port 9090.</p>
+        </div>
+        <div class="hotspot-info" data-for="grafana" hidden>
+          <h3>Grafana</h3>
+          <p>The dashboard tool. It sends PromQL queries to Prometheus and draws the answers as graphs.</p>
+        </div>
+        <div class="hotspot-info" data-for="alertmanager" hidden>
+          <h3>Alertmanager</h3>
+          <p>Receives alerts from Prometheus, groups duplicates together and sends them on to chat, email or an on-call phone.</p>
+        </div>
+        <figcaption>Click a part to see what it does.</figcaption>
+      </figure>
+      <p>The <strong>kube-prometheus-stack</strong> Helm chart installs all of these parts already connected, together with ready-made dashboards and alert rules.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: the stack's Grafana on a real cluster</summary>
+        <p>In a browser, Grafana lists the ready-made Kubernetes dashboards under <em>Dashboards</em>. They show CPU and memory use per cluster, namespace, node and Pod. The <em>Explore</em> page runs one PromQL query at a time and draws the answer. The admin password is stored in the Secret <code>kps-grafana</code> under the key <code>admin-password</code>, so reading that key shows whether the well-known default is still in use.</p>
+      </details>
+    </section>
+
+    <section id="promql">
+      <h2>Asking questions with PromQL</h2>
+      <p>Every time series has a metric name and a set of <strong>labels</strong>, key-value pairs that say where the number came from. Each scrape adds one new value to the series.</p>
+      <pre class="output"><code>container_cpu_usage_seconds_total{namespace="shop", pod="web-7d4b9", container="nginx"}  1520.4</code></pre>
+      <p>Two types of metric cover most needs. A <strong>counter</strong> is a total that only goes up, such as <code>http_requests_total</code>. A <strong>gauge</strong> goes up and down, such as free memory. A counter's raw value is a lifetime total, so queries wrap it in <code>rate()</code>, which turns it into a speed per second.</p>
+      <p>A PromQL query names a metric, filters it by labels inside braces and can add values together:</p>
+      <pre><code>up                                  # 1 = last scrape worked, 0 = it failed
+up{job="podinfo"}                   # only the targets whose job label is podinfo
+rate(http_requests_total[5m])       # requests per second, averaged over 5 minutes
+sum(rate(container_cpu_usage_seconds_total{container!=""}[5m])) by (namespace)
+                                    # CPU cores used by each namespace</code></pre>
+      <details class="deep-dive">
+        <summary>Under the hood: what a <code>/metrics</code> page looks like</summary>
+        <p>The page is plain text in the <strong>exposition format</strong>. Each metric starts with a <code># HELP</code> line that describes it and a <code># TYPE</code> line that names its type. Then comes one line per time series: the name, the labels in braces and the current value. This is podinfo's page, the app the lab monitors:</p>
+        <pre class="output"><code># HELP http_requests_total The total number of HTTP requests.
+# TYPE http_requests_total counter
+http_requests_total{method="GET",path="metrics",status="200"} 1
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 0.42</code></pre>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: histograms, summaries and what to graph</summary>
+        <p>A <strong>histogram</strong> counts measurements, such as request durations, into buckets. <code>histogram_quantile(0.99, …)</code> then estimates the 99th percentile, the time that 99 out of 100 requests stay under. A <strong>summary</strong> computes such percentiles inside the application, but its results cannot be combined across Pods, so histograms are more common.</p>
+        <p>On the <code>/metrics</code> page, a histogram appears as several lines. Each <code>_bucket</code> line carries an <code>le</code> label, short for "less than or equal", and counts every measurement up to that limit; the last one, <code>le="+Inf"</code>, counts everything. Two more lines, <code>_sum</code> and <code>_count</code>, hold the total of all measurements and how many there were. This is why a percentile query reads the <code>_bucket</code> series and adds them up <code>by (le)</code>.</p>
+      </details>
+    </section>
+
+    <section id="servicemonitor">
+      <h2>How a new app gets monitored</h2>
+      <p>An application that serves <code>/metrics</code> is not scraped until Prometheus knows about it. With the stack installed, a <strong>ServiceMonitor</strong> object describes the target instead of a hand-edited configuration file: it picks a Service by label and names the port to scrape. ServiceMonitor is a custom kind that the stack adds with a CRD, as Lesson 17 explained. The <strong>Prometheus Operator</strong>, a controller that comes with the stack, turns each ServiceMonitor into configuration.</p>
+      <pre><code class="lang-yaml">apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: podinfo
+  labels:
+    release: kps          # the label this Prometheus looks for
+spec:
+  selector:
+    matchLabels:
+      app: podinfo        # Services with this label ...
+  endpoints:
+  - port: http            # ... scraped on their port named http
+    interval: 15s</code></pre>
+      <p>One label matters more than it seems. The stack's Prometheus only reads ServiceMonitors labelled <code>release</code> with the Helm release name, here <code>kps</code>. A ServiceMonitor without it is ignored without any error.</p>
+      <aside class="callout security">
+        <p><strong>Security note.</strong> The stack's Grafana starts with the well-known admin password <code>prom-operator</code> unless another one is set. Metrics reveal names, versions and traffic patterns, so an exposed Prometheus or Grafana gives an attacker a map of the system.</p>
+      </aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab installs the monitoring stack with Helm and talks to Prometheus through its HTTP API with <strong>curl</strong>, a command-line tool that sends web requests. Prometheus runs inside the cluster, so <code>kubectl port-forward</code> first connects a port on the lab machine to its Service.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>kubectl top nodes</code> / <code>kubectl top pods -A</code></td><td>Shows current CPU and memory use. <code>180m</code> means 180 millicores, 0.18 of one CPU core.</td></tr>
+          <tr><td><code>helm install kps … --namespace monitoring</code></td><td>Installs the stack as a release named <code>kps</code>.</td></tr>
+          <tr><td><code>kubectl port-forward svc/NAME 9090:9090 &amp;</code></td><td>Forwards local port 9090 to the Service; <code>&amp;</code> keeps it running in the background.</td></tr>
+          <tr><td><code>curl -s 'http://localhost:9090/api/v1/query?query=up'</code></td><td>Sends a PromQL query to Prometheus.</td></tr>
+          <tr><td><code>curl -sG … --data-urlencode 'query=…'</code></td><td>Sends a query with braces and quotes, encoded safely for a web address.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Prometheus answers in JSON. <code>"status":"success"</code> means the query was valid. Each entry in <code>"result"</code> is one time series: its labels under <code>"metric"</code>, then a timestamp and the number, such as <code>"1"</code>. An empty <code>"result":[]</code> means nothing matched yet.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="observability">
+      <h2>Lab: monitor a cluster with Prometheus</h2>
+      <p>Seven tasks: read live usage with metrics-server, install the Prometheus stack, query it with PromQL, and get a new app scraped with a ServiceMonitor. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="c">
+        <p class="q-text">A request is slow, and it passes through five services. Which signal shows where it spent its time?</p>
+        <ol class="q-options">
+          <li data-option="a">Metrics</li>
+          <li data-option="b">Logs</li>
+          <li data-option="c">Traces</li>
+        </ol>
+        <p class="q-explain">A trace follows one request through every service and records the time spent in each.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">How does metrics-server differ from Prometheus?</p>
+        <ol class="q-options">
+          <li data-option="a">metrics-server stores more history than Prometheus</li>
+          <li data-option="b">metrics-server keeps only the latest reading, Prometheus keeps history</li>
+          <li data-option="c">Only Prometheus can feed <code>kubectl top</code></li>
+        </ol>
+        <p class="q-explain">metrics-server serves current CPU and memory to <code>kubectl top</code> and the autoscaler. Graphs, PromQL and alerts need the history that Prometheus stores.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A ServiceMonitor for a new app is applied, but the stack's Prometheus never scrapes the app. What is the most likely cause?</p>
+        <ol class="q-options">
+          <li data-option="a">The Service has no ClusterIP</li>
+          <li data-option="b">The ServiceMonitor lacks the <code>release: kps</code> label</li>
+          <li data-option="c">Prometheus only scrapes the <code>monitoring</code> namespace</li>
+        </ol>
+        <p class="q-explain">The stack's Prometheus selects ServiceMonitors by their <code>release</code> label. Without it, the ServiceMonitor is ignored silently.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A query for <code>up</code> returns a result whose value is <code>"0"</code>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The last scrape of that target failed</li>
+          <li data-option="b">The target has received no requests</li>
+          <li data-option="c">The query had a syntax error</li>
+        </ol>
+        <p class="q-explain"><code>up</code> is 1 when Prometheus could read the target's <code>/metrics</code> page and 0 when it could not. A syntax error would give <code>"status":"error"</code> instead.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Why is it risky to expose the stack's Grafana to the internet with its default settings?</p>
+        <ol class="q-options">
+          <li data-option="a">Grafana deletes old metrics when exposed</li>
+          <li data-option="b">Exposed dashboards slow Prometheus down</li>
+          <li data-option="c">The admin password is publicly known and metrics map the system</li>
+        </ol>
+        <p class="q-explain">The default password <code>prom-operator</code> is documented, and metrics reveal service names, versions and traffic.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Metrics show that something is wrong, logs show what happened and traces show where.</li>
+        <li>metrics-server holds only current usage; Prometheus keeps history for graphs, queries and alerts.</li>
+        <li>Prometheus pulls <code>/metrics</code> from each target, and PromQL filters and combines the results by label.</li>
+        <li>A ServiceMonitor tells Prometheus about a new app; in kube-prometheus-stack it needs the <code>release</code> label.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#signals" data-toc-for="signals">What observability is</a></li><li><a href="#metrics-server" data-toc-for="metrics-server">metrics-server and Prometheus</a></li><li><a href="#prometheus" data-toc-for="prometheus">How Prometheus collects metrics</a></li><li><a href="#promql" data-toc-for="promql">Asking questions with PromQL</a></li><li><a href="#servicemonitor" data-toc-for="servicemonitor">How a new app gets monitored</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: monitor a cluster with Prometheus</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/19-observability.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

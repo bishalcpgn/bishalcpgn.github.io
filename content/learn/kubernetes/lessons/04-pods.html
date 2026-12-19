@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pods: your first workload · Kubernetes Labs</title>
+  <meta name="description" content="What a Pod is, what its containers share, how its phase and Ready condition describe its health, how a manifest is built and how a Pod is inspected.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/04-pods.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Pods: your first workload · Kubernetes Labs">
+  <meta property="og:description" content="What a Pod is, what its containers share, how its phase and Ready condition describe its health, how a manifest is built and how a Pod is inspected.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/04-pods.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pods: your first workload · Kubernetes Labs">
+  <meta name="twitter:description" content="What a Pod is, what its containers share, how its phase and Ready condition describe its health, how a manifest is built and how a Pod is inspected.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pods: your first workload","description":"What a Pod is, what its containers share, how its phase and Ready condition describe its health, how a manifest is built and how a Pod is inspected.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/04-pods.html","educationalLevel":"Beginner","timeRequired":"PT15M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"What a Pod is, what its containers share, how its phase and Ready condition describe its health, how a manifest is built and how a Pod is inspected.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Core concepts","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-core"},{"@type":"ListItem","position":3,"name":"Pods: your first workload","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/04-pods.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="pods" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/04-pods.html" data-lesson-link="pods" aria-current="page"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#what-is-a-pod" data-toc-for="what-is-a-pod">What a Pod is</a></li><li><a href="#what-pods-share" data-toc-for="what-pods-share">What containers in a Pod share</a></li><li><a href="#multi-container-patterns" data-toc-for="multi-container-patterns">Pods with more than one container</a></li><li><a href="#pod-status" data-toc-for="pod-status">Reading a Pod's status</a></li><li><a href="#pod-manifest" data-toc-for="pod-manifest">Anatomy of a Pod manifest</a></li><li><a href="#inspecting-pods" data-toc-for="inspecting-pods">Inspecting a Pod from the outside in</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: run, inspect and remove a Pod</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Pods: your first workload</h1>
+      <ul class="goals goals--learn">
+        <li>What a Pod is and why Kubernetes uses Pods</li>
+        <li>What the containers in one Pod share</li>
+        <li>How a Pod's status describes its health</li>
+        <li>How a Pod manifest is structured</li>
+        <li>How a running Pod is inspected, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="what-is-a-pod">
+      <h2>What a Pod is</h2>
+      <p>Kubernetes never runs a container on its own. It always wraps containers in a <strong>Pod</strong>, the smallest unit Kubernetes creates and manages. Most Pods hold exactly one container, so "the Pod" and "the application" often mean the same thing.</p>
+      <p>A Pod gets its own <strong>IP address</strong>, the network address other programs use to reach it. It runs on one node as a single unit.</p>
+      <p>Pods are <strong>disposable</strong>. A lost Pod is never repaired or moved; a controller creates a new Pod with a new name and a new IP address instead. A Pod created on its own, a <strong>bare Pod</strong>, has no controller, so nothing replaces it.</p>
+
+      <div class="example">
+        <p class="example-label">Example: the shop's checkout</p>
+        <p>The shop runs its checkout as four Pods, each with one container from <code>shop/checkout:1.8</code> and its own IP address. A lost Pod is replaced by one with a new name and address, so no part of the shop relies on a single Pod's address.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Pod</dt><dd>The smallest unit Kubernetes runs: one or more containers that share an IP address.</dd></div>
+        <div><dt>IP address</dt><dd>A Pod's network address inside the cluster, such as <code>10.244.0.7</code>.</dd></div>
+        <div><dt>localhost</dt><dd>The address a program uses to reach other programs on the same machine, or in the same Pod.</dd></div>
+        <div><dt>Bare Pod</dt><dd>A Pod created directly, with no controller to replace it.</dd></div>
+      </dl>
+    </section>
+
+    <section id="what-pods-share">
+      <h2>What containers in a Pod share</h2>
+      <p>The containers of one Pod always run together on the same node. They share some things and keep others separate. A shared flat is a fair comparison: the flatmates share one street address and a cupboard, but each has a private room.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Resource</th><th>Shared?</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>Network</td><td>Yes</td><td>One IP address for the whole Pod. Containers reach each other on <code>localhost</code>, so two cannot use the same port.</td></tr>
+            <tr><td>Volumes (storage)</td><td>Yes, if mounted</td><td>Two containers that mount the same volume can exchange files.</td></tr>
+            <tr><td>Filesystem</td><td>No</td><td>Each container sees the files from its own image.</td></tr>
+            <tr><td>Processes</td><td>No, by default</td><td>Each container sees only its own running programs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The IP address belongs to the Pod, not to a container. When a container crashes, the <strong>kubelet</strong>, the agent on each node, restarts it inside the same Pod. The Pod keeps its name and address, and only the <code>RESTARTS</code> count goes up. A new IP address comes only with a new Pod.</p>
+
+      <details class="deep-dive">
+        <summary>Under the hood: namespaces and the pause container</summary>
+        <p>The sharing uses Linux <strong>namespaces</strong>, which give a process its own view of the network, processes or files. For each Pod, the runtime creates a network namespace with the Pod's IP and starts a tiny <strong>pause container</strong> that holds it open. App containers join it, so a restarted container finds the same network waiting.</p>
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 680 340" role="img" aria-labelledby="podan-title">
+          <title id="podan-title">The kubelet creates the Pod through the container runtime (CRI) and the CNI plugin gives it an IP; a pause container holds the namespaces that the app and sidecar share, and both mount one volume</title>
+          <defs><marker id="podan-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="muted" x="82" y="24">node components</text>
+          <rect x="12" y="40" width="140" height="56" rx="10"/>
+          <text x="82" y="63">kubelet</text>
+          <text class="muted" x="82" y="83">node agent</text>
+          <path d="M82 96 V140" marker-end="url(#podan-arrow)"/>
+          <text class="muted" x="90" y="123" text-anchor="start">CRI</text>
+
+          <rect x="12" y="140" width="140" height="56" rx="10"/>
+          <text x="82" y="163">container runtime</text>
+          <text class="muted" x="82" y="183">containerd, CRI-O</text>
+          <path d="M82 196 V240" marker-end="url(#podan-arrow)"/>
+          <text class="muted" x="90" y="223" text-anchor="start">calls</text>
+
+          <rect x="12" y="240" width="140" height="56" rx="10"/>
+          <text x="82" y="263">CNI plugin</text>
+          <text class="muted" x="82" y="283">network setup</text>
+
+          <rect class="accent" x="210" y="20" width="462" height="310" rx="14"/>
+          <text class="accent" x="226" y="46" text-anchor="start">Pod: web</text>
+          <text class="muted" x="656" y="46" text-anchor="end">IP 10.244.0.7</text>
+
+          <path d="M152 168 H210" marker-end="url(#podan-arrow)"/>
+          <text class="muted" x="181" y="158">creates</text>
+          <path d="M152 268 H210" marker-end="url(#podan-arrow)"/>
+          <text class="muted" x="181" y="258">Pod IP</text>
+
+          <rect class="muted" x="224" y="62" width="434" height="150" rx="10"/>
+          <text class="muted" x="240" y="86" text-anchor="start">shared network + IPC namespaces: one IP, localhost</text>
+          <rect x="238" y="104" width="124" height="80" rx="10"/>
+          <text x="300" y="132">pause</text>
+          <text class="muted" x="300" y="152">holds the</text>
+          <text class="muted" x="300" y="171">namespaces</text>
+          <rect x="376" y="104" width="124" height="80" rx="10"/>
+          <text x="438" y="139">app: nginx</text>
+          <text class="muted" x="438" y="160">port 80</text>
+          <rect x="514" y="104" width="124" height="80" rx="10"/>
+          <text x="576" y="139">sidecar</text>
+          <text class="muted" x="576" y="160">log shipper</text>
+
+          <path d="M438 184 V240"/>
+          <path d="M576 184 V240"/>
+          <text class="muted" x="446" y="231" text-anchor="start">mounts</text>
+          <rect x="376" y="240" width="262" height="66" rx="10"/>
+          <text x="507" y="268">shared volume (emptyDir)</text>
+          <text class="muted" x="507" y="290">mounted by both</text>
+
+          <text class="muted" x="300" y="262">each container keeps</text>
+          <text class="muted" x="300" y="282">its own filesystem</text>
+        </svg>
+        <figcaption>The pause container holds the Pod's namespaces, so the IP survives an app container restart; the app and sidecar talk over localhost and share a volume.</figcaption>
+      </figure>
+      </details>
+    </section>
+
+    <section id="multi-container-patterns">
+      <h2>Pods with more than one container</h2>
+      <p>A second container belongs in a Pod only when it must share the first one's network, files or lifetime. Three patterns cover most cases.</p>
+      <ul>
+        <li>A <strong>sidecar</strong> is a helper that runs beside the application for the Pod's whole life, such as a log shipper. Lesson 15 shows one in a manifest.</li>
+        <li>An <strong>init container</strong> runs to completion before the application starts, for example to wait for a database. Meanwhile STATUS shows a count such as <code>Init:0/1</code>.</li>
+        <li>An <strong>ephemeral container</strong> is a temporary debugging container added to a running Pod with <code>kubectl debug</code>, useful when the image has no shell.</li>
+      </ul>
+      <p>Checkout and payments are released and scaled separately, so they run in separate Pods.</p>
+
+    </section>
+
+    <section id="pod-status">
+      <h2>Reading a Pod's status</h2>
+      <p>A Pod's status has two layers. The <strong>phase</strong> is a one-word summary of where the Pod is in its life. The <strong>conditions</strong> are true-or-false facts, such as whether the Pod is ready for traffic.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>Pending</code></td><td>Accepted, but not running yet: waiting for a node or downloading the image.</td></tr>
+            <tr><td><code>Running</code></td><td>On a node, with at least one container running or restarting.</td></tr>
+            <tr><td><code>Succeeded</code></td><td>Every container finished without error and will not restart.</td></tr>
+            <tr><td><code>Failed</code></td><td>Every container has stopped, and at least one ended with an error.</td></tr>
+            <tr><td><code>Unknown</code></td><td>The Pod's node cannot be reached.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The key condition is <code>Ready</code>. A Pod can be <code>Running</code> while <code>READY</code> shows <code>0/1</code>: the process is alive, but the application is still warming up and gets no traffic yet. The STATUS column also shows labels that are not phases, such as <code>CrashLoopBackOff</code> or <code>Terminating</code>.</p>
+    </section>
+
+    <section id="pod-manifest">
+      <h2>Anatomy of a Pod manifest</h2>
+      <p>Real systems describe Pods in YAML manifests, files that can be reviewed and stored in Git. In YAML, each indented field belongs to the field above it.</p>
+      <div class="code-block">
+        <pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.30
+    ports:
+    - containerPort: 80
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "100m"
+      limits:
+        memory: "128Mi"
+        cpu: "250m"</code></pre>
+      </div>
+      <p>Every Kubernetes manifest has the same four top-level fields:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>apiVersion</code></td><td>The API version that defines this kind of object; Pods use <code>v1</code>.</td></tr>
+            <tr><td><code>kind</code></td><td>The type of object, here a <code>Pod</code>.</td></tr>
+            <tr><td><code>metadata</code></td><td>The object's <code>name</code> and its <code>labels</code>, key-value tags used to find it.</td></tr>
+            <tr><td><code>spec</code></td><td>The desired state: here one container, its image, its port and its resources.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Requests</strong> are the CPU and memory the scheduler reserves for the container; <code>100m</code> is a tenth of a CPU core. <strong>Limits</strong> are the most it may use. Lesson 13 covers both.</p>
+    </section>
+
+    <section id="inspecting-pods">
+      <h2>Inspecting a Pod from the outside in</h2>
+      <p>Four commands look at a Pod in layers, from the summary to the inside of the container.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Step</th><th>Command</th><th>What it shows</th></tr></thead>
+          <tbody>
+            <tr><td>1. Summary</td><td><code>kubectl get pod web -o wide</code></td><td>Status, ready count, restarts, IP address and node.</td></tr>
+            <tr><td>2. Events</td><td><code>kubectl describe pod web</code></td><td>Settings, conditions and a timeline of what the cluster did.</td></tr>
+            <tr><td>3. Logs</td><td><code>kubectl logs web</code></td><td>What the application printed; <code>--previous</code> shows the run before a crash.</td></tr>
+            <tr><td>4. Inside</td><td><code>kubectl exec -it web -- sh</code></td><td>A shell inside the container, for checking files and connections.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <aside class="callout security">
+        <p><strong>Security note.</strong> A shell inside a running container gives direct access to the application and its secrets. Production clusters grant <code>exec</code> and <code>debug</code> rights to few people and record every use.</p>
+      </aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab uses the four inspection commands above, plus these:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th><th>How to read the output</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl run web --image=…</code></td><td>Creates one bare Pod from an image.</td><td><code>pod/web created</code> means the API server stored it.</td></tr>
+            <tr><td><code>kubectl get pods</code></td><td>Lists Pods.</td><td><code>READY 1/1</code> and <code>STATUS Running</code> mean the container is up.</td></tr>
+            <tr><td><code>kubectl delete pod web</code></td><td>Removes the Pod.</td><td>A bare Pod does not come back in the next list.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In <code>kubectl exec -it web -- sh</code>, <code>-it</code> makes the session interactive, and everything after <code>--</code> runs inside the container.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="pods">
+      <h2>Lab: run, inspect and remove a Pod</h2>
+      <p>Six tasks follow one nginx Pod: its address and node, its events, the page it serves, its logs and its deletion. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">What is a Pod?</p>
+        <ol class="q-options">
+          <li data-option="a">One or more containers that run together and share an IP address</li>
+          <li data-option="b">A server in the cluster</li>
+          <li data-option="c">A file that stores a container image</li>
+        </ol>
+        <p class="q-explain">A Pod wraps one or more containers. A server is a node, and an image is a container's template.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">What do two containers in the same Pod share by default?</p>
+        <ol class="q-options">
+          <li data-option="a">Their filesystems</li>
+          <li data-option="b">One IP address, so they reach each other on localhost</li>
+          <li data-option="c">Nothing at all</li>
+        </ol>
+        <p class="q-explain">The network belongs to the Pod. Each container still sees only the files from its own image.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A bare Pod's node fails. What happens to the Pod?</p>
+        <ol class="q-options">
+          <li data-option="a">It moves to another node with the same IP</li>
+          <li data-option="b">A Deployment is created to replace it</li>
+          <li data-option="c">Nothing replaces it, because no controller manages it</li>
+        </ol>
+        <p class="q-explain">Only a controller, such as a Deployment, creates replacement Pods. A bare Pod that is lost stays lost.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A Pod shows <code>STATUS Running</code> and <code>READY 0/1</code>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The container has crashed</li>
+          <li data-option="b">The container runs, but the application is not ready yet</li>
+          <li data-option="c">The image could not be downloaded</li>
+        </ol>
+        <p class="q-explain">Running means the process is alive. READY stays at 0/1 until the application can take traffic.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A Pod is stuck in <code>Pending</code>. Which command shows the reason first?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>kubectl describe pod</code>, for its events</li>
+          <li data-option="b"><code>kubectl logs</code>, for the application output</li>
+          <li data-option="c"><code>kubectl exec</code>, for a shell inside</li>
+        </ol>
+        <p class="q-explain">A Pending Pod has no running container, so there are no logs and no shell. Its events say why it is waiting.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A <strong>Pod</strong> is the smallest unit Kubernetes runs; its containers share one IP address.</li>
+        <li>A crashed container restarts inside the same Pod, but a lost Pod is replaced by a new one with a new address, and only if a controller manages it.</li>
+        <li>The <strong>phase</strong> summarises a Pod's life, and the <code>Ready</code> condition says whether it can take traffic.</li>
+        <li>A Pod is inspected from the outside in: <code>get</code>, <code>describe</code>, <code>logs</code>, then <code>exec</code>.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#what-is-a-pod" data-toc-for="what-is-a-pod">What a Pod is</a></li><li><a href="#what-pods-share" data-toc-for="what-pods-share">What containers in a Pod share</a></li><li><a href="#multi-container-patterns" data-toc-for="multi-container-patterns">Pods with more than one container</a></li><li><a href="#pod-status" data-toc-for="pod-status">Reading a Pod's status</a></li><li><a href="#pod-manifest" data-toc-for="pod-manifest">Anatomy of a Pod manifest</a></li><li><a href="#inspecting-pods" data-toc-for="inspecting-pods">Inspecting a Pod from the outside in</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: run, inspect and remove a Pod</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/04-pods.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

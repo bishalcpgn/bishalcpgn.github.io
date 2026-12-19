@@ -1,0 +1,17 @@
+/*
+ * Self-hosted type, shared with the main site (bishalchapagain123.com.np).
+ * One typeface, Recursive, carries every voice: its MONO axis turns the same letters into code.
+ * SIL Open Font License 1.1 (assets/fonts/OFL.txt). Instanced to weight 400-900 and MONO 0-1,
+ * subset to Latin: one 63 KB file.
+ */
+@font-face {
+  font-family: 'Recursive';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../fonts/recursive.woff2') format('woff2');
+}
+
+/* Prose uses the sans voice; every element set in the mono family switches the axis. */
+body { font-variation-settings: 'MONO' 0; }
+code, kbd, samp, pre, .xterm, .term, .lab-term, [class*='terminal'] { font-variation-settings: 'MONO' 1; }

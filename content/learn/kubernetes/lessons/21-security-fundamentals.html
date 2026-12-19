@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security fundamentals · Kubernetes Labs</title>
+  <meta name="description" content="What DevSecOps, shift left and defence in depth mean, how a request passes the API server's checks, and how open a fresh Kubernetes cluster really is.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/21-security-fundamentals.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Security fundamentals · Kubernetes Labs">
+  <meta property="og:description" content="What DevSecOps, shift left and defence in depth mean, how a request passes the API server's checks, and how open a fresh Kubernetes cluster really is.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/21-security-fundamentals.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Security fundamentals · Kubernetes Labs">
+  <meta name="twitter:description" content="What DevSecOps, shift left and defence in depth mean, how a request passes the API server's checks, and how open a fresh Kubernetes cluster really is.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Security fundamentals","description":"What DevSecOps, shift left and defence in depth mean, how a request passes the API server's checks, and how open a fresh Kubernetes cluster really is.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/21-security-fundamentals.html","educationalLevel":"Intermediate","timeRequired":"PT15M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"What DevSecOps, shift left and defence in depth mean, how a request passes the API server's checks, and how open a fresh Kubernetes cluster really is.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"DevSecOps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-security"},{"@type":"ListItem","position":3,"name":"Security fundamentals","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/21-security-fundamentals.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="security-fundamentals" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson is-current" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals" aria-current="page"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#devsecops" data-toc-for="devsecops">What DevSecOps means</a></li><li><a href="#layers" data-toc-for="layers">Four layers to protect</a></li><li><a href="#shift-left" data-toc-for="shift-left">Shift left</a></li><li><a href="#defence-in-depth" data-toc-for="defence-in-depth">Defence in depth</a></li><li><a href="#admission" data-toc-for="admission">The path of a request</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: measure how open a cluster is</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Security fundamentals</h1>
+      <ul class="goals goals--learn">
+        <li>What DevSecOps means and which layers of a system need protecting</li>
+        <li>What "shift left" and "defence in depth" mean</li>
+        <li>How every request passes the API server's checks before it is saved</li>
+        <li>How open a fresh cluster is, measured in the lab</li>
+      </ul>
+    </header>
+
+    <section id="devsecops">
+      <h2>What DevSecOps means</h2>
+      <p>For a long time, security was a final check weeks after release, when a fix meant reopening finished work.</p>
+      <p><strong>DevSecOps</strong> joins development (Dev), security (Sec) and operations (Ops). Security checks run at every stage of delivery, and everyone on the team owns them.</p>
+
+      <div class="example">
+        <p class="example-label">Example: the payments service</p>
+        <p>The shop's payments service handles card data. A flawed library, a Pod with full rights or an open path from the storefront could each expose it. DevSecOps checks for each at a different stage.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Vulnerability</dt><dd>A flaw in software that an attacker can use.</dd></div>
+        <div><dt>CVE</dt><dd>The public ID of a known vulnerability, such as CVE-2024-3094.</dd></div>
+        <div><dt>Control</dt><dd>Any measure that prevents or detects an attack, such as a scan, a rule or a permission.</dd></div>
+        <div><dt>Least privilege</dt><dd>Giving each person and program only the rights its job needs.</dd></div>
+        <div><dt>Root</dt><dd>The all-powerful administrator account on Linux, with user ID 0.</dd></div>
+      </dl>
+    </section>
+
+    <section id="layers">
+      <h2>Four layers to protect</h2>
+      <p>A common way to sort cloud security is the <strong>4C model</strong>: Cloud, Cluster, Container and Code.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Layer</th><th>What it covers</th><th>Typical problem</th><th>Typical control</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cloud</strong></td><td>The servers, network and cloud account</td><td>Leaked cloud keys, an API server open to the internet</td><td>Firewalls, cloud access rules</td></tr>
+          <tr><td><strong>Cluster</strong></td><td>The API server, etcd and the Pod network</td><td>Users or Pods with far more rights than needed</td><td>RBAC, admission rules, NetworkPolicies</td></tr>
+          <tr><td><strong>Container</strong></td><td>The image and how the container runs</td><td>Known CVEs, processes running as root</td><td>Image scanning, non-root users</td></tr>
+          <tr><td><strong>Code</strong></td><td>The application and its libraries</td><td>Passwords written in the code, flawed libraries</td><td>Code and secret scanning</td></tr>
+        </tbody>
+      </table></div>
+      <p>An outer layer can undo the inner ones: if the cloud keys leak, hardened containers do not save the cluster.</p>
+    </section>
+
+    <section id="shift-left">
+      <h2>Shift left</h2>
+      <p>Picture delivery as a line from writing code on the left to production on the right. <strong>Shifting left</strong> means moving checks towards the start. A spelling mistake costs a second to fix while typing, but a reprint once ten thousand copies are printed.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Where a problem is caught</th><th>Who notices, and when</th><th>Typical fix</th></tr></thead>
+        <tbody>
+          <tr><td>The developer's editor</td><td>The developer, within seconds</td><td>One line in the Dockerfile</td></tr>
+          <tr><td>The build pipeline (CI)</td><td>An automatic check, within minutes</td><td>A newer library version</td></tr>
+          <tr><td>The API server, at deploy time</td><td>The cluster, before the Pod starts</td><td>A setting in the manifest</td></tr>
+          <tr><td>Production</td><td>An alert, days or weeks later</td><td>An investigation and an emergency release</td></tr>
+        </tbody>
+      </table></div>
+      <p>Early checks are added, not swapped in for later ones: a CVE published tomorrow affects the image that passed today.</p>
+    </section>
+
+    <section id="defence-in-depth">
+      <h2>Defence in depth</h2>
+      <p>No single control catches everything. Scanners know only published flaws, and permission rules guard the API but not the network. <strong>Defence in depth</strong> stacks several independent controls, so an attacker has to beat all of them. Click a layer to see what protects it.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 360" role="img" aria-labelledby="layers-title layers-desc">
+          <title id="layers-title">Defence in depth: six layers around a workload</title>
+          <desc id="layers-desc">Six nested layers surround a workload, from the outside in: code, image, admission, RBAC, network and runtime, each with the tool and lesson that protects it.</desc>
+          <g class="hotspot" data-hotspot="code" tabindex="0" role="button" aria-label="Code layer">
+            <rect x="8" y="8" width="624" height="344" rx="16"/>
+            <text x="24" y="32" text-anchor="start">Code</text>
+            <text class="muted" x="616" y="32" text-anchor="end" font-size="13">Trivy secret and config scans · lesson 22</text>
+          </g>
+          <g class="hotspot" data-hotspot="image" tabindex="0" role="button" aria-label="Image layer">
+            <rect x="28" y="44" width="584" height="300" rx="14"/>
+            <text x="44" y="68" text-anchor="start">Image</text>
+            <text class="muted" x="596" y="68" text-anchor="end" font-size="13">Trivy image scans, Cosign signatures · lessons 22, 27</text>
+          </g>
+          <g class="hotspot" data-hotspot="admission" tabindex="0" role="button" aria-label="Admission layer">
+            <rect x="48" y="80" width="544" height="256" rx="12"/>
+            <text x="64" y="104" text-anchor="start">Admission</text>
+            <text class="muted" x="576" y="104" text-anchor="end" font-size="13">Pod Security, Kyverno · lessons 23, 26</text>
+          </g>
+          <g class="hotspot" data-hotspot="rbac" tabindex="0" role="button" aria-label="RBAC layer">
+            <rect x="68" y="116" width="504" height="212" rx="12"/>
+            <text x="84" y="140" text-anchor="start">RBAC</text>
+            <text class="muted" x="556" y="140" text-anchor="end" font-size="13">least-privilege Roles · lesson 24</text>
+          </g>
+          <g class="hotspot" data-hotspot="network" tabindex="0" role="button" aria-label="Network layer">
+            <rect x="88" y="152" width="464" height="168" rx="12"/>
+            <text x="104" y="176" text-anchor="start">Network</text>
+            <text class="muted" x="536" y="176" text-anchor="end" font-size="13">NetworkPolicies · lesson 25</text>
+          </g>
+          <g class="hotspot" data-hotspot="runtime" tabindex="0" role="button" aria-label="Runtime layer">
+            <rect x="108" y="188" width="424" height="124" rx="12"/>
+            <text x="124" y="212" text-anchor="start">Runtime</text>
+            <text class="muted" x="516" y="212" text-anchor="end" font-size="13">Falco · lesson 28</text>
+          </g>
+          <rect class="accent" x="200" y="232" width="240" height="56" rx="10"/>
+          <text class="accent" x="320" y="265">The workload</text>
+        </svg>
+        <div class="hotspot-info" data-for="code" hidden>
+          <h3>Code</h3>
+          <p>Trivy searches the code repository for leaked passwords and the manifests for risky settings such as containers running as root (<a href="22-image-scanning.html">lesson 22</a>).</p>
+        </div>
+        <div class="hotspot-info" data-for="image" hidden>
+          <h3>Image</h3>
+          <p>An image carries hundreds of software packages, some with publicly known flaws. Trivy scans images during the build (<a href="22-image-scanning.html">lesson 22</a>). Cosign signs them, so the cluster can check where they came from (<a href="27-supply-chain.html">lesson 27</a>).</p>
+        </div>
+        <div class="hotspot-info" data-for="admission" hidden>
+          <h3>Admission</h3>
+          <p>The last gate before an object is saved. Pod Security Admission rejects unsafe Pods in chosen namespaces (<a href="23-pod-security.html">lesson 23</a>). Kyverno checks rules a team writes itself (<a href="26-kyverno.html">lesson 26</a>).</p>
+        </div>
+        <div class="hotspot-info" data-for="rbac" hidden>
+          <h3>RBAC</h3>
+          <p>Role-based access control decides who may ask the API server to do what. Narrow permissions keep a stolen password or a careless script from doing much damage (<a href="24-rbac.html">lesson 24</a>).</p>
+        </div>
+        <div class="hotspot-info" data-for="network" hidden>
+          <h3>Network</h3>
+          <p>By default every Pod can reach every other Pod. NetworkPolicies allow only the intended traffic, so an attacker in one Pod cannot move on to the next (<a href="25-network-policies.html">lesson 25</a>).</p>
+        </div>
+        <div class="hotspot-info" data-for="runtime" hidden>
+          <h3>Runtime</h3>
+          <p>Falco watches what running containers do and raises an alert when, for example, someone opens a shell or reads a secret file (<a href="28-runtime-falco.html">lesson 28</a>).</p>
+        </div>
+        <figcaption>Click a layer to see what it stops and which lesson covers it.</figcaption>
+      </figure>
+    </section>
+
+    <section id="admission">
+      <h2>The path of a request</h2>
+      <p>Every request to the API server, from kubectl or from a controller, passes the same checks before anything is saved in etcd. The last group of checks is called <strong>admission control</strong>.</p>
+      <div class="stepper" data-stepper>
+        <section data-step="1. Authentication: who is calling?"><p>The API server identifies the caller from a certificate or a token, a secret string that proves identity. An unknown caller gets <code>401 Unauthorized</code>.</p></section>
+        <section data-step="2. Authorization: is this allowed?"><p>RBAC checks whether this caller may perform this action on this kind of object. If not, the answer is <code>403 Forbidden</code>.</p></section>
+        <section data-step="3. Mutating admission: the object is adjusted"><p>Built-in plugins and <strong>webhooks</strong>, outside programs the API server calls, may change the object. They fill in defaults or add settings.</p></section>
+        <section data-step="4. Schema validation: the format is checked"><p>The object is compared with the rules for its kind. Unknown fields and missing required fields are rejected.</p></section>
+        <section data-step="5. Validating admission: accepted or rejected"><p>Built-in plugins, such as Pod Security, and webhooks, such as Kyverno, accept or reject the final object without changing it.</p></section>
+        <section data-step="6. Saved in etcd"><p>Only now is the object stored. The scheduler and the kubelet act on it from here.</p></section>
+      </div>
+      <p>A Pod rejected at admission is never saved, scheduled or started. Pod Security Admission (Lesson 23) is built into the API server, and Kyverno (Lesson 26) joins the chain as a webhook.</p>
+      <p>The API server's <code>--enable-admission-plugins</code> flag adds plugins to a set that is already on by default, so it never lists every plugin that runs. Webhooks are registered separately, as <code>ValidatingWebhookConfiguration</code> and <code>MutatingWebhookConfiguration</code> objects, and a fresh cluster has none. Each one names an HTTPS address: the API server sends it the object and gets back allow or deny, plus changes from a mutating webhook.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: hardening the control plane</summary>
+        <p>The API server should use <code>--authorization-mode=Node,RBAC</code> and keep Secrets encrypted on disk. Anyone who can write to etcd controls the whole cluster, so only the API servers may reach it, with certificates. The kubelet's own API on port 10250 needs <code>--anonymous-auth=false</code>. <strong>Audit logs</strong>, a record of who called the API and what they did, stay off until a policy file is given.</p>
+        <p>The <strong>CIS Kubernetes Benchmark</strong> turns settings like these into numbered checks, and <strong>kube-bench</strong> runs them, reporting PASS, FAIL or WARN for each.</p>
+      </details>
+      <aside class="callout security">
+        <p><strong>Security note.</strong> A fresh cluster leaves security decisions to its owners: the first user is a full administrator, Pods run as root with an API token, and every Pod can reach every other. Most checks in the lab therefore come back open.</p>
+      </aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab only looks. A <strong>ServiceAccount</strong> is the identity a Pod uses when it talks to the API server, and every namespace has one called <code>default</code>. A <strong>securityContext</strong> is the part of a Pod spec that sets security options, such as which user the container runs as.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td><code>kubectl describe pod … | grep enable-admission-plugins</code></td><td>The admission plugins the API server runs, as one comma-separated line.</td></tr>
+          <tr><td><code>kubectl get namespaces --show-labels</code></td><td>Each namespace with its labels in a <code>LABELS</code> column.</td></tr>
+          <tr><td><code>kubectl auth can-i --list</code></td><td>Every action the current user may take; <code>*.*</code> with <code>[*]</code> means everything.</td></tr>
+          <tr><td><code>… --as=system:serviceaccount:default:default</code></td><td>The same list, asked on behalf of a ServiceAccount.</td></tr>
+          <tr><td><code>kubectl get pod NAME -o jsonpath='{…}'</code></td><td>One field of an object. Empty output means the field is not set.</td></tr>
+          <tr><td><code>kubectl exec NAME -- id</code></td><td>The user a container runs as; <code>uid=0(root)</code> means root.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="security-fundamentals">
+      <h2>Lab: measure how open a cluster is</h2>
+      <p>Six read-only checks, the way a security review starts: admission plugins, Pod Security labels, permissions, an ordinary Pod's settings and network rules. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">What does "shift left" mean?</p>
+        <ol class="q-options">
+          <li data-option="a">Running security checks as early in delivery as possible</li>
+          <li data-option="b">Handing security work to a separate team</li>
+          <li data-option="c">Replacing production monitoring with scans</li>
+        </ol>
+        <p class="q-explain">A problem found early is fixed with a small change. The later checks stay in place.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">Every image passes its vulnerability scan. Why is runtime detection still useful?</p>
+        <ol class="q-options">
+          <li data-option="a">Scanners only read Dockerfiles</li>
+          <li data-option="b">Scanners cannot see what a running container does</li>
+          <li data-option="c">Runtime detection makes scans faster</li>
+        </ol>
+        <p class="q-explain">Defence in depth assumes each layer can fail. Runtime detection catches attacks no scan could predict.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A validating admission webhook rejects a Pod. What happens to that Pod?</p>
+        <ol class="q-options">
+          <li data-option="a">It runs, but a warning appears in the events</li>
+          <li data-option="b">It is saved and deleted a minute later</li>
+          <li data-option="c">It is never saved, so it never runs</li>
+        </ol>
+        <p class="q-explain">Admission runs before the object is stored in etcd, so a rejected Pod never reaches the scheduler.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text"><code>kubectl exec web -- id</code> prints <code>uid=0(root) gid=0(root)</code>. What does that show?</p>
+        <ol class="q-options">
+          <li data-option="a">The container has no user at all</li>
+          <li data-option="b">The container's process runs as root</li>
+          <li data-option="c">The Pod belongs to the kube-system namespace</li>
+        </ol>
+        <p class="q-explain">User ID 0 is root. An attacker inside that process gets root rights in the container.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A cluster's cloud account keys leak, but every container is hardened. What is the likely result?</p>
+        <ol class="q-options">
+          <li data-option="a">The attacker can still take over the cluster</li>
+          <li data-option="b">The hardened containers block the attack</li>
+          <li data-option="c">Nothing, because keys expire after use</li>
+        </ol>
+        <p class="q-explain">Control of the cloud account means control of the servers the cluster runs on.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>DevSecOps builds security into every stage of delivery and makes it everyone's job.</li>
+        <li>Shifting left finds problems early, where they are cheap to fix, while the later checks stay.</li>
+        <li>Defence in depth stacks independent controls, so one failure is not yet a breach.</li>
+        <li>Admission control is the last gate before etcd, and a fresh cluster leaves most gates open.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#devsecops" data-toc-for="devsecops">What DevSecOps means</a></li><li><a href="#layers" data-toc-for="layers">Four layers to protect</a></li><li><a href="#shift-left" data-toc-for="shift-left">Shift left</a></li><li><a href="#defence-in-depth" data-toc-for="defence-in-depth">Defence in depth</a></li><li><a href="#admission" data-toc-for="admission">The path of a request</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: measure how open a cluster is</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/21-security-fundamentals.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

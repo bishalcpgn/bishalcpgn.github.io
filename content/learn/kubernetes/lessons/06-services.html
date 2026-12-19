@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services: stable networking · Kubernetes Labs</title>
+  <meta name="description" content="How a Service gives changing Pods one stable address and DNS name, finds them by label through EndpointSlices, and which Service types expose them.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/06-services.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Services: stable networking · Kubernetes Labs">
+  <meta property="og:description" content="How a Service gives changing Pods one stable address and DNS name, finds them by label through EndpointSlices, and which Service types expose them.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/06-services.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Services: stable networking · Kubernetes Labs">
+  <meta name="twitter:description" content="How a Service gives changing Pods one stable address and DNS name, finds them by label through EndpointSlices, and which Service types expose them.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Services: stable networking","description":"How a Service gives changing Pods one stable address and DNS name, finds them by label through EndpointSlices, and which Service types expose them.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/06-services.html","educationalLevel":"Beginner","timeRequired":"PT13M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How a Service gives changing Pods one stable address and DNS name, finds them by label through EndpointSlices, and which Service types expose them.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Core concepts","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-core"},{"@type":"ListItem","position":3,"name":"Services: stable networking","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/06-services.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="services" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/06-services.html" data-lesson-link="services" aria-current="page"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#why-services" data-toc-for="why-services">What a Service is</a></li><li><a href="#selectors-and-endpoints" data-toc-for="selectors-and-endpoints">How a Service finds its Pods</a></li><li><a href="#dns-resolution" data-toc-for="dns-resolution">Reaching a Service by name</a></li><li><a href="#service-types" data-toc-for="service-types">Service types</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: put a Service in front of a Deployment</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Services: stable networking</h1>
+      <ul class="goals goals--learn">
+        <li>Why Pod IP addresses cannot be relied on</li>
+        <li>What a Service is and how it finds its Pods</li>
+        <li>How Services are reached by name</li>
+        <li>Which Service types exist and when each fits</li>
+        <li>How a Service follows its Pods, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="why-services">
+      <h2>What a Service is</h2>
+      <p>Every Pod has its own IP address, but Pods come and go. Lesson 05 showed that a replacement Pod gets a new name and a new address. A program that stored the old address would lose its connection.</p>
+      <p>A <strong>Service</strong> solves this. It is an object that gives a group of Pods one stable address and one stable name. Calls to the Service are passed on to one of the Pods behind it, which spreads the load across them. The Pods can change; the Service stays the same.</p>
+      <p>A company's main phone number works the same way. Callers dial one number, and the call reaches whichever colleague is free. Staff can change without anyone printing new business cards.</p>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The storefront calls the checkout at <code>http://checkout</code>, the name of the checkout's Service. Whether three or ten checkout Pods run, and however often they are replaced, the storefront's setting never changes.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Service</dt><dd>An object that gives a group of Pods one stable address and name.</dd></div>
+        <div><dt>ClusterIP</dt><dd>The Service's virtual IP address, which stays the same for the Service's whole life.</dd></div>
+        <div><dt>Endpoint</dt><dd>The address and port of one Pod behind a Service.</dd></div>
+        <div><dt>DNS</dt><dd>The system that turns names, such as <code>web</code>, into IP addresses.</dd></div>
+      </dl>
+    </section>
+
+    <section id="selectors-and-endpoints">
+      <h2>How a Service finds its Pods</h2>
+      <p>A Service does not list Pods by name. It holds a <strong>label selector</strong>, such as <code>app=web</code>, and every Pod with that label becomes a backend. Only Pods that are ready receive traffic.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 640 260" role="img" aria-labelledby="svc-title">
+          <title id="svc-title">A client Pod calls the Service web, which forwards to the two Pods labelled app=web and ignores a Pod labelled app=api</title>
+          <line x1="160" y1="130" x2="205" y2="130"/>
+          <line x1="395" y1="130" x2="440" y2="40"/>
+          <line x1="395" y1="130" x2="440" y2="130"/>
+          <rect x="10" y="100" width="150" height="60" rx="10"/>
+          <text x="85" y="125" text-anchor="middle">Client Pod</text>
+          <text class="muted" x="85" y="147" text-anchor="middle">http://web</text>
+          <rect class="accent" x="205" y="96" width="190" height="68" rx="10"/>
+          <text x="300" y="123" text-anchor="middle">Service: web</text>
+          <text class="muted" x="300" y="147" text-anchor="middle">selector: app=web</text>
+          <rect x="440" y="12" width="190" height="56" rx="10"/>
+          <text x="535" y="36" text-anchor="middle">Pod app=web</text>
+          <text class="muted" x="535" y="58" text-anchor="middle">10.244.0.3 (Ready)</text>
+          <rect x="440" y="102" width="190" height="56" rx="10"/>
+          <text x="535" y="126" text-anchor="middle">Pod app=web</text>
+          <text class="muted" x="535" y="148" text-anchor="middle">10.244.0.4 (Ready)</text>
+          <rect class="muted" x="440" y="192" width="190" height="56" rx="10"/>
+          <text x="535" y="216" text-anchor="middle">Pod app=api</text>
+          <text class="muted" x="535" y="238" text-anchor="middle">Not selected</text>
+        </svg>
+        <figcaption>Only Pods that match the selector and are Ready receive traffic.</figcaption>
+      </figure>
+      <p>One command creates a Service for a Deployment and copies the Deployment's selector:</p>
+      <pre class="cmd"><code>kubectl expose deployment web --port=80</code></pre>
+      <p>The same Service, written as a manifest:</p>
+      <pre><code class="lang-yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: ClusterIP       # the default
+  selector:
+    app: web            # send traffic to Pods with this label
+  ports:
+  - port: 80            # the port clients call
+    targetPort: 80      # the port the container listens on</code></pre>
+      <p>Kubernetes keeps the list of matching Pods in <strong>EndpointSlices</strong>, objects that hold each Pod's IP address and port and whether it is ready. When Pods are added, removed or replaced, the list updates by itself. A selector that matches no Pod leaves the list empty, and the Service answers nobody.</p>
+
+      <details class="deep-dive">
+        <summary>Under the hood: kube-proxy and the Endpoints API</summary>
+        <p>On every node, kube-proxy watches Services and EndpointSlices and writes packet rules into the Linux kernel. A connection to the ClusterIP is rewritten to the IP of one ready Pod. The default mode uses iptables; nftables is the newer recommended mode. Some network plugins, such as Cilium, replace kube-proxy entirely.</p>
+        <aside class="callout note version-note"><p><strong>Deprecated in Kubernetes v1.33.</strong> The older v1 Endpoints API still works, and <code>kubectl get endpoints</code> prints a deprecation warning, but new Service features work only through EndpointSlices. <a href="https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/">Endpoints to EndpointSlices transition post</a></p></aside>
+      </details>
+    </section>
+
+    <section id="dns-resolution">
+      <h2>Reaching a Service by name</h2>
+      <p>Every cluster runs a DNS server, almost always <strong>CoreDNS</strong>, which gives each Service a name. The short form works inside the Service's own <strong>namespace</strong>, a folder that groups objects (Lesson 08). From another namespace, the name needs the namespace added.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Calling from</th><th>Name format</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>The same namespace</td><td><code>&lt;service&gt;</code></td><td><code>http://web</code></td></tr>
+            <tr><td>Another namespace</td><td><code>&lt;service&gt;.&lt;namespace&gt;</code></td><td><code>http://web.prod</code></td></tr>
+            <tr><td>Anywhere (full name)</td><td><code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code></td><td><code>http://web.prod.svc.cluster.local</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A name only resolves inside the cluster, so the lab tests it from a short-lived Pod that deletes itself afterwards.</p>
+    </section>
+
+    <section id="service-types">
+      <h2>Service types</h2>
+      <p>The <code>type</code> field decides who can reach a Service. Each type builds on the one before it.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Reachable from</th><th>Typical use</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ClusterIP</strong> (default)</td><td>Inside the cluster only.</td><td>Internal services, databases, caches.</td></tr>
+            <tr><td><strong>NodePort</strong></td><td>Every node's IP on one port, from 30000 to 32767 by default.</td><td>Local development and testing.</td></tr>
+            <tr><td><strong>LoadBalancer</strong></td><td>An external load balancer from the cloud provider.</td><td>Public services on a cloud cluster.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two special forms exist as well. An <strong>ExternalName</strong> Service is only a DNS alias for an outside name. A <strong>headless</strong> Service (<code>clusterIP: None</code>) has no virtual IP, and DNS returns the Pod addresses directly (Lesson 15).</p>
+      <details class="deep-dive">
+        <summary>Under the hood: port-forward and minikube service</summary>
+        <p><code>kubectl port-forward svc/web 8080:80</code> opens a tunnel from the local computer, through the API server, to a single Pod behind the Service. It skips kube-proxy and spreads no traffic across Pods, so it suits debugging rather than real traffic. <code>minikube service web --url</code> instead prints the node address and port of a NodePort Service, which reaches the Service through its normal path.</p>
+      </details>
+
+      <aside class="callout security">
+        <p><strong>Security note.</strong> A NodePort opens the same port on every node, and a LoadBalancer may face the internet, and neither adds a password or encryption. Services that need no outside access therefore stay ClusterIP.</p>
+      </aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab starts with a Deployment named <code>web</code> running two nginx Pods. It uses these commands:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th><th>How to read the output</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl expose deployment web --port=80</code></td><td>Creates a Service for the Deployment.</td><td><code>service/web exposed</code></td></tr>
+            <tr><td><code>kubectl get service web</code></td><td>Shows the Service.</td><td><code>CLUSTER-IP</code> is its stable address; <code>PORT(S)</code> shows <code>80/TCP</code>, or <code>80:32159/TCP</code> for a NodePort.</td></tr>
+            <tr><td><code>kubectl get endpointslices -l kubernetes.io/service-name=web</code></td><td>Lists the Service's EndpointSlices.</td><td><code>ENDPOINTS</code> lists the Pod IPs.</td></tr>
+            <tr><td><code>kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://web</code></td><td>Runs a one-off Pod that fetches a page, then deletes itself.</td><td>The page appears, then <code>pod "tmp" deleted</code>.</td></tr>
+            <tr><td><code>kubectl patch service web -p '…'</code></td><td>Changes one field of the Service.</td><td><code>service/web patched</code></td></tr>
+            <tr><td><code>minikube service web --url</code></td><td>Prints the node address and port of a NodePort Service.</td><td>A URL such as <code>http://192.168.49.2:32159</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Once the Service is a NodePort, a <strong>Web Preview</strong> tab appears above the terminal and shows the page in a small browser.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="services">
+      <h2>Lab: put a Service in front of a Deployment</h2>
+      <p>Six tasks: create a Service, find its endpoints, reach it by name and through a NodePort, then scale and watch the endpoints follow. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">Why do programs call a Service instead of a Pod's IP address?</p>
+        <ol class="q-options">
+          <li data-option="a">Pod IP addresses are secret</li>
+          <li data-option="b">Pods are replaced with new addresses, while the Service stays the same</li>
+          <li data-option="c">Pods cannot receive network traffic</li>
+        </ol>
+        <p class="q-explain">A replacement Pod gets a new IP. The Service keeps one address and name and passes calls to whichever Pods match.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">What is the difference between ClusterIP and NodePort?</p>
+        <ol class="q-options">
+          <li data-option="a">ClusterIP is internal only, NodePort also opens a port on every node</li>
+          <li data-option="b">NodePort works only inside the cluster</li>
+          <li data-option="c">ClusterIP needs a cloud load balancer</li>
+        </ol>
+        <p class="q-explain">A NodePort Service still has a ClusterIP. It adds a port on each node, which makes it reachable from outside.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A Pod in namespace <code>billing</code> calls a Service named <code>auth</code> in namespace <code>security</code>. Which name works?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>auth</code></li>
+          <li data-option="b"><code>security.auth</code></li>
+          <li data-option="c"><code>auth.security</code></li>
+        </ol>
+        <p class="q-explain">The short name only works in the same namespace. From elsewhere, the format is service, then namespace.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A Service's EndpointSlice shows no endpoints, yet the Pods are Running. What is the likely cause?</p>
+        <ol class="q-options">
+          <li data-option="a">CoreDNS has stopped</li>
+          <li data-option="b">The Service's selector does not match the Pods' labels</li>
+          <li data-option="c">The Service type is ClusterIP</li>
+        </ol>
+        <p class="q-explain">Endpoints come from the selector. A label typo means no Pod matches, so the list stays empty. Pods that are not ready also get no traffic.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Which Service type suits an internal database that nobody outside the cluster should reach?</p>
+        <ol class="q-options">
+          <li data-option="a">ClusterIP</li>
+          <li data-option="b">NodePort</li>
+          <li data-option="c">LoadBalancer</li>
+        </ol>
+        <p class="q-explain">ClusterIP is reachable only from inside the cluster. The other two open the database to outside traffic.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Pod IP addresses change; a <strong>Service</strong> gives a group of Pods one stable address and name.</li>
+        <li>A Service finds its Pods by <strong>label selector</strong>, and EndpointSlices list the ready ones.</li>
+        <li>Inside the cluster, a Service is reached by name through DNS, such as <code>http://web</code>.</li>
+        <li><strong>ClusterIP</strong> keeps a Service internal; NodePort and LoadBalancer open it to outside traffic.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#why-services" data-toc-for="why-services">What a Service is</a></li><li><a href="#selectors-and-endpoints" data-toc-for="selectors-and-endpoints">How a Service finds its Pods</a></li><li><a href="#dns-resolution" data-toc-for="dns-resolution">Reaching a Service by name</a></li><li><a href="#service-types" data-toc-for="service-types">Service types</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: put a Service in front of a Deployment</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/06-services.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

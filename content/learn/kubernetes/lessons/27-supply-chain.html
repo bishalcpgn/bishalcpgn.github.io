@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signing images and SBOMs · Kubernetes Labs</title>
+  <meta name="description" content="How keyless Cosign signatures and SBOM attestations show who built an image and what is inside it, and how admission refuses unsigned images.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/27-supply-chain.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Signing images and SBOMs · Kubernetes Labs">
+  <meta property="og:description" content="How keyless Cosign signatures and SBOM attestations show who built an image and what is inside it, and how admission refuses unsigned images.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/27-supply-chain.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Signing images and SBOMs · Kubernetes Labs">
+  <meta name="twitter:description" content="How keyless Cosign signatures and SBOM attestations show who built an image and what is inside it, and how admission refuses unsigned images.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Signing images and SBOMs","description":"How keyless Cosign signatures and SBOM attestations show who built an image and what is inside it, and how admission refuses unsigned images.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/27-supply-chain.html","educationalLevel":"Advanced","timeRequired":"PT18M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How keyless Cosign signatures and SBOM attestations show who built an image and what is inside it, and how admission refuses unsigned images.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"DevSecOps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-security"},{"@type":"ListItem","position":3,"name":"Signing images and SBOMs","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/27-supply-chain.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="supply-chain" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain" aria-current="page"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#threats" data-toc-for="threats">The software supply chain</a></li><li><a href="#tags-digests" data-toc-for="tags-digests">Tags move, digests do not</a></li><li><a href="#keyless" data-toc-for="keyless">Keyless signing with Sigstore</a></li><li><a href="#sboms" data-toc-for="sboms">SBOMs and attestations</a></li><li><a href="#verify-admit" data-toc-for="verify-admit">Verifying identity and enforcing at admission</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: sign, attest and verify an image</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+    <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Signing images and SBOMs</h1>
+      <ul class="goals goals--learn">
+        <li>Where software supply-chain attacks strike</li>
+        <li>How an image digest differs from a tag</li>
+        <li>How keyless signing with Sigstore works</li>
+        <li>What an SBOM and an attestation are</li>
+        <li>How the cluster refuses unsigned images, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="threats">
+      <h2>The software supply chain</h2>
+      <p>The <strong>software supply chain</strong> is everything that turns source code into a running container: build systems, downloaded libraries and image registries. A cluster runs whatever an image reference points to. Attackers who cannot reach production directly therefore attack the things that produce it.</p>
+      <ul>
+        <li><strong>SolarWinds (2020):</strong> attackers changed the build system, so official, signed releases shipped with a hidden backdoor.</li>
+        <li><strong>Codecov (2021):</strong> a modified upload script sent customers' CI secrets to the attackers.</li>
+        <li><strong>XZ Utils (2024):</strong> a trusted maintainer account hid a backdoor in release files. It was caught weeks before it reached major Linux distributions.</li>
+      </ul>
+      <p>Two simpler tricks need no break-in at all. <strong>Typosquatting</strong> publishes an image or package under a look-alike name, such as <code>ubunut</code>, and waits for someone to mistype. <strong>Dependency confusion</strong> publishes a public package with the same name as a company's internal one, hoping the build tool picks the public copy. Pinning exact versions, pulling only from trusted registries and admitting only images from those registries blunt both.</p>
+      <p>Defending the chain means answering two questions about every image. <strong>Who built this exact image?</strong> A signature answers that. <strong>What is inside it?</strong> A software bill of materials answers that.</p>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop's CI pipeline builds the checkout image, signs it and records its contents. The cluster only runs checkout images signed by that pipeline. An image pushed by someone with a stolen registry password is refused, even if it carries the right tag.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Digest</dt><dd>A fingerprint of an image's exact contents, such as <code>sha256:789e…</code>. Different contents give a different digest.</dd></div>
+        <div><dt>Signature</dt><dd>A cryptographic proof that a known identity approved one exact digest.</dd></div>
+        <div><dt>SBOM</dt><dd>A software bill of materials: the list of every package and version inside an image.</dd></div>
+        <div><dt>Attestation</dt><dd>A signed statement about an image, such as its SBOM, stored next to it in the registry.</dd></div>
+        <div><dt>Cosign</dt><dd>The command-line tool that signs and verifies images and attestations.</dd></div>
+      </dl>
+    </section>
+
+    <section id="tags-digests">
+      <h2>Tags move, digests do not</h2>
+      <p>A tag such as <code>:v1.0</code> or <code>:latest</code> is a movable label. Anyone with push access to the registry can point it at different contents. A digest is calculated from the contents themselves, so it cannot be moved.</p>
+      <p>Cosign signs the digest, never the tag. If someone moves <code>v1.0</code> to a new image, the old signature no longer matches and verification fails. The lab shows this: Cosign warns when given a tag and looks up the digest before signing.</p>
+    </section>
+
+    <section id="keyless">
+      <h2>Keyless signing with Sigstore</h2>
+      <p>Classic signing depends on a private key that lives for years. Such keys end up committed to Git, copied to laptops or lost. <strong>Sigstore</strong>, an open-source project, removes the long-lived key. It ties each signature to a login identity instead, such as an email address or a CI workflow.</p>
+      <p>Two Sigstore services take part. <strong>Fulcio</strong> is a certificate authority that issues a certificate valid for ten minutes. <strong>Rekor</strong> is a public, append-only log that records every signature, so the signature stays checkable after the certificate expires.</p>
+      <div class="stepper" data-stepper>
+        <section data-step="1. An identity token is obtained"><p>In CI, Cosign receives the job's identity token. On a laptop, a browser sign-in provides it.</p></section>
+        <section data-step="2. A throwaway key pair is created"><p>Cosign creates a key pair in memory. The private key never touches disk.</p></section>
+        <section data-step="3. Fulcio issues a certificate"><p>Fulcio checks the token and issues a ten-minute certificate that links the identity to the public key.</p></section>
+        <section data-step="4. The digest is signed and logged"><p>Cosign signs the image digest, and Rekor records the signature and certificate with a timestamp.</p></section>
+        <section data-step="5. The signature is stored"><p>Cosign pushes the signature to the registry next to the image and discards the private key.</p></section>
+      </div>
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 700 380" role="img" aria-labelledby="kl-title">
+          <title id="kl-title">Keyless signing: cosign in the CI job obtains a token, a short-lived certificate, a log entry and a stored signature; admission verifies them at deploy time</title>
+          <defs><marker id="kl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="muted" x="230" y="18">sign, in CI</text>
+          <text class="muted" x="610" y="18">verify, at deploy</text>
+
+          <rect class="accent" x="20" y="150" width="150" height="74" rx="10"/>
+          <text x="95" y="181">CI job</text>
+          <text class="muted" x="95" y="201">cosign sign</text>
+
+          <rect x="300" y="34" width="160" height="56" rx="10"/>
+          <text x="380" y="58">1 OIDC issuer</text>
+          <text class="muted" x="380" y="77">identity token</text>
+
+          <rect x="300" y="110" width="160" height="56" rx="10"/>
+          <text x="380" y="134">2 Fulcio CA</text>
+          <text class="muted" x="380" y="153">10-minute cert</text>
+
+          <rect x="300" y="186" width="160" height="56" rx="10"/>
+          <text x="380" y="210">3 Rekor</text>
+          <text class="muted" x="380" y="229">logs the signature</text>
+
+          <rect x="300" y="262" width="160" height="56" rx="10"/>
+          <text x="380" y="286">4 Registry</text>
+          <text class="muted" x="380" y="305">stores signature</text>
+
+          <path d="M170 160 L300 62" marker-end="url(#kl-arrow)"/>
+          <path d="M170 178 L300 138" marker-end="url(#kl-arrow)"/>
+          <path d="M170 196 L300 214" marker-end="url(#kl-arrow)"/>
+          <path d="M170 214 L300 290" marker-end="url(#kl-arrow)"/>
+
+          <rect class="accent" x="530" y="196" width="160" height="80" rx="10"/>
+          <text x="610" y="224">Admission</text>
+          <text class="muted" x="610" y="243">ImageValidatingPolicy</text>
+          <text class="muted" x="610" y="261">identity + issuer</text>
+          <path d="M530 224 L460 214" marker-end="url(#kl-arrow)"/>
+          <path d="M530 262 L460 290" marker-end="url(#kl-arrow)"/>
+
+          <rect class="muted" x="20" y="334" width="670" height="34" rx="8"/>
+          <text class="muted" x="355" y="356">The private key lives only in memory for the length of the build, so there is nothing long-lived to steal.</text>
+        </svg>
+        <figcaption>cosign drives every step itself; at deploy time admission checks the signature, the identity and issuer in the certificate, and the Rekor entry.</figcaption>
+      </figure>
+    </section>
+
+    <section id="sboms">
+      <h2>SBOMs and attestations</h2>
+      <p>An SBOM is the ingredients list of an image. It names every package and library with its version, in a standard format such as CycloneDX or SPDX. Trivy (Lesson 22) writes both, and each entry usually carries a <strong>package URL</strong> (purl), a standard identifier such as <code>pkg:deb/debian/adduser@3.134</code>. When a serious flaw is found in a popular library, teams with SBOMs search them in minutes instead of rescanning every image.</p>
+      <p>An SBOM file on its own can be swapped or lost. <code>cosign attest</code> wraps it in a signed attestation and stores it beside the image. The list then travels with the image and is verified the same way as its signature.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: SLSA and provenance</summary>
+        <p><strong>SLSA</strong> (Supply-chain Levels for Software Artifacts, said "salsa") is a framework of build-integrity levels. Its build track asks for <strong>provenance</strong>, a record of what was built, from which source and by which builder. Level 1 needs provenance to exist, level 2 needs a hosted build platform to sign it, and level 3 needs a hardened platform that the build steps cannot tamper with.</p>
+        <p>SLSA version 1 splits its levels into separate tracks, so a level is always named with its track, such as "Build L3". The older single ladder that ended at "SLSA 4" is gone. A newer Source track covers how code enters the repository, up to two trusted people reviewing every change to protected branches. That is the control aimed at an XZ-style insider, while the Build track answers SolarWinds.</p>
+        <p>Provenance, SBOMs and scan results all use the same <strong>in-toto</strong> attestation format: a signed statement that names the image by its digest.</p>
+      </details>
+    </section>
+
+    <section id="verify-admit">
+      <h2>Verifying identity and enforcing at admission</h2>
+      <p>A keyless signature means something only when verification names who was allowed to sign. <code>cosign verify</code> therefore takes two flags: <code>--certificate-identity</code>, the expected signer, and <code>--certificate-oidc-issuer</code>, the login service that vouched for it. Without them, any valid Sigstore signature from anyone would pass.</p>
+      <p>Signing helps only if something checks. A Kyverno <strong>ImageValidatingPolicy</strong> (Lesson 26) checks the signature at admission and rejects Pods whose images fail. It also rewrites the Pod's image from the tag to the verified digest, so the tag cannot be moved after the check.</p>
+      <aside class="callout security"><p><strong>Security note.</strong> A passing check proves that the expected pipeline built the image, not that the image is free of vulnerabilities. Signing and scanning (Lesson 22) answer different questions.</p></aside>
+      <details class="deep-dive">
+        <summary>Under the hood: pinning identities in CI</summary>
+        <p>In CI the identity is a workflow address, so verification usually matches it with a regular expression:</p>
+        <pre class="cmd"><code>cosign verify ghcr.io/acme/shop@sha256:4f… \
+  --certificate-identity-regexp '^https://github\.com/acme/shop/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
+        <p>The <code>^</code> anchors the match at the start. Without it, <code>github.com/acme</code> would also match <code>github.com/acme-evil</code>. Kyverno pins the same values under <code>cosign.keyless.identities</code> in the policy's attestor.</p>
+        <p>On the signing side, a GitHub Actions job gets its identity token only when the workflow grants <code>permissions: id-token: write</code>. Pushing to GitHub's registry also needs <code>packages: write</code>. The job signs the digest its build step reported, not a tag, and every action it uses is pinned to a commit hash so that a moved action tag cannot change the pipeline.</p>
+        <p>Keyless is not always possible, for example in a network with no route to Sigstore. Cosign can then sign with a key pair made by <code>cosign generate-key-pair</code> and passed with <code>--key</code>, or with a key held in a cloud key-management service (KMS). The key then needs the careful storage that keyless signing avoids.</p>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab is logged in to the <code>ghcr.io</code> registry as <code>student</code>, and Cosign signs in to Sigstore as <code>student@example.com</code>. These commands appear:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>docker build -t &lt;image&gt; .</code> and <code>docker push &lt;image&gt;</code></td><td>Builds the image and uploads it; the push prints its digest.</td></tr>
+            <tr><td><code>cosign sign --yes &lt;image&gt;</code></td><td>Signs the image keylessly. <code>--yes</code> accepts the public-log notice.</td></tr>
+            <tr><td><code>cosign verify &lt;image&gt; --certificate-identity=… --certificate-oidc-issuer=…</code></td><td>Checks that the named identity signed the image.</td></tr>
+            <tr><td><code>trivy image --format cyclonedx -o sbom.json &lt;image&gt;</code></td><td>Writes a CycloneDX SBOM of the image.</td></tr>
+            <tr><td><code>cosign attest</code> and <code>cosign verify-attestation</code></td><td>Attach the SBOM as a signed attestation and check it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A successful verify prints <code>The following checks were performed on each of these signatures</code>, then JSON with the signed digest. A failed one prints <code>no matching signatures</code> and names the identity it actually found.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="supply-chain">
+      <h2>Lab: sign, attest and verify an image</h2>
+      <p>Six tasks build and sign <code>demo-app</code>, attach its SBOM and make the cluster refuse an older image that nobody signed. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">Which two questions do a signature and an SBOM answer?</p>
+        <ol class="q-options">
+          <li data-option="a">Who built the image, and what is inside it</li>
+          <li data-option="b">Where the image runs, and how much memory it uses</li>
+          <li data-option="c">Whether the image is fast, and whether it is small</li>
+        </ol>
+        <p class="q-explain">The signature proves who approved one exact digest. The SBOM lists the packages inside it.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">What makes keyless signing safer than signing with a long-lived private key?</p>
+        <ol class="q-options">
+          <li data-option="a">The signature is encrypted so nobody can read it</li>
+          <li data-option="b">Each signature uses a throwaway key and a ten-minute certificate</li>
+          <li data-option="c">It skips the public log, so nothing is recorded</li>
+        </ol>
+        <p class="q-explain">There is no long-lived key to steal. Rekor keeps a public record, so the signature can still be checked later.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Someone moves the <code>v1.0</code> tag to a different, unsigned image. What does <code>cosign verify</code> report for <code>v1.0</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">Success, because the tag was signed earlier</li>
+          <li data-option="b">Success, if the same person moved the tag</li>
+          <li data-option="c">Failure, because the signature belongs to the old digest</li>
+        </ol>
+        <p class="q-explain">Cosign signs the digest. A tag that points at different contents has no matching signature.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text"><code>cosign verify --certificate-identity=attacker@example.com …</code> prints <code>got subjects [student@example.com]</code>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The image is signed, but by a different identity</li>
+          <li data-option="b">The image has no signature at all</li>
+          <li data-option="c">The registry is unreachable</li>
+        </ol>
+        <p class="q-explain">A signature exists, but its certificate names <code>student@example.com</code>. Verification fails because the expected identity did not sign.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">Images are signed in CI, but nothing in the cluster checks signatures. What stops an unsigned image from running?</p>
+        <ol class="q-options">
+          <li data-option="a">Cosign blocks it automatically</li>
+          <li data-option="b">Nothing, until an admission policy checks signatures</li>
+          <li data-option="c">The registry refuses to store it</li>
+        </ol>
+        <p class="q-explain">Signing alone changes nothing at deploy time. An ImageValidatingPolicy makes the API server reject images without a trusted signature.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A signature says who built an image; an SBOM says what is inside it.</li>
+        <li>Keyless signing ties a signature to an identity through a short-lived certificate and a public log, with no key to leak.</li>
+        <li>Signatures belong to digests, and verification must name the expected identity and issuer.</li>
+        <li>Only admission control, such as a Kyverno ImageValidatingPolicy, makes signing mandatory.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#threats" data-toc-for="threats">The software supply chain</a></li><li><a href="#tags-digests" data-toc-for="tags-digests">Tags move, digests do not</a></li><li><a href="#keyless" data-toc-for="keyless">Keyless signing with Sigstore</a></li><li><a href="#sboms" data-toc-for="sboms">SBOMs and attestations</a></li><li><a href="#verify-admit" data-toc-for="verify-admit">Verifying identity and enforcing at admission</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: sign, attest and verify an image</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/27-supply-chain.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

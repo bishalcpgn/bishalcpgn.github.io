@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources, QoS and quotas · Kubernetes Labs</title>
+  <meta name="description" content="How CPU and memory requests and limits work, which QoS class decides eviction order, and how ResourceQuotas and LimitRanges share a namespace.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/13-resources-quotas.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Resources, QoS and quotas · Kubernetes Labs">
+  <meta property="og:description" content="How CPU and memory requests and limits work, which QoS class decides eviction order, and how ResourceQuotas and LimitRanges share a namespace.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/13-resources-quotas.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Resources, QoS and quotas · Kubernetes Labs">
+  <meta name="twitter:description" content="How CPU and memory requests and limits work, which QoS class decides eviction order, and how ResourceQuotas and LimitRanges share a namespace.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Resources, QoS and quotas","description":"How CPU and memory requests and limits work, which QoS class decides eviction order, and how ResourceQuotas and LimitRanges share a namespace.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/13-resources-quotas.html","educationalLevel":"Intermediate","timeRequired":"PT16M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How CPU and memory requests and limits work, which QoS class decides eviction order, and how ResourceQuotas and LimitRanges share a namespace.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Running real apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-apps"},{"@type":"ListItem","position":3,"name":"Resources, QoS and quotas","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/13-resources-quotas.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="resources-quotas" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas" aria-current="page"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#requests-limits" data-toc-for="requests-limits">Requests and limits</a></li><li><a href="#over-the-limit" data-toc-for="over-the-limit">Going over a limit</a></li><li><a href="#qos" data-toc-for="qos">QoS classes: who goes first</a></li><li><a href="#quotas" data-toc-for="quotas">ResourceQuota: a budget per namespace</a></li><li><a href="#limitranges" data-toc-for="limitranges">LimitRange: defaults per container</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: budgets for a shared cluster</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Resources, QoS and quotas</h1>
+      <ul class="goals goals--learn">
+        <li>What CPU and memory requests and limits are</li>
+        <li>What happens when a container uses more than its limit</li>
+        <li>How Kubernetes picks which Pods to remove first when a node runs short</li>
+        <li>How a ResourceQuota and a LimitRange share a namespace fairly, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="requests-limits">
+      <h2>Requests and limits</h2>
+      <p>All containers on a node share its CPU and memory. Without numbers, the scheduler cannot tell how full a node is, and one busy container could starve its neighbours.</p>
+      <p>A <strong>request</strong> is the amount a container needs. The scheduler places a Pod only on a node with enough unrequested room. A <strong>limit</strong> is the most the container may use. The node's Linux kernel enforces it while the container runs.</p>
+      <pre><code class="lang-yaml">resources:
+  requests:
+    cpu: 250m        # a quarter of one CPU core
+    memory: 128Mi    # 128 mebibytes
+  limits:
+    cpu: 500m        # at most half a core
+    memory: 256Mi    # a hard ceiling</code></pre>
+      <p>CPU is counted in <strong>millicores</strong>: <code>1000m</code> is one full core. Memory uses binary units such as <code>Mi</code> (mebibytes) and <code>Gi</code> (gibibytes).</p>
+      <p>Small differences in units matter. <code>M</code> and <code>G</code> are decimal, so <code>256M</code> is about 5% less than <code>256Mi</code>. A lowercase <code>m</code> on memory means thousandths of a byte, so <code>128m</code> is a typo for <code>128Mi</code>. For CPU, <code>0.5</code> and <code>500m</code> are the same amount.</p>
+
+      <div class="example">
+        <p class="example-label">Example: payments next to a busy storefront</p>
+        <p>The payments service needs a steady 250m of CPU. On sale day the storefront on the same node gets busy. Thanks to its request, payments still gets its share.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Request</dt><dd>The CPU or memory a container needs; used to place Pods.</dd></div>
+        <div><dt>Limit</dt><dd>The most CPU or memory a container may use; enforced at runtime.</dd></div>
+        <div><dt>Millicore (<code>m</code>)</dt><dd>One thousandth of a CPU core.</dd></div>
+        <div><dt>QoS class</dt><dd>A label Kubernetes gives each Pod from its requests and limits.</dd></div>
+        <div><dt>ResourceQuota</dt><dd>A total budget of resources for one namespace.</dd></div>
+      </dl>
+    </section>
+
+    <section id="over-the-limit">
+      <h2>Going over a limit</h2>
+      <p>CPU and memory behave differently at the limit. CPU can be slowed down, so it is called <strong>compressible</strong>. A container above its CPU limit is <strong>throttled</strong>: it waits for its next time slice and runs slower, but it keeps running.</p>
+      <p>Memory cannot be taken back without losing data. A container that passes its memory limit is stopped by the kernel's <strong>out-of-memory (OOM) killer</strong>. Its status shows <code>OOMKilled</code> with exit code <code>137</code>, and it restarts according to the Pod's restart policy.</p>
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 700 340" role="img" aria-labelledby="qos-title">
+          <title id="qos-title">Requests decide where the scheduler places a Pod, limits are enforced by the kernel at runtime, and the QoS class is derived from how requests and limits are set</title>
+          <defs><marker id="qos-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="qos-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+          <rect class="accent" x="220" y="8" width="260" height="56" rx="10"/>
+          <text x="350" y="32">Pod spec</text>
+          <text class="muted" x="350" y="52">requests and limits</text>
+
+          <path d="M270 64 L120 116" marker-end="url(#qos-arrow)"/>
+          <text x="108" y="92">requests</text>
+          <path d="M350 64 V116" marker-end="url(#qos-arrow)"/>
+          <text x="396" y="96">derives</text>
+          <path d="M430 64 L580 116" marker-end="url(#qos-arrow)"/>
+          <text x="596" y="92">limits</text>
+
+          <rect x="10" y="118" width="200" height="86" rx="10"/>
+          <text x="110" y="144">kube-scheduler</text>
+          <text class="muted" x="110" y="166">places the Pod where</text>
+          <text class="muted" x="110" y="186">its requests fit</text>
+          <path d="M110 204 V236" marker-end="url(#qos-arrow)"/>
+          <rect x="10" y="238" width="200" height="86" rx="10"/>
+          <text x="110" y="264">Node allocatable</text>
+          <text class="muted" x="110" y="286">sum of requests</text>
+          <text class="muted" x="110" y="306">cannot exceed it</text>
+
+          <rect class="muted" x="226" y="118" width="228" height="206" rx="10"/>
+          <text x="340" y="142">QoS class</text>
+          <rect x="240" y="154" width="200" height="50" rx="8"/>
+          <text x="340" y="174">Guaranteed</text>
+          <text class="muted" x="340" y="194">requests = limits</text>
+          <rect x="240" y="212" width="200" height="50" rx="8"/>
+          <text x="340" y="232">Burstable</text>
+          <text class="muted" x="340" y="252">some set, not equal</text>
+          <rect x="240" y="270" width="200" height="44" rx="8"/>
+          <text x="340" y="288">BestEffort</text>
+          <text class="muted" x="340" y="306">none set</text>
+
+          <rect x="470" y="118" width="220" height="60" rx="10"/>
+          <text x="580" y="144">kubelet and kernel</text>
+          <text class="muted" x="580" y="164">enforce limits (cgroups)</text>
+          <path d="M526 178 V226" marker-end="url(#qos-arrow)"/>
+          <path d="M634 178 V226" marker-end="url(#qos-arrow)"/>
+          <rect x="470" y="228" width="104" height="96" rx="10"/>
+          <text x="522" y="256">CPU limit</text>
+          <text class="muted" x="522" y="278">throttled,</text>
+          <text class="muted" x="522" y="298">survives</text>
+          <rect x="586" y="228" width="104" height="96" rx="10"/>
+          <text x="638" y="256">Memory limit</text>
+          <text x="638" y="278" fill="var(--danger)">OOM-killed</text>
+          <text class="muted" x="638" y="298">exit code 137</text>
+        </svg>
+        <figcaption>Requests drive placement, limits act at runtime (CPU is throttled, memory is killed), and the QoS class follows from how the two are set.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Setting</th><th>Used by</th><th>Above it</th></tr></thead>
+          <tbody>
+            <tr><td>CPU request</td><td>Scheduler</td><td>Allowed, if the node has idle CPU</td></tr>
+            <tr><td>CPU limit</td><td>Kernel</td><td>Throttled: slower, still running</td></tr>
+            <tr><td>Memory request</td><td>Scheduler</td><td>Allowed, but the Pod becomes an early eviction candidate</td></tr>
+            <tr><td>Memory limit</td><td>Kernel</td><td>Killed: <code>OOMKilled</code>, exit code 137</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="deep-dive">
+        <summary>Under the hood: cgroups and exit code 137</summary>
+        <p>The kernel enforces limits through <strong>cgroup v2</strong> files. A CPU request becomes a relative <code>cpu.weight</code>. A CPU limit becomes <code>cpu.max</code>, a quota per 100 ms period. A memory limit becomes <code>memory.max</code>. Since v1.35 the kubelet refuses to start on a cgroup v1 node unless <code>failCgroupV1</code> is set to false.</p>
+        <p>Exit code 137 is 128 + 9, and signal 9 is <code>SIGKILL</code>. An evicted Pod instead shows status <code>Failed</code>, reason <code>Evicted</code>.</p>
+      </details>
+    </section>
+
+    <section id="qos">
+      <h2>QoS classes: who goes first</h2>
+      <p>Kubernetes gives every Pod a <strong>Quality of Service (QoS) class</strong> based on its requests and limits. The class matters when a node runs short of memory. The kubelet then <strong>evicts</strong> Pods, which means it stops them to free memory. If memory runs out faster, the kernel's OOM killer picks a victim, steered by the class.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>QoS class</th><th>When</th><th>Removed</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Guaranteed</strong></td><td>Every container sets CPU and memory limits, and requests equal limits.</td><td>Last</td></tr>
+            <tr><td><strong>Burstable</strong></td><td>Not Guaranteed, but at least one request or limit is set.</td><td>In between; the further over its request, the sooner</td></tr>
+            <tr><td><strong>BestEffort</strong></td><td>No container sets any request or limit.</td><td>First</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The class is fixed when the Pod is created. It is stored in the Pod's status, and this command prints it:</p>
+      <pre class="cmd"><code>kubectl get pod api -o jsonpath='{.status.qosClass}'</code></pre>
+      <p>Many teams set memory limits equal to requests but skip CPU limits, so spare CPU is not wasted on throttling. Such Pods are Burstable.</p>
+    </section>
+
+    <section id="quotas">
+      <h2>ResourceQuota: a budget per namespace</h2>
+      <p>In a shared cluster, one team could reserve all the capacity. A <strong>ResourceQuota</strong> sets hard totals for one namespace. It caps summed requests and limits, and counts of objects such as Pods.</p>
+      <p>This command creates a quota for the <code>shop</code> namespace, and <code>describe</code> shows its use:</p>
+      <pre class="cmd"><code>kubectl create quota shop-quota -n shop --hard=requests.cpu=1,requests.memory=1Gi,limits.cpu=2,limits.memory=2Gi,pods=5
+kubectl describe quota shop-quota -n shop</code></pre>
+      <pre class="output"><code>Resource         Used  Hard
+--------         ----  ----
+limits.cpu       0     2
+limits.memory    0     2Gi
+pods             0     5
+requests.cpu     0     1
+requests.memory  0     1Gi</code></pre>
+      <p>The API server checks every new Pod against what is left and rejects one that would go over:</p>
+      <pre class="output"><code>Error from server (Forbidden): … pods "big" is forbidden: exceeded quota: shop-quota, requested: requests.cpu=2, used: requests.cpu=0, limited: requests.cpu=1</code></pre>
+      <p>A quota has one side effect. Once it tracks <code>requests.cpu</code>, every new Pod in the namespace must declare a CPU request. A Pod without one is rejected with <code>must specify requests.cpu</code>. A quota on <code>limits.memory</code> likewise requires a memory limit.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: quota scopes and other LimitRange types</summary>
+        <p>A quota's <code>scopes</code> field limits which Pods it counts, for example only <code>BestEffort</code> Pods, or only Pods of one PriorityClass through <code>scopeSelector</code>. Besides <code>type: Container</code>, a LimitRange accepts <code>type: Pod</code>, which checks the sum of all containers, and <code>type: PersistentVolumeClaim</code>, which bounds the storage a claim may request.</p>
+      </details>
+    </section>
+
+    <section id="limitranges">
+      <h2>LimitRange: defaults per container</h2>
+      <p>A <strong>LimitRange</strong> fills in requests and limits for containers that set none. It can also reject values outside a minimum and maximum. It applies only to Pods created after it exists.</p>
+      <pre><code class="lang-yaml">apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+  namespace: shop
+spec:
+  limits:
+  - type: Container
+    defaultRequest:   # added when no request is set
+      cpu: 100m
+      memory: 64Mi
+    default:          # added when no limit is set
+      cpu: 200m
+      memory: 128Mi
+    max:              # anything bigger is rejected
+      cpu: "1"
+      memory: 512Mi</code></pre>
+      <p>The two objects work as a pair. The LimitRange gives every container sensible values, and the ResourceQuota caps the namespace total. A Pod that gets these defaults has requests lower than its limits, so it is Burstable.</p>
+      <aside class="callout security"><p><strong>Security note.</strong> A hijacked container, for example one mining cryptocurrency, takes all the CPU and memory a node allows. Limits confine the damage to that container, and quotas keep one namespace from draining a shared cluster.</p></aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab gives three files: <code>api.yaml</code> (a Pod with requests only), <code>big.yaml</code> (a Pod in <code>shop</code> that requests 2 CPUs) and <code>defaults.yaml</code> (the LimitRange above). These commands appear in it:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it shows</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl describe node minikube</code></td><td><code>Allocatable</code> is what Pods may use. <code>Allocated resources</code> sums the requests already placed, such as <code>cpu 850m (21%)</code>.</td></tr>
+            <tr><td><code>kubectl get pod api -o jsonpath='{.status.qosClass}'</code></td><td>Prints one field of the Pod: its QoS class.</td></tr>
+            <tr><td><code>kubectl get pods -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass</code></td><td>A table with only the columns named, here name and QoS class.</td></tr>
+            <tr><td><code>kubectl create quota …</code></td><td>Creates a ResourceQuota; <code>--hard=</code> takes a comma-separated list.</td></tr>
+            <tr><td><code>kubectl describe pod web -n shop</code></td><td>Shows the container's <code>Requests</code> and <code>Limits</code> and the <code>QoS Class</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A running Pod's resources cannot be changed with <code>apply</code>; the Pod is deleted and created again instead.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="resources-quotas">
+      <h2>Lab: budgets for a shared cluster</h2>
+      <p>Read the node's capacity, compare a Guaranteed and a BestEffort Pod, then give the <code>shop</code> namespace a quota and defaults. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">What does the scheduler use a container's request for?</p>
+        <ol class="q-options">
+          <li data-option="a">To find a node with enough free room</li>
+          <li data-option="b">To stop the container if it uses more</li>
+          <li data-option="c">To decide which image to download</li>
+        </ol>
+        <p class="q-explain">Requests drive placement. Limits are what the kernel enforces while the container runs.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A container has a CPU limit of <code>500m</code> and suddenly wants <code>800m</code>. What happens?</p>
+        <ol class="q-options">
+          <li data-option="a">It is killed as <code>OOMKilled</code> and restarted</li>
+          <li data-option="b">It is throttled to 500m and keeps running</li>
+          <li data-option="c">The scheduler moves it to a bigger node</li>
+        </ol>
+        <p class="q-explain">CPU is compressible, so the kernel only slows the container down. Going over a memory limit is what gets a container killed.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Namespace <code>shop</code> has a quota on <code>requests.cpu</code> and no LimitRange. A Pod with no resources is created there. What happens?</p>
+        <ol class="q-options">
+          <li data-option="a">It runs as a BestEffort Pod</li>
+          <li data-option="b">It stays Pending until the quota has room</li>
+          <li data-option="c">The API server rejects it for having no CPU request</li>
+        </ol>
+        <p class="q-explain">A quota on <code>requests.cpu</code> needs every new Pod to declare one. A LimitRange with defaults would have filled it in.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text"><code>kubectl describe pod</code> shows <code>Last State: Terminated, Reason: OOMKilled, Exit Code: 137</code>. What happened?</p>
+        <ol class="q-options">
+          <li data-option="a">The container went over its memory limit</li>
+          <li data-option="b">The container went over its CPU limit</li>
+          <li data-option="c">The image could not be downloaded</li>
+        </ol>
+        <p class="q-explain">The kernel's OOM killer stops a container that passes its memory limit. Exit code 137 means it received <code>SIGKILL</code>.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A compromised Pod starts mining cryptocurrency. Which setting keeps it from slowing its neighbours?</p>
+        <ol class="q-options">
+          <li data-option="a">A CPU request</li>
+          <li data-option="b">A CPU limit</li>
+          <li data-option="c">A readiness probe</li>
+        </ol>
+        <p class="q-explain">A limit caps what the container can use, so the miner is throttled. A request only reserves room and sets no upper bound.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Requests decide where a Pod is placed; limits cap what it uses while running.</li>
+        <li>Over its CPU limit a container is throttled; over its memory limit it is <code>OOMKilled</code> (exit code 137).</li>
+        <li>The QoS class follows from requests and limits: BestEffort Pods are removed first, Guaranteed Pods last.</li>
+        <li>A ResourceQuota caps a namespace's total, and a LimitRange fills in per-container defaults.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#requests-limits" data-toc-for="requests-limits">Requests and limits</a></li><li><a href="#over-the-limit" data-toc-for="over-the-limit">Going over a limit</a></li><li><a href="#qos" data-toc-for="qos">QoS classes: who goes first</a></li><li><a href="#quotas" data-toc-for="quotas">ResourceQuota: a budget per namespace</a></li><li><a href="#limitranges" data-toc-for="limitranges">LimitRange: defaults per container</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: budgets for a shared cluster</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/13-resources-quotas.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI demo (dev) · Kubernetes Labs</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <style>
+    .demo-term { display: flex; height: 22rem; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--term-border); }
+    .demo-term > .term { flex: 1; }
+  </style>
+</head>
+<body data-page="dev">
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>UI demo (mock engine)</h1>
+      <p class="lede">A development page. The lab UI runs against a mock world from <code>dev/ui-demo.js</code>, and the components below exercise <code>site.js</code> and <code>base.css</code>.</p>
+      <ul class="goals">
+        <li>Start the mock lab and finish its three tasks</li>
+        <li>Try history, Tab completion, Ctrl+C, heredocs and the editor</li>
+        <li>Check light and dark themes and a phone-sized window</li>
+      </ul>
+    </header>
+
+    <section id="lab" class="lab-card" data-lab="demo">
+      <h2>Hands-on lab</h2>
+      <p>Mock commands include <code>kubectl get pods -w</code>, <code>kubectl run</code>, <code>sleep 30</code> (stop it with Ctrl+C), <code>watch kubectl get pods</code>, <code>login</code>, <code>nano web-pod.yaml</code>, heredocs, <code>seq 3000</code>, <code>colors</code> and <code>help</code>.</p>
+    </section>
+
+    <section id="standalone">
+      <h2>Standalone terminal</h2>
+      <p>The same terminal component outside the lab workspace, on its own mock world.</p>
+      <div class="demo-term" id="demo-term"></div>
+    </section>
+
+    <section id="missing" class="lab-card" data-lab="no-such-lab">
+      <h2>A lab that does not exist</h2>
+      <p>This card should explain that the lab is not available.</p>
+    </section>
+
+    <section id="code">
+      <h2>Code blocks and callouts</h2>
+      <p>A command to type, with a heredoc and a comment:</p>
+      <pre class="cmd"><code># create a Pod from a manifest
+cat &lt;&lt;'EOF' &gt; web.yaml
+apiVersion: v1
+kind: Pod
+EOF
+kubectl apply -f web.yaml \
+  --dry-run=client</code></pre>
+      <p>File content:</p>
+      <pre><code class="lang-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+spec:
+  containers:
+  - name: web
+    image: nginx:1.27</code></pre>
+      <p>Sample output:</p>
+      <pre class="output"><code>NAME   READY   STATUS    RESTARTS   AGE
+web    1/1     Running   0          12s</code></pre>
+      <aside class="callout tip"><p><strong>Tip.</strong> Press Tab to complete names in the terminal.</p></aside>
+      <aside class="callout note"><p><strong>Note.</strong> Labs run in your browser; nothing is installed.</p></aside>
+      <aside class="callout warn"><p><strong>Watch out.</strong> Deleting a namespace deletes everything in it.</p></aside>
+      <aside class="callout security"><p><strong>Security tip.</strong> Never run containers as root unless you must.</p></aside>
+    </section>
+
+    <section id="tabs">
+      <h2>Tabs and stepper</h2>
+      <p>Pages that share a <code>data-tabs</code> key remember the choice.</p>
+      <div class="tabs" data-tabs="os">
+        <section data-tab="macOS"><p>Install with <code>brew install kubectl</code>.</p></section>
+        <section data-tab="Linux"><p>Download the binary with <code>curl</code>.</p></section>
+        <section data-tab="Windows"><p>Use <code>winget install Kubernetes.kubectl</code>.</p></section>
+      </div>
+      <div class="stepper" data-stepper>
+        <section data-step="kubectl sends the request"><p>kubectl turns your command into an HTTPS request to the API server.</p></section>
+        <section data-step="The API server stores it in etcd"><p>The object is validated and saved.</p></section>
+        <section data-step="The scheduler picks a node"><p>It finds a node with enough room.</p></section>
+        <section data-step="The kubelet starts the container"><p>The node pulls the image and runs it.</p></section>
+      </div>
+    </section>
+
+    <section id="diagram">
+      <h2>Interactive diagram</h2>
+      <p>Click a component to learn what it does.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 200" role="img" aria-labelledby="demo-arch-title">
+          <title id="demo-arch-title">Control plane and a worker node</title>
+          <g class="hotspot" data-hotspot="api" tabindex="0" role="button" aria-label="API server">
+            <rect x="20" y="40" width="180" height="56" rx="10"/>
+            <text x="110" y="74">API server</text>
+          </g>
+          <line x1="200" y1="68" x2="260" y2="68"/>
+          <g class="hotspot" data-hotspot="etcd" tabindex="0" role="button" aria-label="etcd">
+            <rect x="260" y="40" width="140" height="56" rx="10"/>
+            <text x="330" y="74">etcd</text>
+          </g>
+          <g class="hotspot" data-hotspot="kubelet" tabindex="0" role="button" aria-label="kubelet">
+            <rect class="accent" x="440" y="40" width="180" height="56" rx="10"/>
+            <text class="accent" x="530" y="74">kubelet</text>
+          </g>
+          <text class="muted" x="320" y="160">Dashed parts are optional</text>
+        </svg>
+        <div class="hotspot-info" data-for="api" hidden><h3>API server</h3><p>The front door of the cluster. Every kubectl command goes through it.</p></div>
+        <div class="hotspot-info" data-for="etcd" hidden><h3>etcd</h3><p>A key-value store that holds the cluster state.</p></div>
+        <div class="hotspot-info" data-for="kubelet" hidden><h3>kubelet</h3><p>The agent on each node that starts and watches containers.</p></div>
+        <figcaption>Click a component to see what it does.</figcaption>
+      </figure>
+      <details class="deep-dive">
+        <summary>Deeper: how the scheduler scores nodes</summary>
+        <p>It filters out nodes that cannot run the Pod, then scores the rest.</p>
+      </details>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>kubectl get pods</code></td><td>List Pods in the current namespace</td></tr>
+          <tr><td><code>kubectl describe pod web</code></td><td>Show details and recent events</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="filter-demo">
+      <h2>Reference filter</h2>
+      <p>Reference pages filter items as you type; empty groups hide and "No matches" appears.</p>
+      <input type="search" class="filter" data-filter="#demo-cheats" placeholder="Filter commands…" aria-label="Filter commands">
+      <div id="demo-cheats">
+        <section data-filter-group>
+          <h3 id="demo-pods">Pods</h3>
+          <div class="table-wrap"><table class="cheats"><tbody>
+            <tr data-filter-item><td><code>kubectl get pods -o wide</code></td><td>List Pods with their node and IP</td></tr>
+            <tr data-filter-item><td><code>kubectl logs web -f</code></td><td>Follow a Pod's logs</td></tr>
+          </tbody></table></div>
+        </section>
+        <section data-filter-group>
+          <h3 id="demo-deploy">Deployments</h3>
+          <div class="table-wrap"><table class="cheats"><tbody>
+            <tr data-filter-item><td><code>kubectl scale deploy/web --replicas=3</code></td><td>Change the number of replicas</td></tr>
+            <tr data-filter-item><td><code>kubectl rollout undo deploy/web</code></td><td>Go back to the previous version</td></tr>
+          </tbody></table></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check yourself</h2>
+      <div class="q" data-answer="b">
+        <p class="q-text">You delete a Pod that belongs to a Deployment. What happens?</p>
+        <ol class="q-options">
+          <li data-option="a">The Pod is gone for good.</li>
+          <li data-option="b">A new Pod replaces it within seconds.</li>
+          <li data-option="c">The Deployment is deleted too.</li>
+        </ol>
+        <p class="q-explain">The ReplicaSet sees fewer Pods than desired and creates a replacement.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Which command shows a Pod's events?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>kubectl describe pod web</code></li>
+          <li data-option="b"><code>kubectl logs web</code></li>
+          <li data-option="c"><code>kubectl get pods</code></li>
+        </ol>
+        <p class="q-explain"><code>describe</code> ends with an Events section; <code>logs</code> shows the container's output.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>The terminal is a real textarea underneath, so paste and mobile keyboards work.</li>
+        <li>Labs keep running in memory when you exit; Reset starts over.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="ui-demo.js" data-kubesim-loader defer></script>
+</body>
+</html>

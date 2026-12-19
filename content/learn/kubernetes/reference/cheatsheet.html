@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kubectl cheat sheet · Kubernetes Labs</title>
+  <meta name="description" content="Every kubectl, Helm, Trivy, Cosign and Argo CD command used in the course, grouped by topic with a one-line explanation, and searchable from any page.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/reference/cheatsheet.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="kubectl cheat sheet · Kubernetes Labs">
+  <meta property="og:description" content="Every kubectl, Helm, Trivy, Cosign and Argo CD command used in the course, grouped by topic with a one-line explanation, and searchable from any page.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/reference/cheatsheet.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="kubectl cheat sheet · Kubernetes Labs">
+  <meta name="twitter:description" content="Every kubectl, Helm, Trivy, Cosign and Argo CD command used in the course, grouped by topic with a one-line explanation, and searchable from any page.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"kubectl cheat sheet · Kubernetes Labs","description":"Every kubectl, Helm, Trivy, Cosign and Argo CD command used in the course, grouped by topic with a one-line explanation, and searchable from any page.","url":"https://bishalchapagain123.com.np/learn/kubernetes/reference/cheatsheet.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-reference"},{"@type":"ListItem","position":3,"name":"kubectl cheat sheet","item":"https://bishalchapagain123.com.np/learn/kubernetes/reference/cheatsheet.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-page="reference" data-ref="cheatsheet" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson is-current" href="../reference/cheatsheet.html" data-ref-link="cheatsheet" aria-current="page"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#cluster" data-toc-for="cluster">Cluster and contexts</a></li><li><a href="#pods" data-toc-for="pods">Pods</a></li><li><a href="#deployments" data-toc-for="deployments">Deployments and rollouts</a></li><li><a href="#workloads" data-toc-for="workloads">StatefulSets, DaemonSets and Jobs</a></li><li><a href="#networking" data-toc-for="networking">Services and networking</a></li><li><a href="#config" data-toc-for="config">Config and Secrets</a></li><li><a href="#storage" data-toc-for="storage">Storage</a></li><li><a href="#scheduling" data-toc-for="scheduling">Scheduling and resources</a></li><li><a href="#debugging" data-toc-for="debugging">Debugging</a></li><li><a href="#helm" data-toc-for="helm">Helm</a></li><li><a href="#monitoring" data-toc-for="monitoring">Monitoring</a></li><li><a href="#gitops" data-toc-for="gitops">GitOps with Argo CD</a></li><li><a href="#security-access" data-toc-for="security-access">Security: access and policy</a></li><li><a href="#security-supply-chain" data-toc-for="security-supply-chain">Security: scanning, signing and runtime</a></li></ol></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="reference">
+    <header class="page-head">
+      <h1>kubectl cheat sheet</h1>
+      <p class="lede">The commands used across the course, grouped by task. Names such as <code>web</code>, <code>shop</code> and <code>minikube-m02</code> come from the labs: swap in your own. Type in the box to filter.</p>
+      <input type="search" class="filter" data-filter="#cheats" placeholder="Filter commands…" aria-label="Filter commands">
+    </header>
+
+    <div id="cheats">
+      <section data-filter-group>
+        <h2 id="cluster">Cluster and contexts</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>minikube start --driver=docker --cpus=4 --memory=4096</code></td><td>Start a local single-node cluster</td></tr>
+          <tr data-filter-item><td><code>minikube start --container-runtime=docker</code></td><td>Use Docker instead of the default containerd (v1.39 and later), for the classic <code>minikube docker-env</code> workflow</td></tr>
+          <tr data-filter-item><td><code>minikube start --nodes=3</code></td><td>Start a cluster with three nodes</td></tr>
+          <tr data-filter-item><td><code>minikube start --cni=calico</code></td><td>Start with a network plugin that enforces NetworkPolicies</td></tr>
+          <tr data-filter-item><td><code>minikube status</code></td><td>Check that the node, kubelet and API server are running</td></tr>
+          <tr data-filter-item><td><code>minikube ip</code></td><td>The node's IP address, for reaching NodePort Services</td></tr>
+          <tr data-filter-item><td><code>minikube logs --file=minikube.log</code></td><td>Save the cluster's logs to a file, for when <code>minikube start</code> fails or the node stays NotReady</td></tr>
+          <tr data-filter-item><td><code>minikube stop</code></td><td>Stop the cluster but keep its state</td></tr>
+          <tr data-filter-item><td><code>minikube delete</code></td><td>Delete the cluster and everything in it</td></tr>
+          <tr data-filter-item><td><code>minikube addons list</code></td><td>Show which addons are enabled</td></tr>
+          <tr data-filter-item><td><code>minikube addons enable NAME</code></td><td>Turn on an addon from the list; <code>disable</code> turns it off</td></tr>
+          <tr data-filter-item><td><code>minikube service web --url</code></td><td>Print a URL for a NodePort Service</td></tr>
+          <tr data-filter-item><td><code>minikube tunnel</code></td><td>Give LoadBalancer Services an external IP (leave it running)</td></tr>
+          <tr data-filter-item><td><code>minikube ssh</code></td><td>Open a shell on the node itself</td></tr>
+          <tr data-filter-item><td><code>minikube ssh</code> then <code>sudo crictl ps</code></td><td>Containers on the node (containerd, so <code>docker ps</code> does not work there)</td></tr>
+          <tr data-filter-item><td><code>minikube ssh</code> then <code>sudo crictl pods</code></td><td>Pod sandboxes on the node</td></tr>
+          <tr data-filter-item><td><code>minikube image load IMAGE</code></td><td>Copy a locally built image into the cluster without a registry</td></tr>
+          <tr data-filter-item><td><code>kubectl version</code></td><td>Client and server versions</td></tr>
+          <tr data-filter-item><td><code>kubectl version --client</code></td><td>Only the kubectl version: works without a cluster</td></tr>
+          <tr data-filter-item><td><code>kubectl cluster-info</code></td><td>Addresses of the API server and CoreDNS</td></tr>
+          <tr data-filter-item><td><code>kubectl get nodes -o wide</code></td><td>Nodes with their IPs, OS and container runtime</td></tr>
+          <tr data-filter-item><td><code>kubectl config get-contexts</code></td><td>List contexts; <code>*</code> marks the current one</td></tr>
+          <tr data-filter-item><td><code>kubectl config current-context</code></td><td>Print the context kubectl is using</td></tr>
+          <tr data-filter-item><td><code>kubectl config use-context minikube</code></td><td>Switch to another cluster</td></tr>
+          <tr data-filter-item><td><code>kubectl config set-context --current --namespace=dev</code></td><td>Make <code>dev</code> your default namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl config set-context dev --cluster=minikube --user=minikube --namespace=dev</code></td><td>Create a named context; switch to it with <code>kubectl config use-context dev</code></td></tr>
+          <tr data-filter-item><td><code>kubectl config view --minify</code></td><td>The kubeconfig settings of the current context only, with certificate data hidden</td></tr>
+          <tr data-filter-item><td><code>source &lt;(kubectl completion bash)</code></td><td>Tab completion for kinds, names and flags; add the line to <code>~/.bashrc</code> to keep it (<code>zsh</code> works the same way)</td></tr>
+          <tr data-filter-item><td><code>alias k=kubectl &amp;&amp; complete -o default -F __start_kubectl k</code></td><td>A short alias that keeps tab completion</td></tr>
+          <tr data-filter-item><td><code>kubectl get namespaces</code></td><td>List namespaces</td></tr>
+          <tr data-filter-item><td><code>kubectl create namespace dev</code></td><td>Create a namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl api-resources</code></td><td>Every kind with its short name and API group</td></tr>
+          <tr data-filter-item><td><code>kubectl api-resources -o wide</code></td><td>Adds the verbs each kind supports, such as get, list, watch and patch</td></tr>
+          <tr data-filter-item><td><code>kubectl api-versions</code></td><td>Every API group and version the cluster serves, such as <code>apps/v1</code></td></tr>
+          <tr data-filter-item><td><code>kubectl get crd</code></td><td>Kinds added by CustomResourceDefinitions, such as HTTPRoute</td></tr>
+          <tr data-filter-item><td><code>kubectl explain deployment.spec.replicas</code></td><td>Documentation for any field, straight from the cluster</td></tr>
+          <tr data-filter-item><td><code>kubectl explain pod.spec --recursive | grep -i affinity</code></td><td>Search the whole field tree when the exact path is unknown</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="pods">Pods</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl run web --image=nginx:1.30</code></td><td>Start a single Pod</td></tr>
+          <tr data-filter-item><td><code>kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- sh</code></td><td>Throwaway shell Pod, deleted when you exit</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods -o wide</code></td><td>List Pods with their node and IP</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods -A</code></td><td>Pods in every namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods -l app=web</code></td><td>Only Pods with a given label</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods --show-labels</code></td><td>Show every Pod's labels</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods -L app,tier</code></td><td>Show chosen labels as columns</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods -w</code></td><td>Watch changes live (Ctrl+C to stop)</td></tr>
+          <tr data-filter-item><td><code>kubectl get pod web -o yaml</code></td><td>The full object, including its status</td></tr>
+          <tr data-filter-item><td><code>kubectl get pod web -o kyaml</code></td><td>The same object as KYAML, a stricter YAML style that is easier to diff (GA in v1.37)</td></tr>
+          <tr data-filter-item><td><code>kubectl get pod web -o jsonpath='{.status.podIP}'</code></td><td>Print a single field</td></tr>
+          <tr data-filter-item><td><code>kubectl describe pod web</code></td><td>Details, container states and Events</td></tr>
+          <tr data-filter-item><td><code>kubectl logs web</code></td><td>What the container wrote to stdout and stderr</td></tr>
+          <tr data-filter-item><td><code>kubectl logs web -f</code></td><td>Follow the logs live</td></tr>
+          <tr data-filter-item><td><code>kubectl logs web --since=1h</code></td><td>Only the last hour of logs</td></tr>
+          <tr data-filter-item><td><code>kubectl logs web -c sidecar</code></td><td>Logs of one container in a multi-container Pod</td></tr>
+          <tr data-filter-item><td><code>kubectl exec -it web -- sh</code></td><td>Open a shell inside a running container</td></tr>
+          <tr data-filter-item><td><code>kubectl exec web -- env</code></td><td>Run one command in the container</td></tr>
+          <tr data-filter-item><td><code>kubectl cp web:/etc/nginx/nginx.conf ./nginx.conf</code></td><td>Copy a file out of a container</td></tr>
+          <tr data-filter-item><td><code>kubectl cp ./nginx.conf web:/tmp/nginx.conf</code></td><td>Copy a file into a container (both directions need <code>tar</code> in the image)</td></tr>
+          <tr data-filter-item><td><code>kubectl label pod web tier=frontend</code></td><td>Add a label; <code>tier-</code> removes it, <code>--overwrite</code> changes it</td></tr>
+          <tr data-filter-item><td><code>kubectl annotate pod web owner="team-shop@example.com"</code></td><td>Add an annotation</td></tr>
+          <tr data-filter-item><td><code>kubectl delete pod web</code></td><td>Delete a Pod</td></tr>
+          <tr data-filter-item><td><code>kubectl run web --image=nginx:1.30 --dry-run=client -o yaml &gt; pod.yaml</code></td><td>Generate a manifest without creating anything</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="deployments">Deployments and rollouts</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl create deployment web --image=nginx:1.30 --replicas=3</code></td><td>Create a Deployment</td></tr>
+          <tr data-filter-item><td><code>kubectl apply -f web.yaml</code></td><td>Create or update from a manifest (file, folder or URL)</td></tr>
+          <tr data-filter-item><td><code>kubectl create -f web.yaml</code></td><td>Create from a manifest; fails with AlreadyExists if the object is already there</td></tr>
+          <tr data-filter-item><td><code>kubectl replace -f web.yaml</code></td><td>Overwrite the whole object with the file: fields missing from the file are removed</td></tr>
+          <tr data-filter-item><td><code>kubectl replace --force -f web.yaml</code></td><td>Delete the object and create it again from the file</td></tr>
+          <tr data-filter-item><td><code>kubectl kustomize overlays/dev</code></td><td>Print the YAML a Kustomize folder produces</td></tr>
+          <tr data-filter-item><td><code>kubectl apply -k overlays/dev</code></td><td>Apply a Kustomize folder, such as one overlay per environment</td></tr>
+          <tr data-filter-item><td><code>kubectl diff -f web.yaml</code></td><td>Preview what <code>apply</code> would change</td></tr>
+          <tr data-filter-item><td><code>kubectl delete -f web.yaml</code></td><td>Delete everything a manifest describes</td></tr>
+          <tr data-filter-item><td><code>kubectl get deploy,rs,pods -l app=web</code></td><td>A Deployment with its ReplicaSets and Pods</td></tr>
+          <tr data-filter-item><td><code>kubectl scale deployment web --replicas=5</code></td><td>Change the number of replicas</td></tr>
+          <tr data-filter-item><td><code>kubectl set image deployment/web nginx=nginx:1.31</code></td><td>Roll out a new image (<code>container=image</code>)</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout status deployment/web</code></td><td>Wait for a rollout to finish</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout history deployment/web</code></td><td>List revisions and their change causes</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout history deployment/web --revision=2</code></td><td>The Pod template of one revision</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout undo deployment/web</code></td><td>Roll back to the previous revision</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout undo deployment/web --to-revision=2</code></td><td>Roll back to a specific revision</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout restart deployment/web</code></td><td>Replace every Pod, for example to pick up changed config</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout pause deployment/web</code></td><td>Pause a rollout; <code>rollout resume</code> continues it</td></tr>
+          <tr data-filter-item><td><code>kubectl annotate deployment/web kubernetes.io/change-cause="Upgrade to nginx 1.31" --overwrite</code></td><td>Record why the current revision exists</td></tr>
+          <tr data-filter-item><td><code>kubectl autoscale deployment web --cpu=50% --min=1 --max=5</code></td><td>Create an HPA that targets 50% of the CPU request</td></tr>
+          <tr data-filter-item><td><code>kubectl get hpa</code></td><td>Autoscalers with current and target utilisation</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="workloads">StatefulSets, DaemonSets and Jobs</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl get statefulsets,daemonsets</code></td><td>List StatefulSets and DaemonSets</td></tr>
+          <tr data-filter-item><td><code>kubectl rollout status statefulset/web</code></td><td>Wait until every StatefulSet replica is updated and ready</td></tr>
+          <tr data-filter-item><td><code>kubectl get pvc</code></td><td>Per-Pod claims of a StatefulSet, such as <code>data-web-0</code></td></tr>
+          <tr data-filter-item><td><code>kubectl delete pvc -l app=web</code></td><td>Remove claims that a deleted StatefulSet left behind</td></tr>
+          <tr data-filter-item><td><code>kubectl get daemonset -n kube-system</code></td><td>Per-node agents such as kube-proxy</td></tr>
+          <tr data-filter-item><td><code>kubectl create job hello --image=busybox:1.37 -- echo hello</code></td><td>Run a one-off Job</td></tr>
+          <tr data-filter-item><td><code>kubectl get jobs -w</code></td><td>Watch Job completions</td></tr>
+          <tr data-filter-item><td><code>kubectl wait --for=condition=complete job/import --timeout=60s</code></td><td>Block until a Job finishes</td></tr>
+          <tr data-filter-item><td><code>kubectl logs job/import</code></td><td>Logs of a Job's Pod</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods -l batch.kubernetes.io/job-name=import</code></td><td>The Pods a Job created</td></tr>
+          <tr data-filter-item><td><code>kubectl create cronjob report --image=busybox:1.37 --schedule='0 2 * * *' -- echo done</code></td><td>Run a Job every day at 02:00</td></tr>
+          <tr data-filter-item><td><code>kubectl create job report-now --from=cronjob/report</code></td><td>Run a CronJob's Job right now</td></tr>
+          <tr data-filter-item><td><code>kubectl get cronjobs</code></td><td>Schedules, last run and active Jobs</td></tr>
+          <tr data-filter-item><td><code>kubectl patch cronjob report -p '{"spec":{"suspend":true}}'</code></td><td>Pause a CronJob without deleting it</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="networking">Services and networking</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl expose deployment web --port=80</code></td><td>Put a ClusterIP Service in front of a Deployment</td></tr>
+          <tr data-filter-item><td><code>kubectl expose deployment web --type=NodePort --port=80</code></td><td>A Service reachable on every node's IP</td></tr>
+          <tr data-filter-item><td><code>kubectl create service clusterip api --tcp=80:5678</code></td><td>A Service from scratch (<code>port:targetPort</code>)</td></tr>
+          <tr data-filter-item><td><code>kubectl get svc</code></td><td>List Services with their IPs and ports</td></tr>
+          <tr data-filter-item><td><code>kubectl describe service web</code></td><td>Selector, ports and endpoints</td></tr>
+          <tr data-filter-item><td><code>kubectl get endpointslices -l kubernetes.io/service-name=web</code></td><td>The Pod IPs behind a Service</td></tr>
+          <tr data-filter-item><td><code>kubectl describe endpointslice -l kubernetes.io/service-name=web</code></td><td>Each endpoint with its Ready condition: use this to see why a Pod is missing</td></tr>
+          <tr data-filter-item><td><code>kubectl get endpoints web</code></td><td>Deprecated since v1.33 (prints a warning); use EndpointSlices instead</td></tr>
+          <tr data-filter-item><td><code>kubectl port-forward svc/web 8080:80</code></td><td>Reach a Service on <code>localhost:8080</code></td></tr>
+          <tr data-filter-item><td><code>kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- http://web</code></td><td>Call a Service from inside the cluster</td></tr>
+          <tr data-filter-item><td><code>kubectl run dns-test --rm -it --image=busybox:1.37 --restart=Never -- nslookup web</code></td><td>Test cluster DNS</td></tr>
+          <tr data-filter-item><td><code>kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml</code></td><td>Install the Gateway API CRDs</td></tr>
+          <tr data-filter-item><td><code>kubectl get gatewayclass,gateway,httproute</code></td><td>Gateway API objects and whether they are accepted</td></tr>
+          <tr data-filter-item><td><code>kubectl describe httproute app1-route</code></td><td>Why a route is or is not attached to its Gateway</td></tr>
+          <tr data-filter-item><td><code>kubectl get networkpolicy -A</code></td><td>NetworkPolicies in every namespace</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="config">Config and Secrets</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl create configmap app-config --from-literal=APP_ENV=production</code></td><td>A ConfigMap from key=value pairs</td></tr>
+          <tr data-filter-item><td><code>kubectl create configmap app-files --from-file=app.properties</code></td><td>A ConfigMap from a file (the file name becomes the key)</td></tr>
+          <tr data-filter-item><td><code>kubectl get configmap app-config -o yaml</code></td><td>Show a ConfigMap's data</td></tr>
+          <tr data-filter-item><td><code>kubectl create secret generic db-secret --from-literal=DB_PASSWORD=s3cr3t</code></td><td>Create a Secret (the value also lands in your shell history)</td></tr>
+          <tr data-filter-item><td><code>kubectl get secret db-secret -o jsonpath='{.data.DB_PASSWORD}' | base64 -d</code></td><td>Decode one value: base64 is encoding, not encryption</td></tr>
+          <tr data-filter-item><td><code>echo -n 's3cr3t' | base64</code></td><td>Encode a value for a Secret's <code>data</code> field; without <code>-n</code> a newline is encoded too and the password no longer matches</td></tr>
+          <tr data-filter-item><td><code>kubectl create secret docker-registry regcred --docker-server=ghcr.io --docker-username=USER --docker-password=TOKEN</code></td><td>Credentials for pulling from a private registry</td></tr>
+          <tr data-filter-item><td><code>kubectl create secret tls web-tls --cert=tls.crt --key=tls.key</code></td><td>Store a TLS certificate and key</td></tr>
+          <tr data-filter-item><td><code>kubectl set env deployment/web APP_ENV=staging</code></td><td>Set an environment variable (rolls out new Pods)</td></tr>
+          <tr data-filter-item><td><code>kubectl create configmap app-config --from-literal=APP_ENV=staging --dry-run=client -o yaml | kubectl apply -f -</code></td><td>Update an existing ConfigMap in place</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="storage">Storage</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl get storageclass</code></td><td>Storage classes; <code>(default)</code> marks the default one</td></tr>
+          <tr data-filter-item><td><code>kubectl get pvc</code></td><td>Claims and whether they are Bound</td></tr>
+          <tr data-filter-item><td><code>kubectl get pv</code></td><td>Volumes with their claim and reclaim policy</td></tr>
+          <tr data-filter-item><td><code>kubectl describe pvc data</code></td><td>Why a claim is still Pending</td></tr>
+          <tr data-filter-item><td><code>kubectl patch pv PV_NAME --type=json -p='[{"op":"remove","path":"/spec/claimRef"}]'</code></td><td>Make a Released volume (Retain policy) Available again, once its data is checked</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="scheduling">Scheduling and resources</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl describe node minikube</code></td><td>Capacity, allocatable, requested resources and taints</td></tr>
+          <tr data-filter-item><td><code>kubectl top nodes</code></td><td>Live CPU and memory per node (needs metrics-server)</td></tr>
+          <tr data-filter-item><td><code>kubectl top pods -A --sort-by=cpu</code></td><td>The busiest Pods first</td></tr>
+          <tr data-filter-item><td><code>kubectl set resources deployment/web --requests=cpu=100m,memory=64Mi --limits=memory=128Mi</code></td><td>Change requests and limits</td></tr>
+          <tr data-filter-item><td><code>kubectl get pod api -o jsonpath='{.status.qosClass}'</code></td><td>A Pod's QoS class</td></tr>
+          <tr data-filter-item><td><code>kubectl create quota shop-quota -n shop --hard=requests.cpu=1,requests.memory=1Gi,pods=5</code></td><td>Cap a namespace's total usage</td></tr>
+          <tr data-filter-item><td><code>kubectl describe quota -n shop</code></td><td>How much of the quota is used</td></tr>
+          <tr data-filter-item><td><code>kubectl get limitrange -n shop</code></td><td>Per-container defaults and bounds</td></tr>
+          <tr data-filter-item><td><code>kubectl label node minikube-m02 disktype=ssd</code></td><td>Label a node; <code>disktype-</code> removes the label</td></tr>
+          <tr data-filter-item><td><code>kubectl get nodes -L disktype</code></td><td>Show a node label as a column</td></tr>
+          <tr data-filter-item><td><code>kubectl taint node minikube-m03 dedicated=gpu:NoSchedule</code></td><td>Repel Pods that don't tolerate the taint</td></tr>
+          <tr data-filter-item><td><code>kubectl taint node minikube-m03 dedicated=gpu:NoSchedule-</code></td><td>Remove the taint again</td></tr>
+          <tr data-filter-item><td><code>kubectl cordon minikube-m02</code></td><td>Stop new Pods landing on a node</td></tr>
+          <tr data-filter-item><td><code>kubectl drain minikube-m02 --ignore-daemonsets</code></td><td>Evict a node's Pods for maintenance</td></tr>
+          <tr data-filter-item><td><code>kubectl uncordon minikube-m02</code></td><td>Make the node schedulable again</td></tr>
+          <tr data-filter-item><td><code>kubectl get pdb</code></td><td>PodDisruptionBudgets, which can make a drain wait</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="debugging">Debugging</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl get all</code></td><td>Pods, Services, Deployments and ReplicaSets at a glance</td></tr>
+          <tr data-filter-item><td><code>kubectl describe pod web</code></td><td>Start here: read the Events at the bottom</td></tr>
+          <tr data-filter-item><td><code>kubectl logs web --previous</code></td><td>Output of the run that crashed</td></tr>
+          <tr data-filter-item><td><code>kubectl logs web -c sidecar --previous</code></td><td>The crashed run of one container in a multi-container Pod</td></tr>
+          <tr data-filter-item><td><code>kubectl logs -l app=web --tail=20</code></td><td>The last lines from every matching Pod</td></tr>
+          <tr data-filter-item><td><code>kubectl logs -l app=web --prefix -f</code></td><td>Follow every matching Pod, each line tagged with its Pod and container</td></tr>
+          <tr data-filter-item><td><code>kubectl debug -it web --image=busybox:1.37 --target=web</code></td><td>Add an ephemeral debug container that sees the app's processes, even when the image has no shell</td></tr>
+          <tr data-filter-item><td><code>kubectl events --types=Warning</code></td><td>Every warning in the namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl events --for pod/web</code></td><td>Events about one object</td></tr>
+          <tr data-filter-item><td><code>kubectl get pods --field-selector=status.phase=Pending</code></td><td>Pods not running yet: unscheduled, or still pulling images</td></tr>
+          <tr data-filter-item><td><code>kubectl wait --for=condition=Ready pod/web --timeout=60s</code></td><td>Block until a Pod is ready</td></tr>
+          <tr data-filter-item><td><code>kubectl auth can-i create deployments</code></td><td>Check whether you are allowed to do something</td></tr>
+          <tr data-filter-item><td><code>kubectl auth whoami</code></td><td>Who the API server thinks you are</td></tr>
+          <tr data-filter-item><td><code>kubectl get --raw '/readyz?verbose'</code></td><td>The API server's own health checks</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="helm">Helm</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>helm repo add traefik https://traefik.github.io/charts</code></td><td>Add a chart repository</td></tr>
+          <tr data-filter-item><td><code>helm repo update</code></td><td>Refresh the chart lists of all repositories</td></tr>
+          <tr data-filter-item><td><code>helm search repo traefik/traefik --versions</code></td><td>Available chart versions</td></tr>
+          <tr data-filter-item><td><code>helm show values traefik/traefik</code></td><td>A chart's default values</td></tr>
+          <tr data-filter-item><td><code>helm install traefik traefik/traefik --namespace traefik --create-namespace --version 43.1.0</code></td><td>Install a pinned chart version as a release</td></tr>
+          <tr data-filter-item><td><code>helm install demo ./my-app --set image.tag=1.30</code></td><td>Install a local chart and override one value</td></tr>
+          <tr data-filter-item><td><code>helm install demo ./my-app -f values-prod.yaml</code></td><td>Override values from a file</td></tr>
+          <tr data-filter-item><td><code>helm upgrade demo ./my-app --reuse-values --set replicaCount=3</code></td><td>Upgrade, keeping the values you set before</td></tr>
+          <tr data-filter-item><td><code>helm upgrade --install demo ./my-app</code></td><td>Install or upgrade, whichever is needed (handy in CI)</td></tr>
+          <tr data-filter-item><td><code>helm list -A</code></td><td>Releases in every namespace</td></tr>
+          <tr data-filter-item><td><code>helm status demo</code></td><td>A release's state and notes</td></tr>
+          <tr data-filter-item><td><code>helm history demo</code></td><td>A release's revisions</td></tr>
+          <tr data-filter-item><td><code>helm rollback demo 1</code></td><td>Roll a release back to revision 1</td></tr>
+          <tr data-filter-item><td><code>helm get values demo</code></td><td>The values you set for a release</td></tr>
+          <tr data-filter-item><td><code>helm get values demo --all</code></td><td>All values in effect, chart defaults included</td></tr>
+          <tr data-filter-item><td><code>helm get manifest demo</code></td><td>The objects a release created</td></tr>
+          <tr data-filter-item><td><code>helm template demo ./my-app</code></td><td>Render a chart locally without installing it</td></tr>
+          <tr data-filter-item><td><code>helm create my-app</code></td><td>Scaffold a new chart</td></tr>
+          <tr data-filter-item><td><code>helm lint ./my-app</code></td><td>Check a chart for mistakes</td></tr>
+          <tr data-filter-item><td><code>helm package ./my-app</code></td><td>Pack a chart into <code>my-app-VERSION.tgz</code>, using the version in <code>Chart.yaml</code></td></tr>
+          <tr data-filter-item><td><code>helm registry login ghcr.io -u USER</code></td><td>Log in to an OCI registry before pushing charts</td></tr>
+          <tr data-filter-item><td><code>helm push my-app-0.1.0.tgz oci://ghcr.io/USER/charts</code></td><td>Publish a packaged chart to an OCI registry</td></tr>
+          <tr data-filter-item><td><code>helm pull oci://ghcr.io/USER/charts/my-app --version 0.1.0</code></td><td>Download a chart from an OCI registry</td></tr>
+          <tr data-filter-item><td><code>helm uninstall demo</code></td><td>Remove a release and its objects</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="monitoring">Monitoring</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>minikube addons enable metrics-server</code></td><td>Turn on the metrics behind <code>kubectl top</code> and the HPA</td></tr>
+          <tr data-filter-item><td><code>helm repo add prometheus-community https://prometheus-community.github.io/helm-charts</code></td><td>Add the Prometheus charts</td></tr>
+          <tr data-filter-item><td><code>helm install kps prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace --version 94.5.0</code></td><td>Install Prometheus, Alertmanager and Grafana</td></tr>
+          <tr data-filter-item><td><code>kubectl port-forward -n monitoring svc/kps-kube-prometheus-stack-prometheus 9090:9090</code></td><td>Prometheus on <code>localhost:9090</code></td></tr>
+          <tr data-filter-item><td><code>kubectl port-forward -n monitoring svc/kps-grafana 3000:80</code></td><td>Grafana on <code>localhost:3000</code></td></tr>
+          <tr data-filter-item><td><code>kubectl get secret -n monitoring kps-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo</code></td><td>The Grafana <code>admin</code> password</td></tr>
+          <tr data-filter-item><td><code>curl -s 'http://localhost:9090/api/v1/query?query=up'</code></td><td>Run a PromQL query through the HTTP API</td></tr>
+          <tr data-filter-item><td><code>kubectl get servicemonitors -A</code></td><td>The scrape targets you defined for Prometheus</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="gitops">GitOps with Argo CD</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl create namespace argocd</code></td><td>The namespace Argo CD runs in</td></tr>
+          <tr data-filter-item><td><code>kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml</code></td><td>Install Argo CD (its CRDs are too large for a client-side apply)</td></tr>
+          <tr data-filter-item><td><code>kubectl wait --for=condition=Available deployment/argocd-server -n argocd --timeout=300s</code></td><td>Wait until the Argo CD server is up</td></tr>
+          <tr data-filter-item><td><code>kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo</code></td><td>The generated admin password</td></tr>
+          <tr data-filter-item><td><code>kubectl apply -f guestbook-app.yaml</code></td><td>Create an Application: track a Git folder</td></tr>
+          <tr data-filter-item><td><code>kubectl get applications -n argocd</code></td><td>Applications with their sync and health status</td></tr>
+          <tr data-filter-item><td><code>kubectl get application guestbook -n argocd -o jsonpath='{.status.sync.revision}'</code></td><td>The Git commit the cluster is synced to</td></tr>
+          <tr data-filter-item><td><code>kubectl port-forward svc/argocd-server -n argocd 8080:443</code></td><td>The Argo CD web UI on <code>https://localhost:8080</code> (user <code>admin</code>)</td></tr>
+          <tr data-filter-item><td><code>argocd login localhost:8080 --username admin --insecure</code></td><td>Log the optional <code>argocd</code> CLI in through that port-forward</td></tr>
+          <tr data-filter-item><td><code>argocd app diff guestbook</code></td><td>What differs between Git and the cluster</td></tr>
+          <tr data-filter-item><td><code>argocd app history guestbook</code></td><td>Which commits were synced, and when</td></tr>
+          <tr data-filter-item><td><code>kubectl scale deployment guestbook-ui --replicas=0</code></td><td>Cause drift on purpose: self-heal puts it back</td></tr>
+          <tr data-filter-item><td><code>git add deployment.yaml &amp;&amp; git commit -m "Scale web to 3 replicas" &amp;&amp; git push</code></td><td>Change desired state the GitOps way</td></tr>
+          <tr data-filter-item><td><code>git revert --no-edit HEAD &amp;&amp; git push</code></td><td>Undo the last change the GitOps way</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="security-access">Security: access and policy</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>kubectl label namespace shop pod-security.kubernetes.io/enforce=restricted</code></td><td>Reject Pods that break the restricted Pod Security Standard</td></tr>
+          <tr data-filter-item><td><code>kubectl label namespace shop pod-security.kubernetes.io/warn=restricted</code></td><td>Only warn about violations</td></tr>
+          <tr data-filter-item><td><code>kubectl label --dry-run=server --overwrite ns shop pod-security.kubernetes.io/enforce=restricted</code></td><td>Preview which running Pods would break a level, without changing the namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl exec web -- id</code></td><td>The user and group a container really runs as</td></tr>
+          <tr data-filter-item><td><code>kubectl create serviceaccount dashboard -n shop</code></td><td>An identity for a workload</td></tr>
+          <tr data-filter-item><td><code>kubectl create role pod-reader --verb=get,list,watch --resource=pods -n shop</code></td><td>A Role that may read Pods in one namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl create rolebinding dashboard-pod-reader --role=pod-reader --serviceaccount=shop:dashboard -n shop</code></td><td>Grant that Role to a ServiceAccount</td></tr>
+          <tr data-filter-item><td><code>kubectl auth can-i list pods -n shop --as=system:serviceaccount:shop:dashboard</code></td><td>Test one permission as someone else</td></tr>
+          <tr data-filter-item><td><code>kubectl auth can-i create pods --subresource=exec -n shop --as=system:serviceaccount:shop:dashboard</code></td><td>Test a subresource such as exec (<code>pods/exec</code> would mean a Pod named exec)</td></tr>
+          <tr data-filter-item><td><code>kubectl auth can-i create pods --subresource=portforward -n shop --as=system:serviceaccount:shop:dashboard</code></td><td>Port-forward and attach are separate subresources; like exec, they reach inside the container</td></tr>
+          <tr data-filter-item><td><code>kubectl auth can-i --list -n shop --as=system:serviceaccount:shop:dashboard</code></td><td>Everything a subject may do in a namespace</td></tr>
+          <tr data-filter-item><td><code>kubectl create token dashboard -n shop</code></td><td>A short-lived token for a ServiceAccount</td></tr>
+          <tr data-filter-item><td><code>kubectl get clusterrolebindings -o wide | grep cluster-admin</code></td><td>Who holds full access to the cluster</td></tr>
+          <tr data-filter-item><td><code>kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations</code></td><td>Admission webhooks plugged into the API server, such as Kyverno's</td></tr>
+          <tr data-filter-item><td><code>kubectl describe networkpolicy default-deny -n shop</code></td><td>Which Pods and traffic a policy covers</td></tr>
+          <tr data-filter-item><td><code>kubectl exec -n shop frontend -- nc -zv -w 3 database 6379</code></td><td>Test a connection: a timeout means a policy dropped it</td></tr>
+          <tr data-filter-item><td><code>helm repo add kyverno https://kyverno.github.io/kyverno/</code></td><td>Add the Kyverno charts</td></tr>
+          <tr data-filter-item><td><code>helm install kyverno kyverno/kyverno -n kyverno --create-namespace --version 3.10.0</code></td><td>Install Kyverno 1.20. It enforces only <code>policies.kyverno.io</code> policies; a legacy ClusterPolicy is stored but not enforced</td></tr>
+          <tr data-filter-item><td><code>kubectl get vpol,mpol,ivpol</code></td><td>ValidatingPolicies, MutatingPolicies and ImageValidatingPolicies and whether they are ready</td></tr>
+          <tr data-filter-item><td><code>kubectl patch vpol disallow-latest-tag --type=merge -p '{"spec":{"validationActions":["Deny"]}}'</code></td><td>Switch a policy from Audit to Deny without editing its file</td></tr>
+          <tr data-filter-item><td><code>kubectl get policyreport -A</code></td><td>Audit results per namespace (short name <code>polr</code>)</td></tr>
+          <tr data-filter-item><td><code>kyverno apply policy.yaml --resource pod.yaml</code></td><td>Test a policies.kyverno.io policy against a manifest before it reaches the cluster</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section data-filter-group>
+        <h2 id="security-supply-chain">Security: scanning, signing and runtime</h2>
+        <div class="table-wrap"><table class="cheats"><tbody>
+          <tr data-filter-item><td><code>trivy image nginx:1.30</code></td><td>Known vulnerabilities (CVEs) in an image</td></tr>
+          <tr data-filter-item><td><code>trivy image --severity HIGH,CRITICAL --ignore-unfixed nginx:1.30</code></td><td>Only serious vulnerabilities that have a fix</td></tr>
+          <tr data-filter-item><td><code>trivy image --severity CRITICAL --exit-code 1 nginx:1.30</code></td><td>Fail a CI step when a critical CVE is found</td></tr>
+          <tr data-filter-item><td><code>trivy image --format json -o results.json nginx:1.30</code></td><td>Findings as JSON, for scripts and <code>jq</code></td></tr>
+          <tr data-filter-item><td><code>trivy image --format sarif -o trivy.sarif nginx:1.30</code></td><td>Findings as SARIF, for code-scanning dashboards</td></tr>
+          <tr data-filter-item><td><code>trivy config k8s/</code></td><td>Misconfigurations in manifests</td></tr>
+          <tr data-filter-item><td><code>trivy fs --scanners secret .</code></td><td>Passwords and keys committed to a folder</td></tr>
+          <tr data-filter-item><td><code>trivy image --format cyclonedx -o sbom.json nginx:1.30</code></td><td>Generate an SBOM</td></tr>
+          <tr data-filter-item><td><code>trivy sbom sbom.json</code></td><td>Scan an existing SBOM for known vulnerabilities</td></tr>
+          <tr data-filter-item><td><code>trivy k8s --report summary</code></td><td>Scan what is running in the cluster</td></tr>
+          <tr data-filter-item><td><code>kubectl get vulnerabilityreports -A</code></td><td>Results from the Trivy Operator, if installed, which rescans running workloads</td></tr>
+          <tr data-filter-item><td><code>cosign sign --yes $IMAGE</code></td><td>Keyless signing with your OIDC identity</td></tr>
+          <tr data-filter-item><td><code>cosign verify --certificate-identity=you@example.com --certificate-oidc-issuer=https://github.com/login/oauth $IMAGE</code></td><td>Verify a keyless signature by signer and issuer</td></tr>
+          <tr data-filter-item><td><code>cosign attest --yes --predicate sbom.json --type cyclonedx $IMAGE</code></td><td>Attach the SBOM to the image as a signed attestation</td></tr>
+          <tr data-filter-item><td><code>cosign verify-attestation --type cyclonedx --certificate-identity=you@example.com --certificate-oidc-issuer=https://github.com/login/oauth $IMAGE</code></td><td>Verify the signed SBOM and who attached it</td></tr>
+          <tr data-filter-item><td><code>cosign tree $IMAGE</code></td><td>Signatures, attestations and SBOMs attached to an image</td></tr>
+          <tr data-filter-item><td><code>helm repo add falcosecurity https://falcosecurity.github.io/charts</code></td><td>Add the Falco charts</td></tr>
+          <tr data-filter-item><td><code>helm install falco falcosecurity/falco -n falco --create-namespace --set driver.kind=modern_ebpf --set tty=true --wait</code></td><td>Install Falco on every node, with the modern eBPF probe</td></tr>
+          <tr data-filter-item><td><code>kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco</code></td><td>Read Falco's runtime alerts</td></tr>
+          <tr data-filter-item><td><code>kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco | grep -i shell</code></td><td>Find one kind of alert, here shells in containers</td></tr>
+          <tr data-filter-item><td><code>helm upgrade falco falcosecurity/falco -n falco --reuse-values -f custom-rules.yaml --wait</code></td><td>Load your own Falco rules</td></tr>
+          <tr data-filter-item><td><code>helm upgrade falco falcosecurity/falco -n falco --reuse-values --set falcosidekick.enabled=true --set falcosidekick.webui.enabled=true</code></td><td>Add Falcosidekick, which forwards alerts, and its web UI</td></tr>
+          <tr data-filter-item><td><code>kubectl port-forward -n falco svc/falco-falcosidekick-ui 2802:2802</code></td><td>The Falcosidekick UI on <code>localhost:2802</code></td></tr>
+        </tbody></table></div>
+      </section>
+    </div>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#cluster" data-toc-for="cluster">Cluster and contexts</a></li><li><a href="#pods" data-toc-for="pods">Pods</a></li><li><a href="#deployments" data-toc-for="deployments">Deployments and rollouts</a></li><li><a href="#workloads" data-toc-for="workloads">StatefulSets, DaemonSets and Jobs</a></li><li><a href="#networking" data-toc-for="networking">Services and networking</a></li><li><a href="#config" data-toc-for="config">Config and Secrets</a></li><li><a href="#storage" data-toc-for="storage">Storage</a></li><li><a href="#scheduling" data-toc-for="scheduling">Scheduling and resources</a></li><li><a href="#debugging" data-toc-for="debugging">Debugging</a></li><li><a href="#helm" data-toc-for="helm">Helm</a></li><li><a href="#monitoring" data-toc-for="monitoring">Monitoring</a></li><li><a href="#gitops" data-toc-for="gitops">GitOps with Argo CD</a></li><li><a href="#security-access" data-toc-for="security-access">Security: access and policy</a></li><li><a href="#security-supply-chain" data-toc-for="security-supply-chain">Security: scanning, signing and runtime</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

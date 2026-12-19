@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pod Security Standards · Kubernetes Labs</title>
+  <meta name="description" content="The three Pod Security profiles and three modes, the securityContext settings the restricted profile requires, and a safe rollout from warn to enforce.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/23-pod-security.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Pod Security Standards · Kubernetes Labs">
+  <meta property="og:description" content="The three Pod Security profiles and three modes, the securityContext settings the restricted profile requires, and a safe rollout from warn to enforce.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/23-pod-security.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pod Security Standards · Kubernetes Labs">
+  <meta name="twitter:description" content="The three Pod Security profiles and three modes, the securityContext settings the restricted profile requires, and a safe rollout from warn to enforce.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pod Security Standards","description":"The three Pod Security profiles and three modes, the securityContext settings the restricted profile requires, and a safe rollout from warn to enforce.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/23-pod-security.html","educationalLevel":"Intermediate","timeRequired":"PT18M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"The three Pod Security profiles and three modes, the securityContext settings the restricted profile requires, and a safe rollout from warn to enforce.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"DevSecOps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-security"},{"@type":"ListItem","position":3,"name":"Pod Security Standards","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/23-pod-security.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="pod-security" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/23-pod-security.html" data-lesson-link="pod-security" aria-current="page"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#why-pss" data-toc-for="why-pss">What Pod Security Standards are</a></li><li><a href="#profiles-modes" data-toc-for="profiles-modes">Three profiles, three modes</a></li><li><a href="#security-context" data-toc-for="security-context">The settings restricted asks for</a></li><li><a href="#rollout" data-toc-for="rollout">Rolling out restricted safely</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: lock a namespace to restricted</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Pod Security Standards</h1>
+      <ul class="goals goals--learn">
+        <li>What the three Pod Security profiles allow</li>
+        <li>How the enforce, warn and audit modes differ</li>
+        <li>Which securityContext settings make a Pod pass the strictest profile</li>
+        <li>How a namespace is switched to restricted safely, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="why-pss">
+      <h2>What Pod Security Standards are</h2>
+      <p>All containers on a node share one <strong>kernel</strong>, the core of the Linux operating system. Most ways out of a container need help from the Pod spec: a process running as root, a container with special rights, or one that shares the node's network. An attacker inside such a container is one kernel bug away from the whole node.</p>
+      <p>The <strong>Pod Security Standards</strong> are three fixed profiles that describe how safe a Pod must be. <strong>Pod Security Admission</strong> is the check inside the API server that applies them. It is built into every cluster, and a namespace label switches it on.</p>
+
+      <div class="example">
+        <p class="example-label">Example: the shop's namespaces</p>
+        <p>The online shop keeps its storefront, checkout and payments in the namespace <code>shop</code>. Labelling it <code>restricted</code> means no Pod there can run as root. The network plugin in <code>kube-system</code> needs more rights, so that namespace stays <code>privileged</code>.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Profile</dt><dd>One of three strictness levels: privileged, baseline or restricted.</dd></div>
+        <div><dt>Mode</dt><dd>What happens to a Pod that breaks the profile: enforce, warn or audit.</dd></div>
+        <div><dt>securityContext</dt><dd>The part of a Pod spec that sets security options, such as the user a container runs as.</dd></div>
+        <div><dt>UID</dt><dd>The number Linux uses to identify a user. UID 0 is root.</dd></div>
+        <div><dt>Privilege escalation</dt><dd>A process gaining more rights than it started with.</dd></div>
+      </dl>
+    </section>
+
+    <section id="profiles-modes">
+      <h2>Three profiles, three modes</h2>
+      <p>The profiles work like access levels in an office building. The lobby is open to everyone, the office floors need a badge, and the server room needs a badge and an escort.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Profile</th><th>What it allows</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td><code>privileged</code></td><td>Anything</td><td>System parts such as network and storage plugins</td></tr>
+          <tr><td><code>baseline</code></td><td>Most Pods, but no privileged containers, no access to the node's network or files, and no extra Linux rights</td><td>A safe minimum for every namespace</td></tr>
+          <tr><td><code>restricted</code></td><td>Baseline, plus: no root, no privilege escalation, all extra rights removed, a system call filter</td><td>Applications</td></tr>
+        </tbody>
+      </table></div>
+      <p>A mode says what happens to a Pod that breaks its profile. <code>enforce</code> rejects it. <code>warn</code> creates it and shows the user a warning. <code>audit</code> creates it and writes the violation to the cluster's audit log.</p>
+      <p>Each mode is one namespace label, <code>pod-security.kubernetes.io/&lt;mode&gt;=&lt;profile&gt;</code>. Modes can be combined, for example enforcing <code>baseline</code> while warning about <code>restricted</code>:</p>
+      <pre class="cmd"><code>kubectl label namespace shop \
+  pod-security.kubernetes.io/enforce=baseline \
+  pod-security.kubernetes.io/warn=restricted</code></pre>
+
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 700 300" role="img" aria-labelledby="psa-title">
+          <title id="psa-title">The three Pod Security profiles are nested, and each mode label on a namespace checks a new Pod against its own profile</title>
+          <defs><marker id="psa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <defs><marker id="psa-arrow-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger)"/></marker></defs>
+          <text class="muted" x="164" y="20">profiles are nested</text>
+          <rect x="14" y="32" width="300" height="252" rx="12"/>
+          <text x="30" y="56" text-anchor="start">privileged</text>
+          <text class="muted" x="30" y="75" text-anchor="start">any Pod at all</text>
+          <rect x="34" y="92" width="260" height="176" rx="10"/>
+          <text x="50" y="116" text-anchor="start">baseline</text>
+          <text class="muted" x="50" y="135" text-anchor="start">blocks known escalations</text>
+          <rect class="accent" x="54" y="154" width="220" height="98" rx="10"/>
+          <text x="70" y="178" text-anchor="start">restricted</text>
+          <text class="muted" x="70" y="198" text-anchor="start">+ run as non-root</text>
+          <text class="muted" x="70" y="216" text-anchor="start">+ drop ALL capabilities</text>
+          <text class="muted" x="70" y="234" text-anchor="start">+ seccomp, no escalation</text>
+
+          <rect x="448" y="20" width="140" height="46" rx="10"/>
+          <text x="518" y="48">New Pod</text>
+          <path d="M490 66 L402 108" marker-end="url(#psa-arrow)"/>
+          <path d="M518 66 V108" marker-end="url(#psa-arrow)"/>
+          <path d="M546 66 L634 108" marker-end="url(#psa-arrow)"/>
+
+          <rect class="accent" x="350" y="110" width="104" height="56" rx="10"/>
+          <text x="402" y="134">enforce</text>
+          <text class="muted" x="402" y="153">=baseline</text>
+          <rect x="466" y="110" width="104" height="56" rx="10"/>
+          <text x="518" y="134">warn</text>
+          <text class="muted" x="518" y="153">=restricted</text>
+          <rect x="582" y="110" width="104" height="56" rx="10"/>
+          <text x="634" y="134">audit</text>
+          <text class="muted" x="634" y="153">=restricted</text>
+
+          <path d="M402 166 V200" stroke="var(--danger)" marker-end="url(#psa-arrow-d)"/>
+          <path class="muted" d="M518 166 V200" marker-end="url(#psa-arrow)"/>
+          <path class="muted" d="M634 166 V200" marker-end="url(#psa-arrow)"/>
+          <text class="muted" x="530" y="188" text-anchor="start">if violated</text>
+
+          <rect class="muted" x="350" y="202" width="104" height="60" rx="10"/>
+          <text x="402" y="227" fill="var(--danger)">rejected</text>
+          <text class="muted" x="402" y="246">403 Forbidden</text>
+          <rect class="muted" x="466" y="202" width="104" height="60" rx="10"/>
+          <text x="518" y="227">created, user</text>
+          <text class="muted" x="518" y="246">sees a warning</text>
+          <rect class="muted" x="582" y="202" width="104" height="60" rx="10"/>
+          <text x="634" y="227">created, event</text>
+          <text class="muted" x="634" y="246">in audit log</text>
+
+          <text class="muted" x="518" y="288">a Pod that passes all three is created</text>
+        </svg>
+        <figcaption>Each mode checks a new Pod against its own profile. Only enforce can stop it; warn and audit let it through and tell someone.</figcaption>
+      </figure>
+    </section>
+
+    <section id="security-context">
+      <h2>The settings restricted asks for</h2>
+      <p>A Pod passes <code>restricted</code> by declaring its limits in a <code>securityContext</code>. Some fields sit at Pod level and apply to every container; others sit on each container. When a field is set in both places, the container's value wins for that container.</p>
+      <pre><code class="lang-yaml">spec:
+  securityContext:
+    runAsNonRoot: true            # refuse to start as UID 0 (root)
+    seccompProfile:
+      type: RuntimeDefault        # filter dangerous system calls
+  containers:
+  - name: web
+    image: nginx/nginx-unprivileged:1.30-alpine
+    securityContext:
+      allowPrivilegeEscalation: false   # the process cannot gain rights
+      readOnlyRootFilesystem: true      # the image's files cannot change
+      capabilities:
+        drop: ["ALL"]                   # remove every extra Linux right
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp                   # one writable folder
+  volumes:
+  - name: tmp
+    emptyDir: {}</code></pre>
+      <ul>
+        <li><strong>Capabilities.</strong> Linux splits root's powers into named rights called capabilities. One allows binding ports below 1024, another changes file owners. <code>drop: ["ALL"]</code> removes the default set a container gets.</li>
+        <li><strong>Seccomp.</strong> A program asks the kernel for work through <strong>system calls</strong>. A seccomp profile is a filter on them; <code>RuntimeDefault</code> blocks calls a container never needs.</li>
+        <li><strong><code>allowPrivilegeEscalation: false</code>.</strong> Programs such as <code>sudo</code> still run, but cannot raise the process's rights.</li>
+        <li><strong><code>readOnlyRootFilesystem: true</code>.</strong> Nobody can change the image's files or plant tools in them. Only mounted volumes, such as the <code>emptyDir</code> at <code>/tmp</code>, stay writable. <code>restricted</code> does not require this field, but it costs little.</li>
+      </ul>
+      <p>The stock <code>nginx</code> image starts as root. With <code>runAsNonRoot: true</code>, the kubelet refuses to start it and the Pod shows <code>CreateContainerConfigError</code>. The <code>nginx/nginx-unprivileged</code> image runs as UID 101 and listens on port 8080 instead. The <code>runAsUser</code> field can also pick a non-root UID, such as <code>10001</code>, but only images built to run as any user keep working; stock nginx then crashes because it cannot create its cache folders.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: exactly what baseline and restricted check</summary>
+        <p><strong>baseline</strong> rejects <code>hostNetwork</code>, <code>hostPID</code>, <code>hostIPC</code> and <code>hostPort</code>, privileged containers, <code>hostPath</code> volumes, capabilities outside a short default list, and seccomp or AppArmor set to <code>Unconfined</code>.</p>
+        <p><strong>restricted</strong> adds: <code>runAsNonRoot: true</code> and no <code>runAsUser: 0</code>, <code>allowPrivilegeEscalation: false</code>, a <code>RuntimeDefault</code> or <code>Localhost</code> seccomp profile, <code>drop: ["ALL"]</code> with at most <code>NET_BIND_SERVICE</code> added back, and only common volume types such as configMap, secret, emptyDir and persistentVolumeClaim.</p>
+        <p>Three more fields set identities. <code>runAsUser</code> and <code>runAsGroup</code> choose the UID and the main group ID of the container's process. <code>fsGroup</code> names a group that is given ownership of mounted volumes, so a non-root process can write to a PersistentVolumeClaim. The one right that <code>restricted</code> lets a container add back after <code>drop: ["ALL"]</code> is <code>NET_BIND_SERVICE</code>, for binding a port below 1024, listed under <code>capabilities.add</code>.</p>
+        <p>Setting <code>hostUsers: false</code> gives a Pod its own user namespace, so root inside the container maps to an ordinary user on the node. The feature is GA since v1.36.</p>
+      </details>
+    </section>
+
+    <section id="rollout">
+      <h2>Rolling out restricted safely</h2>
+      <p>A safe rollout starts with <code>warn</code> and <code>audit</code>. Developers see which fields their Pods lack while nothing breaks. Once the warnings stop, <code>enforce</code> is added.</p>
+      <p>Enforce only judges new Pods. Pods that already run keep running, and kubectl lists the ones that would now be rejected when the label is added. A Deployment with a failing template is still accepted, but its ReplicaSet cannot create Pods and records <code>FailedCreate</code> events.</p>
+      <p>Each mode can be pinned to a Kubernetes version, such as <code>pod-security.kubernetes.io/enforce-version=v1.37</code>. Without a pin, the rules follow <code>latest</code> and can tighten after a cluster upgrade.</p>
+      <aside class="callout security">
+        <p><strong>Security note.</strong> Unless the cluster sets a default, a namespace without labels allows any Pod at all. An application namespace nobody labelled is as open as <code>privileged</code>.</p>
+      </aside>
+      <details class="deep-dive">
+        <summary>Under the hood: cluster-wide defaults and exemptions</summary>
+        <p>Cluster administrators can set a default profile for unlabelled namespaces, and exempt chosen users, runtime classes or namespaces such as <code>kube-system</code>. Both go in an <code>AdmissionConfiguration</code> file that the API server reads at start-up through <code>--admission-control-config-file</code>; managed cloud clusters usually do not offer access to it.</p>
+      </details>
+      <p>The three profiles cannot express rules of a team's own, such as allowed registries or required resource limits. Lesson 26 adds those with Kyverno.</p>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab labels a namespace, tries Pods against it and checks a hardened Pod from inside.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>kubectl label namespace NAME key=value</code></td><td>Adds a label; the answer is <code>namespace/NAME labeled</code>.</td></tr>
+          <tr><td><code>kubectl run NAME --image=IMAGE -n NS</code></td><td>Creates a Pod in a namespace.</td></tr>
+          <tr><td><code>kubectl exec POD -n NS -- id</code></td><td>Prints the user the container runs as.</td></tr>
+          <tr><td><code>kubectl exec POD -n NS -- touch PATH</code></td><td>Tries to create an empty file, which shows whether a folder is writable.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Two kinds of answer matter. A line starting with <code>Warning: would violate PodSecurity "restricted:latest"</code> means the Pod was created anyway and lists each missing field. <code>Error from server (Forbidden)</code> means the Pod was rejected and never saved.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="pod-security">
+      <h2>Lab: lock a namespace to restricted</h2>
+      <p>Switch a namespace to restricted with warn first, then enforce, and prove that a hardened Pod runs as non-root on a read-only filesystem. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">What switches Pod Security Admission on for a namespace?</p>
+        <ol class="q-options">
+          <li data-option="a">Installing a Pod Security add-on</li>
+          <li data-option="b">A <code>pod-security.kubernetes.io</code> label on the namespace</li>
+          <li data-option="c">A securityContext in every Pod</li>
+        </ol>
+        <p class="q-explain">The check is built into the API server. A label names the mode and the profile it applies to that namespace.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Which mode creates a violating Pod but shows the developer a warning at once?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>enforce</code></li>
+          <li data-option="b"><code>audit</code></li>
+          <li data-option="c"><code>warn</code></li>
+        </ol>
+        <p class="q-explain"><code>warn</code> answers the client with a warning. <code>audit</code> also creates the Pod but writes only to the audit log, which the developer does not see.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text"><code>enforce=restricted</code> is added to a namespace where a root nginx Pod already runs. What happens to that Pod?</p>
+        <ol class="q-options">
+          <li data-option="a">It is removed within seconds</li>
+          <li data-option="b">It keeps running, and kubectl warns about it</li>
+          <li data-option="c">It is restarted with safe settings</li>
+        </ol>
+        <p class="q-explain">Pod Security Admission checks Pods only when they are created or updated, so existing Pods stay until they are replaced.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A Pod's status shows <code>CreateContainerConfigError</code> after <code>runAsNonRoot: true</code> was added. What is the likely cause?</p>
+        <ol class="q-options">
+          <li data-option="a">The image is built to run as root</li>
+          <li data-option="b">The namespace has no Pod Security label</li>
+          <li data-option="c">The emptyDir volume is missing</li>
+        </ol>
+        <p class="q-explain">The kubelet checks the image's user at start-up and refuses to run a root image when <code>runAsNonRoot</code> is set.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Why does <code>readOnlyRootFilesystem: true</code> help after an attacker gets into a container?</p>
+        <ol class="q-options">
+          <li data-option="a">It blocks all network traffic</li>
+          <li data-option="b">It stops the container from reading Secrets</li>
+          <li data-option="c">It stops the attacker from changing files or adding tools</li>
+        </ol>
+        <p class="q-explain">With the image's files locked, downloaded tools have nowhere to go except the few mounted volumes.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Pod Security Admission is built in and switched on per namespace with a label: a mode plus a profile.</li>
+        <li>Warn before enforce shows the impact before anything is rejected, and existing Pods are never removed.</li>
+        <li><code>restricted</code> requires non-root, no privilege escalation, all capabilities dropped and a seccomp profile.</li>
+        <li>A manifest is only a request; <code>id</code> and <code>touch</code> inside the running container prove the result.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#why-pss" data-toc-for="why-pss">What Pod Security Standards are</a></li><li><a href="#profiles-modes" data-toc-for="profiles-modes">Three profiles, three modes</a></li><li><a href="#security-context" data-toc-for="security-context">The settings restricted asks for</a></li><li><a href="#rollout" data-toc-for="rollout">Rolling out restricted safely</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: lock a namespace to restricted</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/23-pod-security.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

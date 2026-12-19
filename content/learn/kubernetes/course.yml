@@ -1,0 +1,14 @@
+# Listing for the /learn/ page and the site-wide sitemap and llms.txt (read by tools/learn.py).
+# The title and description come from the built course home page (set in assets/js/course.js).
+level: Beginner to intermediate
+order: 1
+
+# Old URLs that now live here. Each gets a small redirect page (GitHub Pages has no server redirects).
+# Key: old path on this domain. Value: new path.
+redirects:
+  /kubernetes/: /learn/kubernetes/
+  /kubernetes/html/section-0-setup.html: /learn/kubernetes/lessons/02-setup.html
+  /kubernetes/html/section-1-foundations.html: /learn/kubernetes/lessons/01-why-kubernetes.html
+  /kubernetes/html/section-2-production-operations.html: /learn/kubernetes/lessons/17-gateway-api.html
+  /kubernetes/html/section-3-devsecops-deep-dive.html: /learn/kubernetes/lessons/21-security-fundamentals.html
+  /kubernetes/html/appendices.html: /learn/kubernetes/reference/cheatsheet.html

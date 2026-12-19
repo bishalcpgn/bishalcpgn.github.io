@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packaging with Helm · Kubernetes Labs</title>
+  <meta name="description" content="How Helm packages an application as a chart with values, and how a release is installed, upgraded and rolled back, with each change kept as a numbered revision.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/18-helm.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Packaging with Helm · Kubernetes Labs">
+  <meta property="og:description" content="How Helm packages an application as a chart with values, and how a release is installed, upgraded and rolled back, with each change kept as a numbered revision.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/18-helm.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Packaging with Helm · Kubernetes Labs">
+  <meta name="twitter:description" content="How Helm packages an application as a chart with values, and how a release is installed, upgraded and rolled back, with each change kept as a numbered revision.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Packaging with Helm","description":"How Helm packages an application as a chart with values, and how a release is installed, upgraded and rolled back, with each change kept as a numbered revision.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/18-helm.html","educationalLevel":"Intermediate","timeRequired":"PT20M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How Helm packages an application as a chart with values, and how a release is installed, upgraded and rolled back, with each change kept as a numbered revision.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Production operations","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-production"},{"@type":"ListItem","position":3,"name":"Packaging with Helm","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/18-helm.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="helm" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/18-helm.html" data-lesson-link="helm" aria-current="page"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#why-helm" data-toc-for="why-helm">Why a package manager?</a></li><li><a href="#concepts" data-toc-for="concepts">Charts, values, releases and revisions</a></li><li><a href="#install-steps" data-toc-for="install-steps">What helm install does</a></li><li><a href="#upgrades" data-toc-for="upgrades">Upgrades and rollbacks</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: install, upgrade and roll back with Helm</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Packaging with Helm</h1>
+      <ul class="goals goals--learn">
+        <li>Why applications are packaged with Helm</li>
+        <li>What charts, values, releases and revisions are</li>
+        <li>What happens during an install, an upgrade and a rollback</li>
+        <li>How a chart of one's own is created and installed, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="why-helm">
+      <h2>Why a package manager?</h2>
+      <p>A real application is rarely one manifest. It needs a Deployment, a Service, a ConfigMap and often more. The settings also differ between test and production. Copying YAML files between folders leads to small differences and typos, and offers no clean way back.</p>
+      <p><strong>Helm</strong> is a package manager for Kubernetes. It bundles all of an application's manifests into one package with blanks for the settings that change. One command installs the whole application, one upgrades it and one rolls it back.</p>
+      <p>A chart is like a form letter. The text stays the same, and the name and address are filled in for each copy.</p>
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop's storefront ships as one chart. The test cluster installs it with one replica and a test database address. Production installs the same chart with five replicas and the real database. Only the values differ.</p>
+      </div>
+      <dl class="key-terms">
+        <div><dt>Chart</dt><dd>A Helm package: manifest templates plus default settings.</dd></div>
+        <div><dt>Template</dt><dd>A manifest with placeholders that Helm fills in.</dd></div>
+        <div><dt>Values</dt><dd>The settings that fill the placeholders.</dd></div>
+        <div><dt>Release</dt><dd>One named install of a chart in a namespace.</dd></div>
+        <div><dt>Revision</dt><dd>A numbered snapshot of a release. Every change adds one.</dd></div>
+      </dl>
+      <details class="deep-dive">
+        <summary>Under the hood: Helm 4 and Tiller</summary>
+        <p>Helm 2 ran a server inside the cluster, called Tiller, with very wide rights. Helm 3 removed it, and Helm 4 (released November 2025) keeps that design. Helm is a program on the learner's machine that uses the same kubeconfig as kubectl, so RBAC limits what it can do. Helm 3 gets security fixes until 10 February 2027.</p>
+      </details>
+    </section>
+
+    <section id="concepts">
+      <h2>Charts, values, releases and revisions</h2>
+      <p>Charts are published in a <strong>repository</strong>, a web server or container registry that hosts versioned chart archives. The table links each idea to the Helm commands that use it.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Idea</th><th>What it holds</th><th>Commands</th></tr></thead>
+        <tbody>
+          <tr><td>Chart</td><td>Templates, default <code>values.yaml</code> and <code>Chart.yaml</code> metadata</td><td><code>helm create</code>, <code>helm show values</code></td></tr>
+          <tr><td>Repository</td><td>Many charts, each in several versions</td><td><code>helm repo add</code>, <code>helm search repo</code></td></tr>
+          <tr><td>Values</td><td>Overrides for the defaults; <code>--set</code> wins over a <code>-f</code> file, which wins over <code>values.yaml</code></td><td><code>helm get values</code></td></tr>
+          <tr><td>Release</td><td>One install; the same chart installed three times gives three releases</td><td><code>helm install</code>, <code>helm list</code></td></tr>
+          <tr><td>Revision</td><td>One snapshot per install, upgrade or rollback</td><td><code>helm history</code>, <code>helm rollback</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>A template is an ordinary manifest with placeholders in double braces. <code>.Values.replicaCount</code> reads a value, and <code>default</code> supplies a fallback:</p>
+      <pre><code class="lang-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "my-app.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount | default 1 }}
+  template:
+    spec:
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"</code></pre>
+      <p><code>Chart.yaml</code> holds two different versions. <code>version</code> is the chart's own version and changes with every change to the chart. <code>appVersion</code> is the version of the application inside, and the template above uses it as the default image tag.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: inside a chart, and where charts come from</summary>
+        <p><code>helm create my-app</code> produces this layout:</p>
+        <pre class="output"><code>my-app
+├── .helmignore        # files left out of the package
+├── Chart.yaml         # name, version, appVersion, dependencies
+├── charts             # dependency charts (subcharts)
+├── templates
+│   ├── NOTES.txt      # printed after install
+│   ├── _helpers.tpl   # shared snippets, not rendered as a file
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   └── …
+└── values.yaml        # default values</code></pre>
+        <p>Files whose names start with an underscore hold named snippets, such as a standard set of labels, which templates pull in with <code>include</code>. Dependencies are listed in <code>Chart.yaml</code>, and <code>helm dependency update</code> downloads them into <code>charts/</code>.</p>
+        <p>Many older tutorials install charts from Bitnami. Since 2025 most Bitnami images are no longer published for free, and older versions moved to an archive that gets no updates. Such charts can fail with ImagePullBackOff or run unpatched software, so charts maintained by the project itself, such as <code>traefik/traefik</code>, are the safer source.</p>
+      </details>
+
+      <figure class="diagram" data-gen="1">
+  <svg viewBox="0 0 680 300" role="img" aria-labelledby="helm-flow-title">
+    <title id="helm-flow-title">A chart and the chosen values are rendered by Helm into manifests that become a release with one revision per change, and a rollback returns to an earlier revision</title>
+    <defs><marker id="helm-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <rect x="20" y="40" width="150" height="64" rx="10"/>
+    <text x="95" y="68">Chart</text>
+    <text class="muted" x="95" y="90">templates + defaults</text>
+    <rect x="20" y="140" width="150" height="64" rx="10"/>
+    <text x="95" y="168">Values</text>
+    <text class="muted" x="95" y="190">-f file, --set</text>
+    <rect class="accent" x="235" y="60" width="150" height="64" rx="10"/>
+    <text x="310" y="88">helm renders</text>
+    <text class="muted" x="310" y="110">templates + values</text>
+    <rect x="450" y="60" width="190" height="64" rx="10"/>
+    <text x="545" y="88">Manifests</text>
+    <text class="muted" x="545" y="110">plain Kubernetes YAML</text>
+    <path d="M170 72 L233 86" marker-end="url(#helm-flow-arrow)"/>
+    <path d="M170 172 L233 108" marker-end="url(#helm-flow-arrow)"/>
+    <path d="M385 92 H448" marker-end="url(#helm-flow-arrow)"/>
+    <path d="M545 124 V160" marker-end="url(#helm-flow-arrow)"/>
+    <text class="muted" x="560" y="146" text-anchor="start">applied</text>
+    <rect class="muted" x="300" y="162" width="360" height="130" rx="12"/>
+    <text class="muted" x="316" y="184" text-anchor="start">release my-proxy</text>
+    <rect x="320" y="198" width="90" height="44" rx="10"/>
+    <text x="365" y="225">rev 1</text>
+    <rect x="430" y="198" width="90" height="44" rx="10"/>
+    <text x="475" y="225">rev 2</text>
+    <rect class="accent" x="540" y="198" width="90" height="44" rx="10"/>
+    <text x="585" y="225">rev 3</text>
+    <path d="M410 220 H428" marker-end="url(#helm-flow-arrow)"/>
+    <path d="M520 220 H538" marker-end="url(#helm-flow-arrow)"/>
+    <path class="muted" d="M585 242 Q475 284 365 244" marker-end="url(#helm-flow-arrow)"/>
+    <text class="muted" x="475" y="284">rollback adds rev 4, a copy of rev 1</text>
+  </svg>
+  <figcaption>Helm renders the chart with the chosen values and stores a revision. Each upgrade adds a revision, and a rollback applies an earlier one again as a new one.</figcaption>
+</figure>
+    </section>
+
+    <section id="install-steps">
+      <h2>What helm install does</h2>
+      <p>An install runs through five steps. Only the last two touch the cluster.</p>
+      <div class="stepper" data-stepper>
+        <section data-step="1. Helm fetches the chart"><p>Helm downloads the chart archive from the repository, or reads a local folder. Without <code>--version</code> it takes the newest chart, so two installs on different days can differ.</p></section>
+        <section data-step="2. Helm merges the values"><p>It loads the chart's <code>values.yaml</code>, then each <code>-f</code> file, then each <code>--set</code>. A later source wins over an earlier one.</p></section>
+        <section data-step="3. Helm renders the templates"><p>Placeholders such as <code>{{ .Values.replicaCount }}</code> become plain YAML. <code>helm template</code> stops after this step and needs no cluster.</p></section>
+        <section data-step="4. The manifests are applied"><p>Helm sends the rendered objects to the API server, the same way <code>kubectl apply</code> does. Controllers then create the Pods.</p></section>
+        <section data-step="5. The revision is stored"><p>Helm saves the revision, with its values and manifests, in a Secret named <code>sh.helm.release.v1.RELEASE.vN</code>. <code>helm history</code> and rollbacks read these Secrets. By default the last 10 revisions are kept.</p></section>
+      </div>
+    </section>
+
+    <section id="upgrades">
+      <h2>Upgrades and rollbacks</h2>
+      <p><code>helm upgrade</code> renders the chart again with new values and applies the difference. The release gets a new revision, and the old one is marked <code>superseded</code>. <code>helm rollback RELEASE N</code> applies revision N again. It does not delete history: the rollback becomes a new revision described as <code>Rollback to N</code>.</p>
+      <p>Values passed at install are not remembered automatically. An upgrade with only <code>--set replicaCount=3</code> starts again from the chart defaults, so earlier <code>--set</code> values are lost. The flag <code>--reuse-values</code> keeps them. A values file kept in Git and passed with <code>-f</code> on every run avoids the problem.</p>
+      <p>Two commands check a chart before it reaches the cluster. <code>helm lint</code> finds mistakes in the chart, and <code>helm template</code> prints the finished manifests for review or scanning.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: publishing a chart to a registry</summary>
+        <p><code>helm package ./my-app</code> turns a chart folder into an archive named after its version, such as <code>my-app-0.1.0.tgz</code>. <code>helm push</code> uploads it to a container registry with an <code>oci://</code> address, and <code>helm pull</code> with <code>--version</code> downloads it again. Charts stored this way get the same access control, scanning and signing as images (Lesson 27).</p>
+      </details>
+      <aside class="callout security"><p><strong>Security note.</strong> Helm stores every value in the release Secret, so anyone who can read Secrets in that namespace can read a password passed as a value. A chart that refers to a Secret created separately keeps the password out of Helm's records and out of shell history.</p></aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>Helm is installed and the cluster is empty. The lab uses these commands:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>helm repo add NAME URL</code></td><td>Registers a chart repository under a short name</td></tr>
+            <tr><td><code>helm search repo TERM --versions</code></td><td>Lists matching charts and every version</td></tr>
+            <tr><td><code>helm install RELEASE CHART --version V</code></td><td>Installs a chart as a new release</td></tr>
+            <tr><td><code>helm upgrade RELEASE CHART --set KEY=VALUE</code></td><td>Changes a release and adds a revision</td></tr>
+            <tr><td><code>helm history RELEASE</code></td><td>Lists the revisions of a release</td></tr>
+            <tr><td><code>helm rollback RELEASE N</code></td><td>Applies revision N again as a new revision</td></tr>
+            <tr><td><code>helm create NAME</code>, <code>helm template</code></td><td>Creates a starter chart, and renders a chart without installing it</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In <code>helm history</code>, exactly one revision is <code>deployed</code>, the one running now. Older ones read <code>superseded</code>:</p>
+      <pre class="output"><code>REVISION  STATUS      CHART           APP VERSION  DESCRIPTION
+1         superseded  traefik-43.1.0  v3.8.0       Install complete
+2         deployed    traefik-43.1.0  v3.8.0       Upgrade complete</code></pre>
+      <p>The CHART column shows the chart's own version. APP VERSION is the version of the software inside it.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="helm">
+      <h2>Lab: install, upgrade and roll back with Helm</h2>
+      <p>Install Traefik from its chart, upgrade it and roll it back. Then create, render, install and scale a chart of your own. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">What is a Helm release?</p>
+        <ol class="q-options">
+          <li data-option="a">A chart archive published in a repository</li>
+          <li data-option="b">One installed copy of a chart, with its own name and history</li>
+          <li data-option="c">The <code>values.yaml</code> file of a chart</li>
+        </ol>
+        <p class="q-explain">The chart is the package. Each <code>helm install</code> creates a named release that is upgraded and rolled back on its own.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">What separates <code>helm template</code> from <code>helm install</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">template only prints the manifests and never contacts the cluster</li>
+          <li data-option="b">template installs the chart without values</li>
+          <li data-option="c">template creates a release with no revisions</li>
+        </ol>
+        <p class="q-explain"><code>helm template</code> stops after rendering. That makes it useful for reviewing or scanning manifests before anything is deployed.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A release was installed with <code>--set image.tag=1.30</code>. After <code>helm upgrade demo ./chart --set replicaCount=3</code>, the image tag is back to the chart default. Why?</p>
+        <ol class="q-options">
+          <li data-option="a">The image tag was invalid</li>
+          <li data-option="b">Helm resets image tags on every upgrade</li>
+          <li data-option="c">The upgrade started from the defaults because <code>--reuse-values</code> was missing</li>
+        </ol>
+        <p class="q-explain">Only the values passed to the upgrade count. <code>--reuse-values</code> or a values file passed every time keeps earlier settings.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Release <code>my-proxy</code> is at revision 2. After <code>helm rollback my-proxy 1</code>, what does <code>helm history</code> show as deployed?</p>
+        <ol class="q-options">
+          <li data-option="a">Revision 3, described as <code>Rollback to 1</code></li>
+          <li data-option="b">Revision 1, with revision 2 deleted</li>
+          <li data-option="c">Revision 2, marked as failed</li>
+        </ol>
+        <p class="q-explain">A rollback adds a new revision that copies the old one, so the history keeps a record of every change.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A database password is passed to a chart with <code>--set</code>. Where can it be read later?</p>
+        <ol class="q-options">
+          <li data-option="a">Nowhere, because Helm discards values after rendering</li>
+          <li data-option="b">In the release Secret and in shell history</li>
+          <li data-option="c">Only inside the running container</li>
+        </ol>
+        <p class="q-explain">Helm stores all values in its release Secret, and the command line is kept in shell history. A separately created Secret avoids both.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A chart is the package, a release is one named install of it, and every change adds a revision.</li>
+        <li>Values carry the differences between environments: defaults in <code>values.yaml</code>, overrides with <code>-f</code> and <code>--set</code>.</li>
+        <li>A rollback applies an old revision again as a new one, so <code>helm history</code> keeps the whole story.</li>
+        <li><code>helm template</code> renders manifests without touching the cluster, ready for review or scanning.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#why-helm" data-toc-for="why-helm">Why a package manager?</a></li><li><a href="#concepts" data-toc-for="concepts">Charts, values, releases and revisions</a></li><li><a href="#install-steps" data-toc-for="install-steps">What helm install does</a></li><li><a href="#upgrades" data-toc-for="upgrades">Upgrades and rollbacks</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: install, upgrade and roll back with Helm</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/18-helm.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

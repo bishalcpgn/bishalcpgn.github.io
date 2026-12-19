@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Kubernetes? · Kubernetes Labs</title>
+  <meta name="description" content="What servers, containers and clusters are, which problems appear when many containers run on many machines, and how Kubernetes repairs applications by itself.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/01-why-kubernetes.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Why Kubernetes? · Kubernetes Labs">
+  <meta property="og:description" content="What servers, containers and clusters are, which problems appear when many containers run on many machines, and how Kubernetes repairs applications by itself.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/01-why-kubernetes.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Why Kubernetes? · Kubernetes Labs">
+  <meta name="twitter:description" content="What servers, containers and clusters are, which problems appear when many containers run on many machines, and how Kubernetes repairs applications by itself.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Why Kubernetes?","description":"What servers, containers and clusters are, which problems appear when many containers run on many machines, and how Kubernetes repairs applications by itself.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/01-why-kubernetes.html","educationalLevel":"Beginner","timeRequired":"PT12M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"What servers, containers and clusters are, which problems appear when many containers run on many machines, and how Kubernetes repairs applications by itself.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Get started","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-start"},{"@type":"ListItem","position":3,"name":"Why Kubernetes?","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/01-why-kubernetes.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="why-kubernetes" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson is-current" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes" aria-current="page"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#what-is-kubernetes" data-toc-for="what-is-kubernetes">What Kubernetes is</a></li><li><a href="#evolution-of-compute" data-toc-for="evolution-of-compute">From physical servers to Kubernetes</a></li><li><a href="#containers-at-scale" data-toc-for="containers-at-scale">What Kubernetes handles</a></li><li><a href="#desired-state" data-toc-for="desired-state">Desired state: describing the result</a></li><li><a href="#reconciliation-loop" data-toc-for="reconciliation-loop">The reconciliation loop</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: watch Kubernetes repair an application</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Why Kubernetes?</h1>
+      <ul class="goals goals--learn">
+        <li>What servers, containers and clusters are</li>
+        <li>Which problems appear when many containers run on many servers</li>
+        <li>How a desired state differs from a list of steps</li>
+        <li>How Kubernetes repairs an application by itself, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="what-is-kubernetes">
+      <h2>What Kubernetes is</h2>
+      <p>Every website or app runs on a <strong>server</strong>, a computer that stays switched on and serves requests from other people. Today most applications are packaged as <strong>containers</strong>. A container holds a program together with everything it needs to run, so it behaves the same on a laptop, a test server and in production. The file a container starts from is called an <strong>image</strong>.</p>
+      <p>One container is easy to run. A real product often runs hundreds of them on many servers, and someone has to decide where each one runs, restart the ones that crash and send visitors only to healthy ones. <strong>Kubernetes</strong> does that job automatically. It joins many servers into one <strong>cluster</strong> and runs containers across it. This work is called <strong>container orchestration</strong>.</p>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>An online shop has a storefront, a checkout and a payments service, each in its own container. On a quiet morning one copy of each is enough. During a sale the storefront needs ten copies, and a crashed checkout must be back within seconds. Kubernetes handles both without anyone logging in to a server.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Container</dt><dd>An application packaged with everything it needs to run.</dd></div>
+        <div><dt>Image</dt><dd>The read-only template a container is started from.</dd></div>
+        <div><dt>Cluster</dt><dd>A group of servers that Kubernetes manages as one system.</dd></div>
+        <div><dt>Node</dt><dd>One server in the cluster. Containers run on nodes.</dd></div>
+      </dl>
+    </section>
+
+    <section id="evolution-of-compute">
+      <h2>From physical servers to Kubernetes</h2>
+      <p>Hosting has gone through four stages. Each stage used hardware better and made releases faster than the one before. Kubernetes does not replace the earlier stages: its nodes are still physical servers or virtual machines.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>How it works</th><th>What was still hard</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Physical servers</strong></td><td>One application per machine.</td><td>Weeks to buy a server, and most of its capacity sat idle.</td></tr>
+            <tr><td><strong>Virtual machines</strong></td><td>Software splits one machine into several, each with its own operating system.</td><td>Every VM carries a full operating system, so it is large and slow to start.</td></tr>
+            <tr><td><strong>Containers</strong></td><td>Applications share the server's operating system but stay isolated from each other.</td><td>Nothing manages containers across many servers.</td></tr>
+            <tr><td><strong>Kubernetes</strong></td><td>One system runs and repairs containers across a whole cluster.</td><td>It is a platform of its own, which has to be learned and secured.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="containers-at-scale">
+      <h2>What Kubernetes handles</h2>
+      <p>Each of these jobs once needed a person watching the system. In Kubernetes, a dedicated part of the cluster does it. Later lessons cover each part in detail.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Situation</th><th>Without Kubernetes</th><th>With Kubernetes</th></tr></thead>
+          <tbody>
+            <tr><td>A container crashes at 3 a.m.</td><td>The site is down until an engineer wakes up.</td><td>It is restarted within seconds.</td></tr>
+            <tr><td>A new container needs a home</td><td>Someone checks which server has room.</td><td>The <strong>scheduler</strong> picks a suitable node.</td></tr>
+            <tr><td>Traffic triples</td><td>More copies are started by hand.</td><td>An <strong>autoscaler</strong> adds copies.</td></tr>
+            <tr><td>A new version ships</td><td>Downtime, or hand-written scripts.</td><td>A <strong>rolling update</strong> swaps copies a few at a time.</td></tr>
+            <tr><td>Containers change address</td><td>Proxy settings are edited by hand.</td><td>A <strong>Service</strong> gives one stable name and address.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Kubernetes grew out of Borg, the system Google uses to run its own services. Google released it as open source in 2014, and the Cloud Native Computing Foundation (CNCF) looks after it today.</p>
+    </section>
+
+    <section id="desired-state">
+      <h2>Desired state: describing the result</h2>
+      <p>There are two ways to tell a computer what to do. The <strong>imperative</strong> way is a list of steps: start this server, install that package, run this program. If one step fails, the system is left half-finished, and nothing checks on it afterwards.</p>
+      <p>The <strong>declarative</strong> way describes the result instead. A short file called a <strong>manifest</strong> states the <strong>desired state</strong>, for example "three copies of the nginx web server". Kubernetes works out the steps itself. What is running right now is the <strong>actual state</strong>, and Kubernetes keeps working until the two match.</p>
+      <aside class="callout note">
+        <p><strong>A thermostat works the same way.</strong> The chosen temperature is the desired state and the room temperature is the actual state. The heating turns itself on and off to close the gap, with no step-by-step orders.</p>
+      </aside>
+    </section>
+
+    <section id="reconciliation-loop">
+      <h2>The reconciliation loop</h2>
+      <p>Inside Kubernetes, small programs called <strong>controllers</strong> play the thermostat's role. Each controller repeats three steps without stopping: it <strong>observes</strong> the cluster, <strong>compares</strong> the actual state with the desired state and <strong>acts</strong> on any difference. This cycle is the <strong>reconciliation loop</strong>, and it is how Kubernetes repairs applications on its own.</p>
+
+      <div class="stepper" data-stepper>
+        <section data-step="1. The desired state is written">
+          <figure class="diagram">
+            <svg viewBox="0 0 640 140" role="img" aria-labelledby="loop-1-title">
+              <title id="loop-1-title">Desired state is three replicas; no Pods exist yet</title>
+              <text x="64" y="47" text-anchor="middle">Desired</text>
+              <rect x="140" y="20" width="480" height="44" rx="8"/>
+              <text x="380" y="47" text-anchor="middle">replicas: 3</text>
+              <text x="64" y="113" text-anchor="middle">Actual</text>
+              <rect class="muted" x="140" y="86" width="150" height="44" rx="8"/>
+              <text class="muted" x="215" y="113" text-anchor="middle">none</text>
+              <rect class="muted" x="305" y="86" width="150" height="44" rx="8"/>
+              <text class="muted" x="380" y="113" text-anchor="middle">none</text>
+              <rect class="muted" x="470" y="86" width="150" height="44" rx="8"/>
+              <text class="muted" x="545" y="113" text-anchor="middle">none</text>
+            </svg>
+          </figure>
+          <p>The Deployment says <code>replicas: 3</code>. No Pods exist yet, so the controller sees a gap of three.</p>
+        </section>
+        <section data-step="2. The controller fills the gap">
+          <figure class="diagram">
+            <svg viewBox="0 0 640 140" role="img" aria-labelledby="loop-2-title">
+              <title id="loop-2-title">Three Pods are running, matching the desired three replicas</title>
+              <text x="64" y="47" text-anchor="middle">Desired</text>
+              <rect x="140" y="20" width="480" height="44" rx="8"/>
+              <text x="380" y="47" text-anchor="middle">replicas: 3</text>
+              <text x="64" y="113" text-anchor="middle">Actual</text>
+              <rect x="140" y="86" width="150" height="44" rx="8"/>
+              <text x="215" y="113" text-anchor="middle">Pod: Running</text>
+              <rect x="305" y="86" width="150" height="44" rx="8"/>
+              <text x="380" y="113" text-anchor="middle">Pod: Running</text>
+              <rect x="470" y="86" width="150" height="44" rx="8"/>
+              <text x="545" y="113" text-anchor="middle">Pod: Running</text>
+            </svg>
+          </figure>
+          <p>The controller creates three Pods. The scheduler places each one on a node, and the node starts the container.</p>
+        </section>
+        <section data-step="3. A Pod is lost">
+          <figure class="diagram">
+            <svg viewBox="0 0 640 140" role="img" aria-labelledby="loop-3-title">
+              <title id="loop-3-title">One Pod is gone, so only two of the three desired replicas are running</title>
+              <text x="64" y="47" text-anchor="middle">Desired</text>
+              <rect x="140" y="20" width="480" height="44" rx="8"/>
+              <text x="380" y="47" text-anchor="middle">replicas: 3</text>
+              <text x="64" y="113" text-anchor="middle">Actual</text>
+              <rect x="140" y="86" width="150" height="44" rx="8"/>
+              <text x="215" y="113" text-anchor="middle">Pod: Running</text>
+              <rect x="305" y="86" width="150" height="44" rx="8"/>
+              <text x="380" y="113" text-anchor="middle">Pod: Running</text>
+              <rect class="muted" x="470" y="86" width="150" height="44" rx="8"/>
+              <text class="muted" x="545" y="113" text-anchor="middle">terminated</text>
+            </svg>
+          </figure>
+          <p>A Pod is deleted, or its server fails. Two Pods are running, but the desired state still says three.</p>
+        </section>
+        <section data-step="4. The loop repairs it">
+          <figure class="diagram">
+            <svg viewBox="0 0 640 140" role="img" aria-labelledby="loop-4-title">
+              <title id="loop-4-title">A new Pod replaces the lost one, so three replicas run again</title>
+              <text x="64" y="47" text-anchor="middle">Desired</text>
+              <rect x="140" y="20" width="480" height="44" rx="8"/>
+              <text x="380" y="47" text-anchor="middle">replicas: 3</text>
+              <text x="64" y="113" text-anchor="middle">Actual</text>
+              <rect x="140" y="86" width="150" height="44" rx="8"/>
+              <text x="215" y="113" text-anchor="middle">Pod: Running</text>
+              <rect x="305" y="86" width="150" height="44" rx="8"/>
+              <text x="380" y="113" text-anchor="middle">Pod: Running</text>
+              <rect class="accent" x="470" y="86" width="150" height="44" rx="8"/>
+              <text x="545" y="113" text-anchor="middle">new Pod</text>
+            </svg>
+          </figure>
+          <p>The controller sees two instead of three and creates a new Pod. The application recovers without anyone stepping in.</p>
+        </section>
+      </div>
+
+      <aside class="callout security">
+        <p><strong>Security note.</strong> Kubernetes enforces whatever the desired state says, mistakes included. A manifest with an outdated image or too many permissions is applied just as faithfully, so manifests deserve the same review as application code.</p>
+      </aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab uses <strong>Minikube</strong>, a one-node Kubernetes cluster that runs on a single computer. Here it is simulated in the browser, so nothing needs to be installed. Commands go to the cluster through <strong>kubectl</strong>, the Kubernetes command-line tool. Most commands follow the same pattern:</p>
+      <pre class="output"><code>kubectl  get   pods   web
+         verb  kind   name (optional)</code></pre>
+      <p>Two kinds of object appear in the lab. A <strong>Pod</strong> is the unit Kubernetes runs, a wrapper around one container (Lesson 04). A <strong>Deployment</strong> keeps a chosen number of Pods running and replaces any that disappear (Lesson 05).</p>
+      <p>The output of <code>kubectl get</code> is a table. <code>READY</code> shows ready copies out of wanted copies, such as <code>3/3</code>. <code>STATUS</code> gives a one-word summary, and <code>AGE</code> shows how long ago the object was created.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="why-kubernetes">
+      <h2>Lab: watch Kubernetes repair an application</h2>
+      <p>Five short tasks on a ready Minikube cluster: look around, run three web servers, then delete one and watch it come back. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">What problem does Kubernetes solve?</p>
+        <ol class="q-options">
+          <li data-option="a">Packaging an application into an image</li>
+          <li data-option="b">Running and looking after many containers across many servers</li>
+          <li data-option="c">Writing the code of an application</li>
+        </ol>
+        <p class="q-explain">Containers solve packaging. Kubernetes solves running them: placing them on servers, restarting failures and routing traffic.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Why does a container start faster than a virtual machine?</p>
+        <ol class="q-options">
+          <li data-option="a">Containers only run on very fast servers</li>
+          <li data-option="b">Containers skip security checks</li>
+          <li data-option="c">Containers share the server's operating system instead of booting their own</li>
+        </ol>
+        <p class="q-explain">A VM boots a whole operating system. A container reuses the one already running on the server, so it starts in about a second.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Which line describes a desired state rather than a list of steps?</p>
+        <ol class="q-options">
+          <li data-option="a">"Three copies of the web server should be running."</li>
+          <li data-option="b">"Log in to server 2, then start the web server."</li>
+          <li data-option="c">"Restart the web server if it crashes."</li>
+        </ol>
+        <p class="q-explain">A desired state names the result. Kubernetes decides how to reach it and keeps it true over time.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A Deployment wants 3 Pods. One Pod is deleted. What happens next?</p>
+        <ol class="q-options">
+          <li data-option="a">The desired state changes to 2</li>
+          <li data-option="b">Nothing, until an engineer recreates the Pod</li>
+          <li data-option="c">A controller notices only 2 are running and creates a new Pod</li>
+        </ol>
+        <p class="q-explain">The loop always moves the actual state towards the desired state, never the other way round.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">In <code>kubectl get deployment web</code>, the READY column shows <code>2/3</code>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">Two Deployments exist out of three</li>
+          <li data-option="b">Two copies are ready out of the three wanted</li>
+          <li data-option="c">The Deployment failed on two of three attempts</li>
+        </ol>
+        <p class="q-explain">READY compares ready copies with wanted copies. A brief <code>2/3</code> is normal while a new copy starts.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A <strong>container</strong> packages an application; <strong>Kubernetes</strong> runs many containers across a <strong>cluster</strong> of servers.</li>
+        <li>A <strong>desired state</strong> describes the result, and Kubernetes works out the steps.</li>
+        <li><strong>Controllers</strong> observe, compare and act, again and again, so failures are repaired automatically.</li>
+        <li>Because Kubernetes applies the desired state faithfully, manifests deserve the same review as code.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#what-is-kubernetes" data-toc-for="what-is-kubernetes">What Kubernetes is</a></li><li><a href="#evolution-of-compute" data-toc-for="evolution-of-compute">From physical servers to Kubernetes</a></li><li><a href="#containers-at-scale" data-toc-for="containers-at-scale">What Kubernetes handles</a></li><li><a href="#desired-state" data-toc-for="desired-state">Desired state: describing the result</a></li><li><a href="#reconciliation-loop" data-toc-for="reconciliation-loop">The reconciliation loop</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: watch Kubernetes repair an application</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/01-why-kubernetes.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

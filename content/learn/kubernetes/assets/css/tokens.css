@@ -1,0 +1,265 @@
+/*
+ * Design tokens. Light is the default; dark applies with data-theme="dark", or with the system
+ * setting when the learner has not picked a theme. Components use these names only: do not
+ * hard-code colours elsewhere. The terminal palette is the same in both themes.
+ *
+ * Palette and type shared with the main site (purple-team theme):
+ * - One typeface, Recursive, for prose, UI and code (MONO axis); see fonts.css
+ * - Strict 16px base modular typographic scale (consistent across all pages and components)
+ * - Defence blue accent, purple for security notes, red for danger
+ * - Ink-navy dark surfaces, the same as the main site
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f6f7f9;
+  --bg-subtle: #eef1f5;
+  --surface: #ffffff;
+  --surface-2: #f1f3f7;
+  --border: #dce1e8;
+  --border-strong: #c5ccd8;
+  --border-accent: rgba(31, 85, 230, 0.22);
+  --overlay: rgba(15, 23, 42, 0.5);
+
+  /* Text */
+  --text: #12151c;
+  --text-muted: #566070;
+  --text-subtle: #626b7b;
+
+  /* Brand Accent (KodeKloud Cyan / Tech Blue) */
+  --accent: #1f55e6;
+  --accent-hover: #1744bd;
+  --accent-soft: rgba(31, 85, 230, 0.08);
+  --accent-contrast: #ffffff;
+  --link: #1f55e6;
+  --link-hover: #1744bd;
+  --focus-ring: 0 0 0 3px rgba(31, 85, 230, 0.3);
+
+  /* Semantic */
+  --info: #1f55e6;
+  --info-soft: #e9efff;
+  --success: #047857;
+  --success-soft: rgba(4, 120, 87, 0.09);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.09);
+  --danger: #c8262b;
+  --danger-soft: #fdecec;
+  --security: #6236d9;
+  --security-soft: #f0ebfd;
+  --interactive: var(--accent);
+  --interactive-soft: var(--accent-soft);
+  --interactive-contrast: var(--accent-contrast);
+
+  /* Code */
+  --code-bg: #f1f3f7;
+  --code-text: #12151c;
+  --code-border: #dce1e8;
+  --inline-code-bg: rgba(15, 23, 42, 0.06);
+
+  /* Diagrams (inline SVG) */
+  --diagram-fill: #f6f7f9;
+  --diagram-stroke: #7d8799;
+  --diagram-text: #12151c;
+  --diagram-accent-fill: rgba(31, 85, 230, 0.1);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 16px 32px -4px rgba(15, 23, 42, 0.1), 0 6px 12px -4px rgba(15, 23, 42, 0.06);
+  --shadow-glow: 0 0 25px rgba(31, 85, 230, 0.16);
+
+  /* Terminal (always dark - high-contrast developer console) */
+  --term-bg: #080c14;
+  --term-bar: #0f1726;
+  --term-border: #1f2c42;
+  --term-fg: #e2e8f0;
+  --term-dim: #79879c;
+  --term-red: #f87171;
+  --term-green: #34d399;
+  --term-yellow: #fbbf24;
+  --term-blue: #38bdf8;
+  --term-magenta: #c084fc;
+  --term-cyan: #22d3ee;
+  --term-white: #f8fafc;
+  --term-gray: #94a3b8;
+  --term-cursor: #34d399;
+  --term-selection: rgba(56, 189, 248, 0.28);
+
+  /* Type Families */
+  --font-sans: 'Recursive', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'Recursive', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-code: var(--font-mono);
+
+  /* Unified Typographic Scale (Strict 16px Base Modular Hierarchy) */
+  --fs-2xs: 0.6875rem; /* 11px - Micro badges */
+  --fs-xs: 0.75rem;     /* 12px - Eyebrows, pills, table headers, tags */
+  --fs-sm: 0.875rem;    /* 14px - Secondary text, code, terminal, sidebar links, table cells */
+  --fs-base: 1rem;      /* 16px - UI chrome: buttons, pills, sidebar, meta */
+  --fs-prose: 1.0625rem;/* 17px - Lesson and reference body copy */
+  --fs-md: 1.125rem;    /* 18px - Subheads (h4), quiz prompts, lede text */
+  --fs-lg: 1.25rem;     /* 20px - Sub-section heads (h3), lab titles, track headers */
+  --fs-xl: 1.5rem;      /* 24px - Section heads (h2) */
+  --fs-2xl: 2.5rem;     /* 40px - Page titles (h1) */
+  --fs-3xl: 2.75rem;    /* 44px - Hero display headline */
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.5;
+  --lh-body: 1.7;
+
+  --tracking-tighter: -0.03em;
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+
+  /* Space, shape, layout */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --content-width: 45rem;
+  --wide-width: 74rem;
+  --sidebar-width: 17.5rem;
+  --toc-width: 15rem;
+  --header-height: 4rem;              /* same as the main site's header */
+  --site-gutter: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);   /* the main site's --gutter */
+
+  /* Elevation: a hairline top highlight reads as a raised surface far better than a
+     heavier border.  Transparent in light mode, where a border already does the work. */
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0);
+
+  /* Stacking order, so components stop inventing literals */
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-lab: 80;
+  --z-toast: 90;
+  --z-modal: 100;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 180ms;
+  --dur-lg: 320ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1022;
+  --bg-subtle: #12152b;
+  --surface: #161936;
+  --surface-2: #1d2145;
+  --border: #2a2f52;
+  --border-strong: #3a4070;
+  --border-accent: rgba(134, 168, 255, 0.25);
+  --overlay: rgba(5, 9, 18, 0.75);
+
+  --text: #e9ebf3;
+  --text-muted: #9aa3ba;
+  --text-subtle: #8a93ad;
+
+  --accent: #86a8ff;
+  --accent-hover: #aac2ff;
+  --accent-soft: rgba(134, 168, 255, 0.12);
+  --accent-contrast: #0e1022;
+  --link: #86a8ff;
+  --link-hover: #aac2ff;
+  --focus-ring: 0 0 0 3px rgba(134, 168, 255, 0.35);
+
+  --info: #86a8ff;
+  --info-soft: #1b2552;
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --danger: #ff8a8a;
+  --danger-soft: #3b1b2b;
+  --security: #b39bff;
+  --security-soft: #261f4d;
+  --interactive: var(--accent);
+  --interactive-soft: var(--accent-soft);
+  --interactive-contrast: var(--accent-contrast);
+
+  --code-bg: #0a0c1a;
+  --code-text: #e9ebf3;
+  --code-border: #2a2f52;
+  --inline-code-bg: rgba(134, 168, 255, 0.1);
+
+  --diagram-fill: #161936;
+  --diagram-stroke: #7880ab;
+  --diagram-text: #e9ebf3;
+  --diagram-accent-fill: rgba(134, 168, 255, 0.15);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 20px 42px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 30px rgba(134, 168, 255, 0.18);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1022;
+    --bg-subtle: #12152b;
+    --surface: #161936;
+    --surface-2: #1d2145;
+    --border: #2a2f52;
+    --border-strong: #3a4070;
+    --border-accent: rgba(134, 168, 255, 0.25);
+    --overlay: rgba(5, 9, 18, 0.75);
+
+    --text: #e9ebf3;
+    --text-muted: #9aa3ba;
+    --text-subtle: #8a93ad;
+
+    --accent: #86a8ff;
+    --accent-hover: #aac2ff;
+    --accent-soft: rgba(134, 168, 255, 0.12);
+    --accent-contrast: #0e1022;
+    --link: #86a8ff;
+    --link-hover: #aac2ff;
+    --focus-ring: 0 0 0 3px rgba(134, 168, 255, 0.35);
+
+    --info: #86a8ff;
+    --info-soft: #1b2552;
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.13);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.12);
+    --danger: #ff8a8a;
+    --danger-soft: #3b1b2b;
+    --security: #b39bff;
+    --security-soft: #261f4d;
+  --interactive: var(--accent);
+  --interactive-soft: var(--accent-soft);
+  --interactive-contrast: var(--accent-contrast);
+
+    --code-bg: #0a0c1a;
+    --code-text: #e9ebf3;
+    --code-border: #2a2f52;
+    --inline-code-bg: rgba(134, 168, 255, 0.1);
+
+    --diagram-fill: #161936;
+    --diagram-stroke: #7880ab;
+    --diagram-text: #e9ebf3;
+    --diagram-accent-fill: rgba(134, 168, 255, 0.15);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 20px 42px rgba(0, 0, 0, 0.7);
+    --shadow-glow: 0 0 30px rgba(134, 168, 255, 0.18);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  }
+}

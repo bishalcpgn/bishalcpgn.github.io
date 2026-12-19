@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · Kubernetes Labs</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // GitHub Pages serves this page for any missing URL, at any depth: resolve every
+    // relative link below from the site root (the repository folder on *.github.io).
+    (function () {
+      if (location.protocol === 'file:') return;
+      var root = '/';
+      var first = location.pathname.split('/')[1] || '';
+      if (/\.github\.io$/.test(location.hostname) && first && first.indexOf('.') < 0) root = '/' + first + '/';
+      var base = document.createElement('base');
+      base.href = root;
+      document.head.appendChild(base);
+    })();
+  </script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <script src="assets/js/theme-init.js"></script>
+</head>
+<body data-page="404">
+  <main id="main" class="notfound">
+    <p class="eyebrow">Error 404</p>
+    <h1>We could not find that page.</h1>
+    <p class="lede">The link may be out of date, or the page moved when the course was redesigned. Everything is still here.</p>
+    <div class="term-preview" role="img" aria-label="A terminal where kubectl reports that the page was not found.">
+      <div class="term-preview-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Terminal</span></div>
+      <pre aria-hidden="true"><code><span class="tp-user">student@kubelab</span>:<span class="tp-path">~</span>$ kubectl get page <span data-404-path>missing-page</span>
+Error from server (NotFound): pages "<span data-404-path>missing-page</span>" not found
+<span class="tp-user">student@kubelab</span>:<span class="tp-path">~</span>$ <span class="tp-cursor"></span></code></pre>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary btn-lg" href="index.html" data-home>Go to the home page</a>
+      <a class="btn btn-lg" href="index.html#path" data-lessons>Browse the lessons</a>
+    </div>
+  </main>
+
+  <script src="assets/js/course.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

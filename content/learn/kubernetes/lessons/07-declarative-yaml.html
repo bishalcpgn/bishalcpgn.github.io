@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Declarative YAML · Kubernetes Labs</title>
+  <meta name="description" content="How imperative commands differ from declarative manifests, the four fields every manifest has, and how kubectl apply, diff and explain work with files.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/07-declarative-yaml.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Declarative YAML · Kubernetes Labs">
+  <meta property="og:description" content="How imperative commands differ from declarative manifests, the four fields every manifest has, and how kubectl apply, diff and explain work with files.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/07-declarative-yaml.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Declarative YAML · Kubernetes Labs">
+  <meta name="twitter:description" content="How imperative commands differ from declarative manifests, the four fields every manifest has, and how kubectl apply, diff and explain work with files.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Declarative YAML","description":"How imperative commands differ from declarative manifests, the four fields every manifest has, and how kubectl apply, diff and explain work with files.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/07-declarative-yaml.html","educationalLevel":"Beginner","timeRequired":"PT16M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How imperative commands differ from declarative manifests, the four fields every manifest has, and how kubectl apply, diff and explain work with files.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Core concepts","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-core"},{"@type":"ListItem","position":3,"name":"Declarative YAML","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/07-declarative-yaml.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="declarative-yaml" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml" aria-current="page"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#two-styles" data-toc-for="two-styles">Two ways to change a cluster</a></li><li><a href="#drift" data-toc-for="drift">Mixing styles causes drift</a></li><li><a href="#manifest-anatomy" data-toc-for="manifest-anatomy">The parts of a manifest</a></li><li><a href="#apply" data-toc-for="apply">What kubectl apply reports</a></li><li><a href="#generate-explain-diff" data-toc-for="generate-explain-diff">Generating, looking up and previewing</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: manage an app through one file</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Declarative YAML and GitOps foundations</h1>
+      <ul class="goals goals--learn">
+        <li>How imperative commands differ from declarative manifests</li>
+        <li>The four top-level fields every manifest has</li>
+        <li>What <code>kubectl apply</code> reports, and why applying twice is safe</li>
+        <li>How a manifest is generated, looked up and previewed before a change</li>
+      </ul>
+    </header>
+
+    <section id="two-styles">
+      <h2>Two ways to change a cluster</h2>
+      <p>The earlier lessons used commands such as <code>kubectl create</code>, <code>scale</code> and <code>expose</code>. This style is called <strong>imperative</strong>: each command performs one action, once. It is quick for experiments but leaves no record, so rebuilding the setup means remembering every command.</p>
+      <p>The <strong>declarative</strong> style writes the desired state into a text file called a <strong>manifest</strong>. The file is sent to the cluster with <code>kubectl apply</code>, and Kubernetes makes the cluster match it. Applying the same file again changes nothing, because the cluster already matches. The same change looks like this in both styles:</p>
+
+      <div class="tabs" data-tabs="imperative-declarative">
+        <section data-tab="Imperative">
+          <pre class="cmd"><code>kubectl create deployment web --image=nginx:1.30 --replicas=2
+kubectl scale deployment web --replicas=4
+kubectl set image deployment/web nginx=nginx:1.31</code></pre>
+          <p>Three requests, one action each. Running <code>create</code> a second time fails with <code>AlreadyExists</code>, and the only record of the result is the cluster itself.</p>
+        </section>
+        <section data-tab="Declarative">
+          <pre class="cmd"><code># web.yaml now says replicas: 4 and image: nginx:1.31
+kubectl diff -f web.yaml    # preview the change
+kubectl apply -f web.yaml   # make the cluster match the file</code></pre>
+          <p>The file is the record. It can be reviewed, stored and applied again to rebuild the app. Applying it unchanged prints <code>unchanged</code>.</p>
+        </section>
+      </div>
+
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop keeps one manifest each for the storefront, the checkout and the payments service. Scaling the storefront for a sale is a one-line change in its file. A teammate reviews that change before it is applied, and the file shows later what the shop looked like on any day.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Imperative</dt><dd>Giving the cluster one command at a time, each performing a single action.</dd></div>
+        <div><dt>Declarative</dt><dd>Describing the end result in a file and letting Kubernetes work out the steps.</dd></div>
+        <div><dt>Manifest</dt><dd>A YAML file that describes one or more Kubernetes objects.</dd></div>
+        <div><dt>YAML</dt><dd>A plain-text format that uses indentation and <code>key: value</code> pairs.</dd></div>
+        <div><dt>GitOps</dt><dd>Keeping manifests in Git, a version-control system, so every change is recorded and reviewed.</dd></div>
+      </dl>
+    </section>
+
+    <section id="drift">
+      <h2>Mixing styles causes drift</h2>
+      <p>Controllers act on whatever desired state the cluster stores, however it got there. A <code>kubectl scale</code> command changes the stored object directly, but not the file. The file and the cluster then disagree, which is called <strong>drift</strong>. The next <code>apply</code> of the unchanged file quietly undoes the manual change.</p>
+
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 700 290" role="img" aria-labelledby="recon-title">
+          <title id="recon-title">A manifest is applied to the API server and stored in etcd, and a controller keeps reconciling towards it; an imperative command edits the live object directly, so the file and the cluster drift apart</title>
+          <defs><marker id="recon-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="recon-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+          <rect class="accent" x="10" y="26" width="150" height="76" rx="10"/>
+          <text x="85" y="52">web.yaml</text>
+          <text class="muted" x="85" y="74">desired state</text>
+          <text class="muted" x="85" y="92">replicas: 4</text>
+
+          <rect x="250" y="26" width="150" height="76" rx="10"/>
+          <text x="325" y="58">API server</text>
+          <text class="muted" x="325" y="80">validates, stores</text>
+
+          <rect x="530" y="26" width="150" height="76" rx="10"/>
+          <text x="605" y="58">etcd</text>
+          <text class="muted" x="605" y="80">desired state kept</text>
+
+          <path class="accent" d="M160 64 H248" marker-end="url(#recon-accent)"/>
+          <text x="204" y="54">apply</text>
+          <path d="M400 64 H528" marker-end="url(#recon-arrow)"/>
+          <text x="464" y="54">stores</text>
+
+          <rect x="250" y="170" width="150" height="86" rx="10"/>
+          <text x="325" y="198">Controller</text>
+          <text class="muted" x="325" y="220">compares desired</text>
+          <text class="muted" x="325" y="240">with actual, acts</text>
+
+          <path d="M290 102 V168" marker-end="url(#recon-arrow)"/>
+          <text x="262" y="140">watch</text>
+          <path d="M360 168 V104" marker-end="url(#recon-arrow)"/>
+          <text x="384" y="140">act</text>
+
+          <path class="accent" d="M402 196 C462 186 462 230 402 230" marker-end="url(#recon-accent)"/>
+          <text x="546" y="218">repeats continuously</text>
+
+          <rect class="muted" x="10" y="170" width="150" height="76" rx="10"/>
+          <text x="85" y="198">kubectl scale</text>
+          <text class="muted" x="85" y="220">edits the live</text>
+          <text class="muted" x="85" y="238">object directly</text>
+          <path class="muted" d="M130 170 L270 104" marker-end="url(#recon-arrow)"/>
+          <text x="85" y="276" fill="var(--danger)">web.yaml still says 4</text>
+        </svg>
+        <figcaption>The controller follows the stored desired state. Only the declarative path also keeps that state in a file, so a manual edit drifts until the next apply undoes it.</figcaption>
+      </figure>
+    </section>
+
+    <section id="manifest-anatomy">
+      <h2>The parts of a manifest</h2>
+      <p>Every Kubernetes object has the same four top-level fields. The comments in this Deployment name each one:</p>
+
+      <pre><code class="lang-yaml"># 1. apiVersion: the API group and version
+apiVersion: apps/v1
+# 2. kind: the type of object
+kind: Deployment
+# 3. metadata: the object's name and labels
+metadata:
+  name: web
+  labels:
+    app: web
+# 4. spec: the desired state
+spec:
+  replicas: 2
+  selector:            # which Pods this Deployment owns
+    matchLabels:
+      app: web
+  template:            # the Pod to create
+    metadata:
+      labels:
+        app: web       # matches the selector above
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.30</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>What it holds</th><th>Written by</th></tr></thead>
+          <tbody>
+            <tr><td><code>apiVersion</code></td><td>The API group and version, such as <code>v1</code> for Pods or <code>apps/v1</code> for Deployments.</td><td>The author</td></tr>
+            <tr><td><code>kind</code></td><td>The object type, such as <code>Pod</code>, <code>Service</code> or <code>Deployment</code>.</td><td>The author</td></tr>
+            <tr><td><code>metadata</code></td><td>The object's identity: <code>name</code>, <code>namespace</code> and <code>labels</code>.</td><td>The author</td></tr>
+            <tr><td><code>spec</code></td><td>The desired state. Its shape depends on the kind.</td><td>The author</td></tr>
+            <tr><td><code>status</code></td><td>The actual state, such as how many copies are ready.</td><td>Kubernetes only</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A Deployment's <code>selector</code> must match the labels in its template. If they differ, the API server rejects the manifest. The selector also cannot be changed after the Deployment is created.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: API groups and versions</summary>
+        <p>An <code>apiVersion</code> has the form <code>group/version</code>. Related kinds share a <strong>group</strong>: <code>apps/v1</code> holds Deployments, <code>batch/v1</code> holds Jobs and <code>networking.k8s.io/v1</code> holds NetworkPolicies. Pods, Services and other early kinds sit in the unnamed core group, so their apiVersion is just <code>v1</code>.</p>
+        <p>The version shows how settled an API is. An <strong>alpha</strong> version such as <code>v1alpha1</code> is off by default and can change or vanish. A <strong>beta</strong> version such as <code>v1beta1</code> may still change, and newer beta APIs are also off unless a cluster turns them on. A <strong>stable</strong> version such as <code>v1</code> keeps working across releases.</p>
+        <p><code>kubectl api-versions</code> lists the groups and versions a cluster serves, and <code>kubectl api-resources</code> lists each kind with its group and short name.</p>
+      </details>
+    </section>
+
+    <section id="apply">
+      <h2>What kubectl apply reports</h2>
+      <p><code>kubectl apply -f web.yaml</code> compares the file with the object in the cluster and changes only what differs. It ends with one of three words:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Output</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>deployment.apps/web created</code></td><td>The object did not exist, so it was created.</td></tr>
+            <tr><td><code>deployment.apps/web configured</code></td><td>The object existed and was updated to match the file.</td></tr>
+            <tr><td><code>deployment.apps/web unchanged</code></td><td>The object already matched the file, so nothing was sent.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Because a repeat apply changes nothing, the same file can be applied any number of times. This property is called <strong>idempotent</strong>. A building blueprint works the same way: handing the same plan to the builders twice does not produce two houses.</p>
+
+      <details class="deep-dive">
+        <summary>Under the hood: the three-way merge</summary>
+        <p>Plain <code>apply</code> compares three things: the file, the live object and a copy of the last file applied. That copy is stored on the object in the annotation <code>kubectl.kubernetes.io/last-applied-configuration</code>.</p>
+        <p>A field that was in the last file but is missing from the new one was removed on purpose, so kubectl deletes it. Defaults and fields set by controllers were never in the file, so they stay. With <code>kubectl apply --server-side</code>, the API server does this merge itself and records which tool owns each field in <code>metadata.managedFields</code>.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: create, replace and apply</summary>
+        <p>Three commands send a file to the cluster. <code>kubectl create -f</code> only makes new objects and fails with <code>AlreadyExists</code> if the object is there. <code>kubectl replace -f</code> swaps the whole stored object for the file, so any field missing from the file is dropped; a file without <code>replicas</code> resets a Deployment to one Pod. <code>replace --force</code> goes further and deletes the object, then creates it again.</p>
+        <p>Only <code>apply</code> merges the file with the live object. An object made with <code>create</code> lacks the last-applied annotation, so the first <code>apply</code> on it prints a warning and adds the annotation; <code>create --save-config</code> adds it from the start.</p>
+      </details>
+    </section>
+
+    <section id="generate-explain-diff">
+      <h2>Generating, looking up and previewing</h2>
+      <p>Three kubectl features help with manifests.</p>
+      <p><strong>Generating.</strong> The flags <code>--dry-run=client -o yaml</code> turn a create command into a manifest. The object is printed as YAML instead of being created, and <code>&gt; web.yaml</code> saves that output to a file:</p>
+      <pre class="cmd"><code>kubectl create deployment web --image=nginx:1.30 --replicas=2 --dry-run=client -o yaml &gt; web.yaml</code></pre>
+      <p><strong>Looking up.</strong> <code>kubectl explain</code> describes any field, using the schema of the cluster itself. The path starts with the kind and follows the YAML:</p>
+      <pre class="cmd"><code>kubectl explain deployment.spec.replicas</code></pre>
+      <p><strong>Previewing.</strong> <code>kubectl diff -f web.yaml</code> shows what an apply would change, without changing it. Lines starting with <code>-</code> are the current values and lines starting with <code>+</code> are the new ones:</p>
+      <pre class="output"><code> spec:
+-  replicas: 2
++  replicas: 4</code></pre>
+
+      <aside class="callout security">
+        <p><strong>Security note.</strong> Secret values in a manifest are only base64-encoded, so anyone who can read the repository can decode them. Teams keep encrypted values or references to a secret store in Git instead.</p>
+      </aside>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab follows one file, <code>web.yaml</code>, from creation to deletion. It uses these commands:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th><th>What to look for</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl create … --dry-run=client -o yaml &gt; web.yaml</code></td><td>Writes a manifest without creating anything.</td><td>No output; the file appears.</td></tr>
+            <tr><td><code>cat web.yaml</code></td><td>Prints a file.</td><td>The four top-level fields.</td></tr>
+            <tr><td><code>kubectl explain deployment.spec.replicas</code></td><td>Describes one field.</td><td>The <code>DESCRIPTION</code> text.</td></tr>
+            <tr><td><code>kubectl apply -f web.yaml</code></td><td>Makes the cluster match the file.</td><td><code>created</code>, <code>configured</code> or <code>unchanged</code>.</td></tr>
+            <tr><td><code>kubectl diff -f web.yaml</code></td><td>Previews the next apply.</td><td>Lines marked <code>-</code> and <code>+</code>.</td></tr>
+            <tr><td><code>kubectl delete -f web.yaml</code></td><td>Deletes every object the file describes.</td><td>A <code>deleted</code> line.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The file is edited with <code>nano web.yaml</code>, a simple text editor, or with <code>sed</code>. For example, <code>sed -i 's/old/new/' web.yaml</code> replaces the text <code>old</code> with <code>new</code> inside the file.</p>
+      <p>Generated files also contain harmless empty fields such as <code>status: {}</code>.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="declarative-yaml">
+      <h2>Lab: manage an app through one file</h2>
+      <p>Six tasks that generate a manifest, apply it, preview and apply a change, then delete everything it describes. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">What does a manifest describe?</p>
+        <ol class="q-options">
+          <li data-option="a">The desired state of one or more objects</li>
+          <li data-option="b">The list of commands to run in order</li>
+          <li data-option="c">The history of changes made to the cluster</li>
+        </ol>
+        <p class="q-explain">A manifest states the result. Kubernetes works out the steps and keeps the cluster matching the file.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Which field does Kubernetes write, never the author of the manifest?</p>
+        <ol class="q-options">
+          <li data-option="a"><code>apiVersion</code></li>
+          <li data-option="b"><code>spec</code></li>
+          <li data-option="c"><code>status</code></li>
+        </ol>
+        <p class="q-explain">The author declares the desired state in <code>spec</code>. Kubernetes reports the actual state in <code>status</code>.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A file says 4 replicas. Someone runs <code>kubectl scale deployment web --replicas=6</code>, then the file is applied again. How many replicas are there?</p>
+        <ol class="q-options">
+          <li data-option="a">6, because the newest command wins</li>
+          <li data-option="b">4, because apply makes the cluster match the file</li>
+          <li data-option="c">10, because the two values are added</li>
+        </ol>
+        <p class="q-explain">The manual scale caused drift. Applying the file sets the replicas back to the value it declares.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text"><code>kubectl apply -f web.yaml</code> prints <code>deployment.apps/web unchanged</code>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The Deployment already matched the file</li>
+          <li data-option="b">The apply failed a validation check</li>
+          <li data-option="c">The Deployment is locked by another user</li>
+        </ol>
+        <p class="q-explain">Apply is idempotent. When nothing differs, nothing is sent and the output says so.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Why are plain Secret values in a Git repository a risk?</p>
+        <ol class="q-options">
+          <li data-option="a">Git refuses to store YAML files</li>
+          <li data-option="b">The values expire after one apply</li>
+          <li data-option="c">base64 is an encoding that anyone can decode</li>
+        </ol>
+        <p class="q-explain">base64 hides nothing. Anyone with read access to the repository can recover the values with <code>base64 -d</code>.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A <strong>manifest</strong> records the desired state in a file that can be reviewed, stored in Git and applied again.</li>
+        <li>Every manifest has <code>apiVersion</code>, <code>kind</code>, <code>metadata</code> and <code>spec</code>; Kubernetes fills in <code>status</code>.</li>
+        <li><code>kubectl apply</code> is idempotent: it reports <code>created</code>, <code>configured</code> or <code>unchanged</code>.</li>
+        <li>Imperative changes to a file-managed object cause drift, and the next apply undoes them.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#two-styles" data-toc-for="two-styles">Two ways to change a cluster</a></li><li><a href="#drift" data-toc-for="drift">Mixing styles causes drift</a></li><li><a href="#manifest-anatomy" data-toc-for="manifest-anatomy">The parts of a manifest</a></li><li><a href="#apply" data-toc-for="apply">What kubectl apply reports</a></li><li><a href="#generate-explain-diff" data-toc-for="generate-explain-diff">Generating, looking up and previewing</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: manage an app through one file</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/07-declarative-yaml.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitOps with Argo CD · Kubernetes Labs</title>
+  <meta name="description" content="How GitOps makes Git the source of truth, how Argo CD syncs a cluster with a repository, why pull delivery is safer, and how self-heal undoes drift.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/20-gitops-argocd.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="GitOps with Argo CD · Kubernetes Labs">
+  <meta property="og:description" content="How GitOps makes Git the source of truth, how Argo CD syncs a cluster with a repository, why pull delivery is safer, and how self-heal undoes drift.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/20-gitops-argocd.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GitOps with Argo CD · Kubernetes Labs">
+  <meta name="twitter:description" content="How GitOps makes Git the source of truth, how Argo CD syncs a cluster with a repository, why pull delivery is safer, and how self-heal undoes drift.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"GitOps with Argo CD","description":"How GitOps makes Git the source of truth, how Argo CD syncs a cluster with a repository, why pull delivery is safer, and how self-heal undoes drift.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/20-gitops-argocd.html","educationalLevel":"Advanced","timeRequired":"PT20M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How GitOps makes Git the source of truth, how Argo CD syncs a cluster with a repository, why pull delivery is safer, and how self-heal undoes drift.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Production operations","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-production"},{"@type":"ListItem","position":3,"name":"GitOps with Argo CD","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/20-gitops-argocd.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="gitops-argocd" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd" aria-current="page"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#what-is-gitops" data-toc-for="what-is-gitops">What GitOps is</a></li><li><a href="#principles" data-toc-for="principles">The four GitOps principles</a></li><li><a href="#loop" data-toc-for="loop">The GitOps loop</a></li><li><a href="#pull-vs-push" data-toc-for="pull-vs-push">Pull and push delivery</a></li><li><a href="#application" data-toc-for="application">The Application</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: deploy from Git with Argo CD</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>GitOps with Argo CD</h1>
+      <ul class="goals goals--learn">
+        <li>What GitOps is and the four principles behind it</li>
+        <li>How Argo CD keeps a cluster in step with a Git repository</li>
+        <li>Why pulling changes into the cluster is safer than pushing them</li>
+        <li>What an Argo CD Application describes</li>
+        <li>How drift is repaired and a change ships with <code>git push</code>, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="what-is-gitops">
+      <h2>What GitOps is</h2>
+      <p>So far, changes reached the cluster through <code>kubectl apply</code> typed on someone's computer. In a team, nobody reviews the change, nothing records who made it, and the cluster slowly stops matching the files.</p>
+      <p><strong>Git</strong> is the version control system most teams use to store code. A <strong>repository</strong> holds the files, and every saved change is a <strong>commit</strong> with an author, a time and a message. <strong>GitOps</strong> stores the cluster's desired state in a Git repository and lets a program inside the cluster apply it. A change to production becomes a reviewed commit, and undoing it means reverting that commit.</p>
+
+      <div class="example">
+        <p class="example-label">Example: scaling the storefront for a sale</p>
+        <p>Before a sale, an engineer changes the shop's storefront from 2 to 6 replicas in Git. A teammate approves it. Minutes later six storefront Pods run, and Git records who asked for them and why.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Source of truth</dt><dd>The one place that defines how the system should look. In GitOps, that is the Git repository.</dd></div>
+        <div><dt>Argo CD</dt><dd>A GitOps tool that runs inside the cluster and applies what Git describes.</dd></div>
+        <div><dt>Sync</dt><dd>One run of Argo CD applying the difference between Git and the cluster.</dd></div>
+        <div><dt>Drift</dt><dd>Any difference between the cluster and Git, for example after a change made by hand.</dd></div>
+        <div><dt>Pull request</dt><dd>A proposed change in Git that teammates review before it is merged.</dd></div>
+      </dl>
+    </section>
+
+    <section id="principles">
+      <h2>The four GitOps principles</h2>
+      <p>The <a href="https://opengitops.dev/">OpenGitOps</a> project of the CNCF defines GitOps with four principles:</p>
+      <ol>
+        <li><strong>Declarative:</strong> the desired state is written as a result, in manifests, Kustomize or Helm.</li>
+        <li><strong>Versioned and immutable:</strong> it lives in a store, usually Git, that keeps every old version unchanged.</li>
+        <li><strong>Pulled automatically:</strong> a program inside the cluster fetches the desired state by itself.</li>
+        <li><strong>Continuously reconciled:</strong> that program keeps comparing the cluster with the desired state and corrects drift.</li>
+      </ol>
+      <p>The last principle is the reconciliation loop from Lesson 01, with Git as the desired state. A shared recipe book works the same way: the kitchen cooks only what the book says, and a cook's own change is undone at the next check. This lesson uses Argo CD v3. Flux, the other widely used GitOps tool, follows the same principles with a set of small controllers and no built-in web interface.</p>
+    </section>
+
+    <section id="loop">
+      <h2>The GitOps loop</h2>
+      <p>Argo CD runs this loop for every application it manages.</p>
+      <figure class="diagram" data-hotspots>
+        <svg viewBox="0 0 640 250" role="img" aria-labelledby="loop-title loop-desc">
+          <title id="loop-title">The GitOps loop</title>
+          <desc id="loop-desc">A developer pushes a commit to the Git repository. Argo CD fetches the desired state from Git, watches the live state in the cluster, and applies the difference. A manual change in the cluster is drift, which Argo CD reverts.</desc>
+          <defs>
+            <marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+          </defs>
+          <g class="hotspot" data-hotspot="developer" tabindex="0" role="button" aria-label="Developer Git Push">
+            <rect x="16" y="16" width="160" height="40" rx="10"/>
+            <text x="96" y="41" font-size="13">Developer: git push</text>
+          </g>
+          <line x1="96" y1="56" x2="96" y2="88" marker-end="url(#loop-arrow)"/>
+          <g class="hotspot" data-hotspot="git" tabindex="0" role="button" aria-label="Git Repository">
+            <rect x="16" y="90" width="160" height="64" rx="10"/>
+            <text x="96" y="117">Git repository</text>
+            <text class="muted" x="96" y="138" font-size="13">desired state</text>
+          </g>
+          <line x1="178" y1="110" x2="238" y2="110" marker-end="url(#loop-arrow)"/>
+          <text class="muted" x="208" y="102" font-size="13">fetch</text>
+          <g class="hotspot" data-hotspot="argocd" tabindex="0" role="button" aria-label="Argo CD Controller">
+            <rect class="accent" x="240" y="90" width="160" height="64" rx="10"/>
+            <text x="320" y="117">Argo CD</text>
+            <text class="muted" x="320" y="138" font-size="13">compare, then sync</text>
+          </g>
+          <line x1="402" y1="110" x2="462" y2="110" marker-end="url(#loop-arrow)"/>
+          <text class="muted" x="432" y="102" font-size="13">apply</text>
+          <line x1="462" y1="138" x2="402" y2="138" marker-end="url(#loop-arrow)"/>
+          <text class="muted" x="432" y="158" font-size="13">watch</text>
+          <g class="hotspot" data-hotspot="cluster" tabindex="0" role="button" aria-label="Kubernetes Cluster">
+            <rect x="464" y="90" width="160" height="64" rx="10"/>
+            <text x="544" y="117">Cluster</text>
+            <text class="muted" x="544" y="138" font-size="13">live state</text>
+          </g>
+          <g class="hotspot" data-hotspot="drift" tabindex="0" role="button" aria-label="Cluster Drift">
+            <rect class="muted" x="464" y="196" width="160" height="40" rx="10"/>
+            <text x="544" y="221" font-size="13">kubectl scale (drift)</text>
+          </g>
+          <line class="muted" x1="544" y1="194" x2="544" y2="156" marker-end="url(#loop-arrow)"/>
+          <text class="muted" x="320" y="190" font-size="13">OutOfSync → sync → Synced</text>
+        </svg>
+        <div class="hotspot-info" data-for="developer" hidden>
+          <h3>Developer: commit and push</h3>
+          <p>Every change starts as a commit. A teammate reviews it in a pull request before it is merged into the main branch. Nobody runs <code>kubectl apply</code> against production.</p>
+        </div>
+        <div class="hotspot-info" data-for="git" hidden>
+          <h3>Git repository: the source of truth</h3>
+          <p>The repository holds the desired state as manifests, Helm values or Kustomize files. Every earlier version stays in the history and can be restored.</p>
+        </div>
+        <div class="hotspot-info" data-for="argocd" hidden>
+          <h3>Argo CD</h3>
+          <p>Runs inside the cluster. It fetches the manifests from Git, compares them with the live objects and marks the app <code>OutOfSync</code> when they differ. A sync applies the difference.</p>
+        </div>
+        <div class="hotspot-info" data-for="cluster" hidden>
+          <h3>Cluster: the live state</h3>
+          <p>The Deployments, Services and Pods that are actually running. The API server tells Argo CD about every change to them.</p>
+        </div>
+        <div class="hotspot-info" data-for="drift" hidden>
+          <h3>Drift and self-heal</h3>
+          <p>A change made by hand, such as <code>kubectl scale --replicas=0</code>, makes the cluster differ from Git. With <code>selfHeal: true</code>, Argo CD puts the Git version back after a short delay, 5 seconds by default.</p>
+        </div>
+        <figcaption>Click a part of the loop to see what it does.</figcaption>
+      </figure>
+      <p>Argo CD marks an application <code>OutOfSync</code> when Git and the cluster differ. With <strong>automated sync</strong>, it applies every new commit without anyone pressing a button. <strong>Self-heal</strong> goes further and also undoes changes made directly in the cluster.</p>
+    </section>
+
+    <section id="pull-vs-push">
+      <h2>Pull and push delivery</h2>
+      <p>In a <strong>push</strong> setup, the build pipeline (the CI system) runs <code>kubectl apply</code>, so it must hold credentials for every cluster. In a <strong>pull</strong> setup, CI only writes to Git, and Argo CD inside the cluster fetches the change.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>Push: CI runs kubectl</th><th>Pull: Argo CD</th></tr></thead>
+        <tbody>
+          <tr><td>Cluster credentials</td><td>Stored in the CI system</td><td>Stay inside the cluster</td></tr>
+          <tr><td>Changes made by hand</td><td>Unnoticed until the next deploy</td><td>Detected and undone</td></tr>
+          <tr><td>Record of changes</td><td>CI logs</td><td>Git history</td></tr>
+          <tr><td>Rebuilding after an outage</td><td>Every pipeline runs again</td><td>A new Argo CD reads the same repository</td></tr>
+        </tbody>
+      </table></div>
+      <p>In a pull setup, a new version of an app reaches production in four steps:</p>
+      <ol>
+        <li>CI builds the image and pushes it with a tag that is never reused, such as the commit ID.</li>
+        <li>CI or a bot opens a pull request that changes the tag in the GitOps repository.</li>
+        <li>A teammate reviews and merges it.</li>
+        <li>Argo CD sees the new commit and syncs the cluster.</li>
+      </ol>
+      <aside class="callout security">
+        <p><strong>Security note.</strong> With pull delivery, a compromised CI system can at most propose a change in Git. Whoever can merge into the main branch can change production, so that branch is protected with required reviews.</p>
+      </aside>
+    </section>
+
+    <section id="application">
+      <h2>The Application</h2>
+      <p>Argo CD learns what to keep in sync from an <strong>Application</strong>, a custom kind that Argo CD adds with a CRD (Lesson 17). This one lives in the <code>argocd</code> namespace and deploys a small guestbook web app:</p>
+      <pre><code class="lang-yaml">apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: guestbook
+  namespace: argocd
+spec:
+  project: default
+  source:                             # what to deploy
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: guestbook
+  destination:                        # where to deploy it
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:                         # how to keep it in sync
+    automated:
+      prune: true
+      selfHeal: true</code></pre>
+      <p><code>source</code> names a repository, a version (<code>HEAD</code> follows the latest commit) and a folder. <code>destination</code> says which cluster and namespace receive the objects. <code>automated</code> turns on automatic sync. Two extras are off unless set: <code>prune</code> deletes objects that were removed from Git, and <code>selfHeal</code> undoes manual changes.</p>
+      <p>Argo CD reports two statuses. The sync status is <code>Synced</code> or <code>OutOfSync</code>. The health status is <code>Healthy</code>, <code>Progressing</code> or <code>Degraded</code>.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: timing and secrets</summary>
+        <p>Argo CD checks repositories every three minutes by default. A Git <strong>webhook</strong>, a message Git sends to <code>/api/webhook</code> after each push, makes it react at once.</p>
+        <p>A plain Secret in Git is readable by anyone with the repository and stays in its history. Teams commit an encrypted form instead (Sealed Secrets, SOPS) or a reference to a secret store (External Secrets Operator).</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: from a running app back to a commit</summary>
+        <p>An Application records the exact commit it is synced to in <code>status.sync.revision</code>. That ID links what runs in the cluster to one reviewed change in Git:</p>
+        <pre class="cmd"><code>kubectl get application guestbook -n argocd -o jsonpath='{.status.sync.revision}'</code></pre>
+        <pre class="output"><code>8139808ac4166376fa82f2cd6968a0c357570342</code></pre>
+        <p>Argo CD also has a web interface, reached with <code>kubectl port-forward svc/argocd-server -n argocd 8080:443</code> and the user <code>admin</code>. It draws each app as a tree of the objects it manages, shows the difference for anything <code>OutOfSync</code> and lists every sync with its commit. The optional <code>argocd</code> command-line tool gives the same views with <code>argocd app get</code>, <code>argocd app diff</code> and <code>argocd app history</code>.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: what deleting an Application removes</summary>
+        <p>By default, deleting an Application removes only the Application object. The Deployments and Services it created keep running, with nothing watching them any more. A <strong>finalizer</strong> is a marker in <code>metadata.finalizers</code> that makes Kubernetes wait for some cleanup before an object disappears. With the finalizer <code>resources-finalizer.argocd.argoproj.io</code>, Argo CD first deletes every object the Application manages.</p>
+      </details>
+      <details class="deep-dive">
+        <summary>Under the hood: several environments and many apps</summary>
+        <p><strong>Kustomize</strong>, built into kubectl, is a common way to keep development, staging and production in one repository. A <code>base/</code> folder holds the shared manifests. Each environment has a folder under <code>overlays/</code> whose <code>kustomization.yaml</code> points at the base and lists what differs, such as the replica count or the image tag:</p>
+        <pre><code class="lang-yaml">apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base          # the shared manifests
+images:
+- name: nginx
+  newTag: "1.31"      # this environment's image version</code></pre>
+        <p><code>kubectl kustomize overlays/prod</code> prints the combined result, and <code>kubectl apply -k overlays/prod</code> applies it. Argo CD gets one Application per overlay folder. Helm fills templates with values, while Kustomize patches plain YAML.</p>
+        <p>With dozens of apps, one parent Application can point at a folder of Application manifests, a pattern called <em>App of Apps</em>, so adding an app is one more commit. An <strong>ApplicationSet</strong>, built into Argo CD, goes further and generates Applications from a template, for example one per cluster or per folder.</p>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab uses kubectl for Argo CD and the cluster, and git for the repository.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>kubectl apply --server-side -f URL</code></td><td>Applies a manifest from the web; <code>--server-side</code> is needed for very large files.</td></tr>
+          <tr><td><code>kubectl wait --for=condition=Available deployment/NAME</code></td><td>Waits until a Deployment is ready, then prints <code>condition met</code>.</td></tr>
+          <tr><td><code>kubectl get applications -n argocd</code></td><td>Lists Applications with their sync and health status. Both stay empty for a few seconds after creation.</td></tr>
+          <tr><td><code>git clone URL</code></td><td>Copies a repository to the lab machine.</td></tr>
+          <tr><td><code>git diff</code></td><td>Shows changed lines: <code>-</code> marks the old line, <code>+</code> the new one.</td></tr>
+          <tr><td><code>git add</code>, <code>git commit -m "…"</code>, <code>git push</code></td><td>Marks a file for saving, saves it as a commit and sends the commit to the shared repository.</td></tr>
+        </tbody>
+      </table></div>
+      <p>The lab also reads a <strong>base64</strong>-encoded value from a Secret. <code>base64 -d</code> turns it back into text. Base64 is an encoding, not encryption.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="gitops-argocd">
+      <h2>Lab: deploy from Git with Argo CD</h2>
+      <p>Six tasks: install Argo CD, deploy the guestbook from Git, watch self-heal undo a manual change, then ship a change to a second app with <code>git push</code>. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="a">
+        <p class="q-text">In GitOps, what is the source of truth for the cluster?</p>
+        <ol class="q-options">
+          <li data-option="a">The Git repository</li>
+          <li data-option="b">The objects currently running in the cluster</li>
+          <li data-option="c">The last <code>kubectl</code> command someone typed</li>
+        </ol>
+        <p class="q-explain">Git holds the desired state. Argo CD changes the cluster to match Git, never the other way round.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Why is pull delivery with Argo CD safer than a CI pipeline that runs <code>kubectl apply</code>?</p>
+        <ol class="q-options">
+          <li data-option="a">The CI system no longer needs cluster credentials</li>
+          <li data-option="b">Git encrypts every manifest it stores</li>
+          <li data-option="c">Pulling is faster than pushing</li>
+        </ol>
+        <p class="q-explain">Only Argo CD, inside the cluster, changes it. CI writes to Git, so stolen CI credentials cannot reach production directly.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">An Application has <code>selfHeal: true</code>. Someone runs <code>kubectl scale deployment guestbook-ui --replicas=5</code>. What happens?</p>
+        <ol class="q-options">
+          <li data-option="a">The change stays until the next commit</li>
+          <li data-option="b">Argo CD sets the replicas back to the value in Git</li>
+          <li data-option="c">Argo CD commits <code>replicas: 5</code> to Git</li>
+        </ol>
+        <p class="q-explain">Self-heal treats the manual change as drift and restores the Git version within seconds.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text"><code>kubectl get applications -n argocd</code> shows <code>OutOfSync</code> and <code>Healthy</code>. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">The app is broken and Git is correct</li>
+          <li data-option="b">Argo CD cannot reach the Git repository</li>
+          <li data-option="c">The app runs fine, but the cluster differs from Git</li>
+        </ol>
+        <p class="q-explain">Sync status compares the cluster with Git; health status says whether the app works.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A team wants to store a database password in its GitOps repository. Which approach is safe?</p>
+        <ol class="q-options">
+          <li data-option="a">A normal Secret, because base64 hides the value</li>
+          <li data-option="b">An encrypted Secret, or a reference to a secret store</li>
+          <li data-option="c">A ConfigMap in a private repository</li>
+        </ol>
+        <p class="q-explain">Anyone can reverse base64, and Git keeps every old version. Only encryption or a reference keeps the password out of the history.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>GitOps makes Git the source of truth, so every change to the cluster is a reviewed commit that can be reverted.</li>
+        <li>Argo CD runs a loop inside the cluster: fetch from Git, compare, apply the difference.</li>
+        <li>An Application names what to deploy, where to deploy it and how to keep it in sync.</li>
+        <li>With pull delivery, cluster credentials stay inside the cluster and manual changes are undone by self-heal.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#what-is-gitops" data-toc-for="what-is-gitops">What GitOps is</a></li><li><a href="#principles" data-toc-for="principles">The four GitOps principles</a></li><li><a href="#loop" data-toc-for="loop">The GitOps loop</a></li><li><a href="#pull-vs-push" data-toc-for="pull-vs-push">Pull and push delivery</a></li><li><a href="#application" data-toc-for="application">The Application</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: deploy from Git with Argo CD</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/20-gitops-argocd.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

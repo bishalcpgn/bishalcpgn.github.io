@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StatefulSets, DaemonSets and Jobs · Kubernetes Labs</title>
+  <meta name="description" content="How StatefulSets give Pods fixed names and disks, DaemonSets run one Pod per node, and Jobs and CronJobs run work that finishes, plus init containers and sidecars.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/15-workload-types.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="StatefulSets, DaemonSets and Jobs · Kubernetes Labs">
+  <meta property="og:description" content="How StatefulSets give Pods fixed names and disks, DaemonSets run one Pod per node, and Jobs and CronJobs run work that finishes, plus init containers and sidecars.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/15-workload-types.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="StatefulSets, DaemonSets and Jobs · Kubernetes Labs">
+  <meta name="twitter:description" content="How StatefulSets give Pods fixed names and disks, DaemonSets run one Pod per node, and Jobs and CronJobs run work that finishes, plus init containers and sidecars.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"StatefulSets, DaemonSets and Jobs","description":"How StatefulSets give Pods fixed names and disks, DaemonSets run one Pod per node, and Jobs and CronJobs run work that finishes, plus init containers and sidecars.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/15-workload-types.html","educationalLevel":"Intermediate","timeRequired":"PT20M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How StatefulSets give Pods fixed names and disks, DaemonSets run one Pod per node, and Jobs and CronJobs run work that finishes, plus init containers and sidecars.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Running real apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-apps"},{"@type":"ListItem","position":3,"name":"StatefulSets, DaemonSets and Jobs","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/15-workload-types.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="workload-types" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/14-scheduling.html" data-lesson-link="scheduling"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/15-workload-types.html" data-lesson-link="workload-types" aria-current="page"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#pick-a-controller" data-toc-for="pick-a-controller">Five controllers for five kinds of work</a></li><li><a href="#statefulsets" data-toc-for="statefulsets">StatefulSets: stable names, DNS and storage</a></li><li><a href="#daemonsets" data-toc-for="daemonsets">DaemonSets: one Pod per node</a></li><li><a href="#jobs" data-toc-for="jobs">Jobs and CronJobs: work that finishes</a></li><li><a href="#init-sidecars" data-toc-for="init-sidecars">Helpers inside a Pod: init containers and sidecars</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: give each workload the right controller</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>StatefulSets, DaemonSets and Jobs</h1>
+      <ul class="goals goals--learn">
+        <li>Which controller fits which kind of workload</li>
+        <li>How a StatefulSet gives each Pod a fixed name, DNS record and disk</li>
+        <li>How a DaemonSet places one Pod on every node</li>
+        <li>How Jobs and CronJobs run work that finishes</li>
+        <li>How init containers and sidecars help inside a Pod</li>
+      </ul>
+    </header>
+
+    <section id="pick-a-controller">
+      <h2>Five controllers for five kinds of work</h2>
+      <p>A <strong>workload</strong> is any program that runs in the cluster. So far every workload has been a Deployment. A Deployment suits <strong>stateless</strong> programs: they keep no data of their own, so any copy can answer any request.</p>
+      <p>Other programs need different promises. A database needs each copy to keep its name and its data. A log collector needs one copy on every server. A data import needs to run once and then stop. Kubernetes has a separate <strong>controller</strong> for each of these cases.</p>
+      <div class="example">
+        <p class="example-label">Example: an online shop</p>
+        <p>The shop's storefront is stateless, so a Deployment runs it. Its order database runs as a StatefulSet, so each database copy keeps its own disk. A log agent runs as a DaemonSet on every node. A nightly sales report runs as a CronJob, and a one-off import of old orders runs as a Job.</p>
+      </div>
+      <dl class="key-terms">
+        <div><dt>Stateless</dt><dd>A program that keeps no data of its own, so every copy is interchangeable.</dd></div>
+        <div><dt>StatefulSet</dt><dd>A controller whose Pods keep a fixed name, network name and disk.</dd></div>
+        <div><dt>DaemonSet</dt><dd>A controller that runs one Pod on each node.</dd></div>
+        <div><dt>Job</dt><dd>A controller that runs Pods until a task finishes successfully.</dd></div>
+        <div><dt>CronJob</dt><dd>A controller that creates a Job on a repeating schedule.</dd></div>
+      </dl>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Controller</th><th>Typical workloads</th><th>Lifecycle</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Deployment</strong></td><td>Web servers, stateless APIs</td><td>Runs until deleted</td></tr>
+            <tr><td><strong>StatefulSet</strong></td><td>Databases, Kafka, Redis</td><td>Started in order, removed in reverse order</td></tr>
+            <tr><td><strong>DaemonSet</strong></td><td>Log shippers, network plugins, security agents</td><td>One Pod on each eligible node</td></tr>
+            <tr><td><strong>Job</strong></td><td>Migrations, imports, reports</td><td>Done when enough Pods succeed</td></tr>
+            <tr><td><strong>CronJob</strong></td><td>Backups, periodic clean-up</td><td>Creates a Job on every tick of its schedule</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 680 412" role="img" aria-labelledby="wl-title">
+          <title id="wl-title">Each workload controller and what it creates: Pods through a ReplicaSet, ordered Pods with their own claims, one Pod per node, and Jobs whose Pods run to completion</title>
+          <defs><marker id="wl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="accent" x="10" y="10" width="140" height="56" rx="10"/>
+          <text x="80" y="34">Deployment</text>
+          <text class="muted" x="80" y="54">stateless</text>
+          <path d="M150 38 H184" marker-end="url(#wl-arrow)"/>
+          <rect class="accent" x="184" y="10" width="120" height="56" rx="10"/>
+          <text x="244" y="34">ReplicaSet</text>
+          <text class="muted" x="244" y="54">replicas: 3</text>
+          <path d="M304 38 H340" marker-end="url(#wl-arrow)"/>
+          <rect class="muted" x="340" y="10" width="332" height="56" rx="10"/>
+          <rect x="352" y="20" width="64" height="36" rx="8"/>
+          <text x="384" y="43">Pod</text>
+          <rect x="426" y="20" width="64" height="36" rx="8"/>
+          <text x="458" y="43">Pod</text>
+          <rect x="500" y="20" width="64" height="36" rx="8"/>
+          <text x="532" y="43">Pod</text>
+          <text class="muted" x="618" y="43">identical</text>
+
+          <rect class="accent" x="10" y="127" width="140" height="56" rx="10"/>
+          <text x="80" y="151">StatefulSet</text>
+          <text class="muted" x="80" y="171">ordered, sticky</text>
+          <path d="M150 155 H184" marker-end="url(#wl-arrow)"/>
+          <rect class="muted" x="184" y="88" width="292" height="134" rx="10"/>
+          <rect x="198" y="100" width="116" height="50" rx="8"/>
+          <text x="256" y="120">data-web-0</text>
+          <text class="muted" x="256" y="139">PVC</text>
+          <rect x="346" y="100" width="116" height="50" rx="8"/>
+          <text x="404" y="120">web-0</text>
+          <text class="muted" x="404" y="139">starts 1st</text>
+          <path d="M346 125 H314" marker-end="url(#wl-arrow)"/>
+          <rect x="198" y="160" width="116" height="50" rx="8"/>
+          <text x="256" y="180">data-web-1</text>
+          <text class="muted" x="256" y="199">PVC</text>
+          <rect x="346" y="160" width="116" height="50" rx="8"/>
+          <text x="404" y="180">web-1</text>
+          <text class="muted" x="404" y="199">starts 2nd</text>
+          <path d="M346 185 H314" marker-end="url(#wl-arrow)"/>
+          <rect x="540" y="127" width="132" height="56" rx="10"/>
+          <text x="606" y="151">Service web</text>
+          <text class="muted" x="606" y="171">clusterIP: None</text>
+          <path d="M540 147 L462 126" marker-end="url(#wl-arrow)"/>
+          <path d="M540 163 L462 184" marker-end="url(#wl-arrow)"/>
+          <text class="muted" x="503" y="160">DNS</text>
+
+          <rect class="accent" x="10" y="254" width="140" height="56" rx="10"/>
+          <text x="80" y="278">DaemonSet</text>
+          <text class="muted" x="80" y="298">one Pod per node</text>
+          <path d="M150 282 H184" marker-end="url(#wl-arrow)"/>
+          <rect class="muted" x="184" y="244" width="488" height="76" rx="10"/>
+          <rect x="196" y="254" width="150" height="56" rx="8"/>
+          <text x="234" y="287">node-1</text>
+          <rect x="272" y="264" width="62" height="36" rx="6"/>
+          <text x="303" y="287">Pod</text>
+          <rect x="356" y="254" width="150" height="56" rx="8"/>
+          <text x="394" y="287">node-2</text>
+          <rect x="432" y="264" width="62" height="36" rx="6"/>
+          <text x="463" y="287">Pod</text>
+          <rect x="516" y="254" width="150" height="56" rx="8"/>
+          <text x="554" y="287">node-3</text>
+          <rect x="592" y="264" width="62" height="36" rx="6"/>
+          <text x="623" y="287">Pod</text>
+
+          <rect class="accent" x="10" y="344" width="140" height="56" rx="10"/>
+          <text x="80" y="368">CronJob</text>
+          <text class="muted" x="80" y="388">on a schedule</text>
+          <path d="M150 372 H226" marker-end="url(#wl-arrow)"/>
+          <text class="muted" x="188" y="363">creates</text>
+          <rect class="accent" x="226" y="344" width="128" height="56" rx="10"/>
+          <text x="290" y="368">Job</text>
+          <text class="muted" x="290" y="388">completions: 2</text>
+          <path d="M354 372 H388" marker-end="url(#wl-arrow)"/>
+          <rect class="muted" x="388" y="340" width="284" height="64" rx="10"/>
+          <rect x="400" y="348" width="124" height="48" rx="8"/>
+          <text x="462" y="367">Pod</text>
+          <text x="462" y="386" fill="var(--success)">Completed</text>
+          <rect x="536" y="348" width="124" height="48" rx="8"/>
+          <text x="598" y="367">Pod</text>
+          <text x="598" y="386" fill="var(--success)">Completed</text>
+        </svg>
+        <figcaption>Only a StatefulSet gives each Pod a fixed name, a DNS record and its own claim.</figcaption>
+      </figure>    </section>
+
+    <section id="statefulsets">
+      <h2>StatefulSets: stable names, DNS and storage</h2>
+      <p>Databases such as PostgreSQL or Kafka run as several copies that work together. Each copy has a role, and the others must find it by name. A StatefulSet gives every Pod three things that a Deployment does not.</p>
+      <p><strong>A fixed, numbered name.</strong> The Pods are called <code>web-0</code>, <code>web-1</code> and so on. By default, <code>web-1</code> starts only after <code>web-0</code> is ready. Scaling down removes the highest number first. A deleted Pod comes back with the same name.</p>
+      <p><strong>Its own DNS name.</strong> A <strong>headless Service</strong> is a Service with <code>clusterIP: None</code>. It has no shared address. Instead, cluster DNS gives each Pod its own record, so a client can reach one chosen member:</p>
+      <pre class="output"><code>web-0.web.default.svc.cluster.local  -&gt;  10.244.1.5
+web-1.web.default.svc.cluster.local  -&gt;  10.244.2.8</code></pre>
+      <p><strong>Its own disk.</strong> The <code>volumeClaimTemplates</code> field creates one PersistentVolumeClaim (PVC, Lesson 11) per Pod, named <code>data-web-0</code>, <code>data-web-1</code>. A replacement <code>web-0</code> mounts <code>data-web-0</code> again, so its data survives.</p>
+      <p>The StatefulSet names its headless Service in <code>serviceName</code>. The Service itself is a separate object:</p>
+      <pre><code class="lang-yaml">spec:
+  serviceName: web          # the headless Service
+  replicas: 2
+  volumeClaimTemplates:     # one PVC per Pod: data-web-0, data-web-1
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi</code></pre>
+      <p>Deleting or scaling down a StatefulSet keeps its PVCs and their data by default. The field <code>persistentVolumeClaimRetentionPolicy</code> changes that, so the claims are deleted too.</p>
+    </section>
+
+    <section id="daemonsets">
+      <h2>DaemonSets: one Pod per node</h2>
+      <p>A DaemonSet has no replica count. It runs one copy of its Pod on every node, or on every node that matches its <code>nodeSelector</code>. A node that joins the cluster gets a Pod. A node that leaves takes its Pod with it.</p>
+      <p>Taints from Lesson 14 still apply, so a tainted control-plane node gets a Pod only when the template tolerates the taint. Typical DaemonSets are network plugins, log shippers such as Fluent Bit and security agents such as Falco.</p>
+      <p>A changed template reaches the nodes through <code>spec.updateStrategy</code>. The default, <code>RollingUpdate</code>, replaces the Pods one node at a time, and <code>kubectl rollout status</code> follows it as for a Deployment. With <code>OnDelete</code>, a node gets the new version only after its old Pod is deleted by hand, which leaves the order of nodes up to the operator.</p>
+      <aside class="callout security"><p><strong>Security note.</strong> DaemonSets often mount folders from the node, such as <code>/var/log</code>, so a compromised agent is a foothold on every node. Mounting those folders with <code>readOnly: true</code> limits an agent that only reads to reading.</p></aside>
+    </section>
+
+    <section id="jobs">
+      <h2>Jobs and CronJobs: work that finishes</h2>
+      <p>A Deployment expects its containers to run forever. If a container exits, even successfully, it is restarted. A Job works the other way: it runs Pods until enough of them exit with code 0, then it stops. Its template sets <code>restartPolicy: Never</code> or <code>OnFailure</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th><th>Default</th></tr></thead>
+          <tbody>
+            <tr><td><code>completions</code></td><td>How many Pods must succeed</td><td>1</td></tr>
+            <tr><td><code>parallelism</code></td><td>How many Pods run at the same time</td><td>1</td></tr>
+            <tr><td><code>backoffLimit</code></td><td>Retries before the Job is marked Failed</td><td>6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A CronJob creates a Job on a schedule written in <strong>cron</strong> format: five fields for minute, hour, day of month, month and day of week. The schedule <code>0 2 * * *</code> means every day at 02:00. The time zone is the cluster's, often UTC, unless <code>spec.timeZone</code> sets another.</p>
+      <p>When a run outlasts its interval, <code>concurrencyPolicy</code> decides: <code>Allow</code> (the default) lets runs overlap, <code>Forbid</code> skips the new run and <code>Replace</code> swaps the old run for the new one.</p>
+      <p>The second command below creates a Job from the CronJob's template straight away, without waiting for the schedule:</p>
+      <pre class="cmd"><code>kubectl create cronjob report --image=busybox:1.37 --schedule='0 2 * * *' -- sh -c 'echo nightly report done'
+kubectl create job report-now --from=cronjob/report</code></pre>
+      <details class="deep-dive">
+        <summary>Under the hood: missed runs and job history</summary>
+        <p>If a run cannot start on time, for example because the controller was down, <code>startingDeadlineSeconds</code> sets how late it may still start. A run later than that is skipped and counted as missed. A CronJob also keeps a few finished Jobs, and their Pods, so their logs stay readable: <code>successfulJobsHistoryLimit</code> defaults to 3 and <code>failedJobsHistoryLimit</code> to 1. A higher failed limit helps while a job is being debugged.</p>
+      </details>
+    </section>
+
+    <section id="init-sidecars">
+      <h2>Helpers inside a Pod: init containers and sidecars</h2>
+      <p>Some helpers belong inside the Pod itself. An <strong>init container</strong> runs to completion before the app starts, for example to prepare a database. While it runs, the Pod's status reads <code>Init:0/1</code>.</p>
+      <p>A <strong>sidecar</strong> is an init container with <code>restartPolicy: Always</code>. It starts before the app and keeps running beside it, like a log shipper or a proxy. Sidecars stop after the app does, so they never keep a Job from finishing.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: sidecars and the Pod's resources</summary>
+        <p>A sidecar runs for the Pod's whole life, so its requests add to the Pod's total, which the scheduler uses to find a node. It also counts towards the QoS class from Lesson 13: a Pod is Guaranteed only if the sidecar, too, sets requests equal to limits.</p>
+      </details>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab runs on a three-node cluster. Three files are ready in the home directory: <code>web.yaml</code>, <code>agent.yaml</code> and <code>import.yaml</code>. These commands appear in the tasks:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl get pvc</code></td><td>Lists PersistentVolumeClaims and whether each is <code>Bound</code> to a disk</td></tr>
+            <tr><td><code>kubectl exec web-0 -- cat FILE</code></td><td>Runs one command inside a running container</td></tr>
+            <tr><td><code>kubectl run -it --rm … -- nslookup NAME</code></td><td>Starts a throwaway Pod, runs a DNS lookup, then deletes the Pod</td></tr>
+            <tr><td><code>kubectl get pods -o wide</code></td><td>Adds the <code>IP</code> and <code>NODE</code> columns to the Pod list</td></tr>
+            <tr><td><code>kubectl wait --for=condition=complete job/NAME</code></td><td>Waits until a Job has finished</td></tr>
+            <tr><td><code>kubectl logs job/NAME</code></td><td>Prints the output of one of the Job's Pods</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For a Job, <code>kubectl get jobs</code> shows <code>COMPLETIONS</code> as successful Pods out of required Pods:</p>
+      <pre class="output"><code>NAME     STATUS     COMPLETIONS   DURATION   AGE
+import   Complete   3/3           14s        20s</code></pre>
+      <p>A finished Job's Pods stay listed as <code>Completed</code> with READY <code>0/1</code>, because their containers have exited successfully.</p>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="workload-types">
+      <h2>Lab: give each workload the right controller</h2>
+      <p>Six tasks on a three-node cluster: a StatefulSet with its own disks, a log agent on every node, a batch import and a nightly report. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">Which kind of workload is a Job made for?</p>
+        <ol class="q-options">
+          <li data-option="a">A web server that runs until it is deleted</li>
+          <li data-option="b">A task that runs once and then finishes</li>
+          <li data-option="c">An agent that runs on every node</li>
+        </ol>
+        <p class="q-explain">A Job runs Pods until enough of them exit successfully, then stops. Long-running servers belong in a Deployment.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A log collector must run on every node, including nodes added next month. Which controller fits?</p>
+        <ol class="q-options">
+          <li data-option="a">A Deployment with one replica per node</li>
+          <li data-option="b">A StatefulSet</li>
+          <li data-option="c">A DaemonSet</li>
+        </ol>
+        <p class="q-explain">A DaemonSet follows the node list and adds a Pod to each new node. A Deployment's replica count knows nothing about nodes.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">Pod <code>db-1</code> belongs to a StatefulSet and is deleted. What comes back?</p>
+        <ol class="q-options">
+          <li data-option="a">A Pod named <code>db-1</code> that mounts <code>data-db-1</code> again</li>
+          <li data-option="b">A Pod with a random name and an empty disk</li>
+          <li data-option="c">Nothing until the StatefulSet is scaled</li>
+        </ol>
+        <p class="q-explain">StatefulSet Pods keep their numbered name and reattach their own claim. That is why databases run on them.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text"><code>kubectl get jobs</code> shows <code>COMPLETIONS 2/3</code> for a Job. What does that mean?</p>
+        <ol class="q-options">
+          <li data-option="a">Two of three Pods failed</li>
+          <li data-option="b">Two Pods have succeeded and one more is needed</li>
+          <li data-option="c">The Job has been retried twice</li>
+        </ol>
+        <p class="q-explain">COMPLETIONS counts successful Pods against the <code>completions</code> field. The Job is done at <code>3/3</code>.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">A log agent DaemonSet mounts <code>/var/log</code> from each node. Which setting limits the harm if it is compromised?</p>
+        <ol class="q-options">
+          <li data-option="a">More replicas in the DaemonSet</li>
+          <li data-option="b">A CronJob that restarts it nightly</li>
+          <li data-option="c">Mounting the folder with <code>readOnly: true</code></li>
+        </ol>
+        <p class="q-explain">An agent that only reads logs needs no write access. A read-only mount stops an attacker from changing files on every node.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>A Deployment fits stateless programs; a StatefulSet, DaemonSet, Job or CronJob fits the other cases.</li>
+        <li>StatefulSet Pods keep their name, their DNS record and their own PVC, and the PVCs outlive the StatefulSet by default.</li>
+        <li>A DaemonSet follows the nodes, while a Job stops once enough Pods succeed and a CronJob creates Jobs on a schedule.</li>
+        <li>Init containers prepare a Pod before the app starts, and sidecars run beside it.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#pick-a-controller" data-toc-for="pick-a-controller">Five controllers for five kinds of work</a></li><li><a href="#statefulsets" data-toc-for="statefulsets">StatefulSets: stable names, DNS and storage</a></li><li><a href="#daemonsets" data-toc-for="daemonsets">DaemonSets: one Pod per node</a></li><li><a href="#jobs" data-toc-for="jobs">Jobs and CronJobs: work that finishes</a></li><li><a href="#init-sidecars" data-toc-for="init-sidecars">Helpers inside a Pod: init containers and sidecars</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: give each workload the right controller</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/15-workload-types.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>

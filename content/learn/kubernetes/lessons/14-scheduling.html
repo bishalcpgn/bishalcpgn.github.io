@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheduling: taints and affinity · Kubernetes Labs</title>
+  <meta name="description" content="How the scheduler picks a node, how labels and affinity attract Pods, how taints repel them, and how cordon and drain empty a node safely.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/lab.css">
+  <script src="../assets/js/theme-init.js"></script>
+  <!-- seo:start -->
+  <link rel="canonical" href="https://bishalchapagain123.com.np/learn/kubernetes/lessons/14-scheduling.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kubernetes Labs">
+  <meta property="og:title" content="Scheduling: taints and affinity · Kubernetes Labs">
+  <meta property="og:description" content="How the scheduler picks a node, how labels and affinity attract Pods, how taints repel them, and how cordon and drain empty a node safely.">
+  <meta property="og:url" content="https://bishalchapagain123.com.np/learn/kubernetes/lessons/14-scheduling.html">
+  <meta property="og:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Scheduling: taints and affinity · Kubernetes Labs">
+  <meta name="twitter:description" content="How the scheduler picks a node, how labels and affinity attract Pods, how taints repel them, and how cordon and drain empty a node safely.">
+  <meta name="twitter:image" content="https://bishalchapagain123.com.np/learn/kubernetes/assets/img/og-default.png">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="author" content="Bishal Chapagain">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Scheduling: taints and affinity","description":"How the scheduler picks a node, how labels and affinity attract Pods, how taints repel them, and how cordon and drain empty a node safely.","url":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/14-scheduling.html","educationalLevel":"Intermediate","timeRequired":"PT18M","learningResourceType":"Interactive lesson with hands-on lab","teaches":"How the scheduler picks a node, how labels and affinity attract Pods, how taints repel them, and how cordon and drain empty a node safely.","inLanguage":"en","isPartOf":{"@type":"Course","name":"Kubernetes Labs","url":"https://bishalchapagain123.com.np/learn/kubernetes/","provider":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}},"author":{"@type":"Person","@id":"https://bishalchapagain123.com.np/#person","name":"Bishal Chapagain","url":"https://bishalchapagain123.com.np/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lessons","item":"https://bishalchapagain123.com.np/learn/kubernetes/"},{"@type":"ListItem","position":2,"name":"Running real apps","item":"https://bishalchapagain123.com.np/learn/kubernetes/#track-apps"},{"@type":"ListItem","position":3,"name":"Scheduling: taints and affinity","item":"https://bishalchapagain123.com.np/learn/kubernetes/lessons/14-scheduling.html"}]}</script>
+  <!-- seo:end -->
+</head>
+<body data-lesson="scheduling" class="has-sidebar">
+<!-- chrome:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header-inner"><button type="button" class="icon-btn menu-btn" aria-label="Open course menu" aria-expanded="false" aria-controls="course-nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="/"><img class="brand-photo" src="../assets/img/author.webp" alt="" width="40" height="40" decoding="async"><span class="brand-name">Bishal Chapagain</span></a><nav class="top-nav" aria-label="Site"><ul><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li><a href="/learn/" aria-current="true">Learn</a></li></ul></nav><div class="header-tools"><button type="button" class="icon-btn theme-toggle" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></div></header>
+<div class="page-layout">
+<nav class="sidebar" id="course-nav" aria-label="Course"><div class="sidebar-top"><span class="sidebar-top-title">Course menu</span><button type="button" class="icon-btn sidebar-close" aria-label="Close course menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="sidebar-scroll"><ul class="sidebar-main-links"><li><a href="../index.html">Kubernetes Labs</a></li><li><a href="../reference/cheatsheet.html">Reference</a></li></ul><div class="sidebar-progress"></div><div class="side-track"><p class="side-track-title" id="side-track-start">Get started</p><ol class="side-lessons" aria-labelledby="side-track-start"><li><a class="side-lesson" href="../lessons/01-why-kubernetes.html" data-lesson-link="why-kubernetes"><span class="side-num">1</span><span class="side-title">Why Kubernetes?</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/02-setup.html" data-lesson-link="setup"><span class="side-num">2</span><span class="side-title">Your lab: kubectl and Minikube</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-core">Core concepts</p><ol class="side-lessons" aria-labelledby="side-track-core"><li><a class="side-lesson" href="../lessons/03-architecture.html" data-lesson-link="architecture"><span class="side-num">3</span><span class="side-title">How a cluster works</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/04-pods.html" data-lesson-link="pods"><span class="side-num">4</span><span class="side-title">Pods: your first workload</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/05-deployments.html" data-lesson-link="deployments"><span class="side-num">5</span><span class="side-title">Deployments: self-healing and scaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/06-services.html" data-lesson-link="services"><span class="side-num">6</span><span class="side-title">Services: stable networking</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/07-declarative-yaml.html" data-lesson-link="declarative-yaml"><span class="side-num">7</span><span class="side-title">Declarative YAML</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/08-namespaces-labels.html" data-lesson-link="namespaces-labels"><span class="side-num">8</span><span class="side-title">Namespaces, labels and selectors</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-apps">Running real apps</p><ol class="side-lessons" aria-labelledby="side-track-apps"><li><a class="side-lesson" href="../lessons/09-rolling-updates.html" data-lesson-link="rolling-updates"><span class="side-num">9</span><span class="side-title">Rolling updates and rollbacks</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/10-config-secrets.html" data-lesson-link="config-secrets"><span class="side-num">10</span><span class="side-title">ConfigMaps and Secrets</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/11-storage.html" data-lesson-link="storage"><span class="side-num">11</span><span class="side-title">Persistent storage</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/12-probes-autoscaling.html" data-lesson-link="probes-autoscaling"><span class="side-num">12</span><span class="side-title">Health probes and autoscaling</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/13-resources-quotas.html" data-lesson-link="resources-quotas"><span class="side-num">13</span><span class="side-title">Resources, QoS and quotas</span><span class="side-state"></span></a></li><li><a class="side-lesson is-current" href="../lessons/14-scheduling.html" data-lesson-link="scheduling" aria-current="page"><span class="side-num">14</span><span class="side-title">Scheduling: taints and affinity</span><span class="side-state"></span></a><ol class="side-toc" aria-label="On this page"><li><a href="#how-scheduling-works" data-toc-for="how-scheduling-works">How the scheduler picks a node</a></li><li><a href="#attract" data-toc-for="attract">Attracting Pods with labels</a></li><li><a href="#taints-tolerations" data-toc-for="taints-tolerations">Repelling Pods with taints</a></li><li><a href="#maintenance" data-toc-for="maintenance">Emptying a node for maintenance</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: steer Pods across three nodes</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></li><li><a class="side-lesson" href="../lessons/15-workload-types.html" data-lesson-link="workload-types"><span class="side-num">15</span><span class="side-title">StatefulSets, DaemonSets and Jobs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/16-debugging.html" data-lesson-link="debugging"><span class="side-num">16</span><span class="side-title">Debugging broken apps</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-production">Production operations</p><ol class="side-lessons" aria-labelledby="side-track-production"><li><a class="side-lesson" href="../lessons/17-gateway-api.html" data-lesson-link="gateway-api"><span class="side-num">17</span><span class="side-title">HTTP routing with the Gateway API</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/18-helm.html" data-lesson-link="helm"><span class="side-num">18</span><span class="side-title">Packaging with Helm</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/19-observability.html" data-lesson-link="observability"><span class="side-num">19</span><span class="side-title">Observability with Prometheus</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/20-gitops-argocd.html" data-lesson-link="gitops-argocd"><span class="side-num">20</span><span class="side-title">GitOps with Argo CD</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-security">DevSecOps</p><ol class="side-lessons" aria-labelledby="side-track-security"><li><a class="side-lesson" href="../lessons/21-security-fundamentals.html" data-lesson-link="security-fundamentals"><span class="side-num">21</span><span class="side-title">Security fundamentals</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/22-image-scanning.html" data-lesson-link="image-scanning"><span class="side-num">22</span><span class="side-title">Shift-left scanning with Trivy</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/23-pod-security.html" data-lesson-link="pod-security"><span class="side-num">23</span><span class="side-title">Pod Security Standards</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/24-rbac.html" data-lesson-link="rbac"><span class="side-num">24</span><span class="side-title">Least-privilege RBAC</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/25-network-policies.html" data-lesson-link="network-policies"><span class="side-num">25</span><span class="side-title">Network policies</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/26-kyverno.html" data-lesson-link="kyverno"><span class="side-num">26</span><span class="side-title">Policy as code with Kyverno</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/27-supply-chain.html" data-lesson-link="supply-chain"><span class="side-num">27</span><span class="side-title">Signing images and SBOMs</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../lessons/28-runtime-falco.html" data-lesson-link="runtime-falco"><span class="side-num">28</span><span class="side-title">Runtime security with Falco</span><span class="side-state"></span></a></li></ol></div><div class="side-track"><p class="side-track-title" id="side-track-reference">Reference</p><ol class="side-lessons" aria-labelledby="side-track-reference"><li><a class="side-lesson" href="../reference/cheatsheet.html" data-ref-link="cheatsheet"><span class="side-num">6.1</span><span class="side-title">kubectl cheat sheet</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/glossary.html" data-ref-link="glossary"><span class="side-num">6.2</span><span class="side-title">Glossary</span><span class="side-state"></span></a></li><li><a class="side-lesson" href="../reference/next-steps.html" data-ref-link="next-steps"><span class="side-num">6.3</span><span class="side-title">Next steps</span><span class="side-state"></span></a></li></ol></div></div></nav>
+<!-- chrome:end -->
+  <main id="main" class="lesson">
+    <header class="lesson-head">
+      <h1>Scheduling: taints and affinity</h1>
+      <ul class="goals goals--learn">
+        <li>How the scheduler chooses a node for a Pod</li>
+        <li>How labels, nodeSelector and node affinity attract Pods to nodes</li>
+        <li>How taints keep Pods away and tolerations let chosen Pods in</li>
+        <li>How a node is emptied safely for maintenance, seen live in the lab</li>
+      </ul>
+    </header>
+
+    <section id="how-scheduling-works">
+      <h2>How the scheduler picks a node</h2>
+      <p>A new Pod starts without a node. The <strong>scheduler</strong>, a control-plane component, notices it and chooses one. It works in three steps.</p>
+      <ol>
+        <li><strong>Filter.</strong> Nodes that cannot run the Pod are removed. A node fails if its free CPU or memory is below the Pod's requests, its labels do not match, or it carries a taint the Pod does not accept.</li>
+        <li><strong>Score.</strong> Each remaining node gets points for preferences, such as spreading replicas or already having the image.</li>
+        <li><strong>Bind.</strong> The best node wins. The scheduler records the choice in the API server, and the kubelet on that node starts the containers.</li>
+      </ol>
+      <figure class="diagram" data-gen="1">
+        <svg viewBox="0 0 700 300" role="img" aria-labelledby="sched-title">
+          <title id="sched-title">The scheduler watches the API server for an unscheduled Pod, filters nodes, scores the rest, writes a Binding to the API server, and the kubelet on that node sees the Pod and starts it</title>
+          <defs><marker id="sched-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="sched-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+          <rect class="muted" x="130" y="6" width="440" height="190" rx="12"/>
+          <text class="muted" x="350" y="26">kube-scheduler</text>
+
+          <rect x="2" y="40" width="120" height="130" rx="10"/>
+          <text x="62" y="66">Pending Pod</text>
+          <text class="muted" x="62" y="92">spec.nodeName</text>
+          <text class="muted" x="62" y="112">is empty</text>
+
+          <rect x="146" y="40" width="120" height="130" rx="10"/>
+          <text x="206" y="66">1. Filter</text>
+          <text class="muted" x="206" y="92">resources fit</text>
+          <text class="muted" x="206" y="112">node affinity</text>
+          <text class="muted" x="206" y="132">taints and</text>
+          <text class="muted" x="206" y="152">tolerations</text>
+          <text x="206" y="188" fill="var(--danger)">none fits: Pending</text>
+
+          <rect x="290" y="40" width="120" height="130" rx="10"/>
+          <text x="350" y="66">2. Score</text>
+          <text class="muted" x="350" y="92">preferred</text>
+          <text class="muted" x="350" y="112">affinity</text>
+          <text class="muted" x="350" y="132">topology spread</text>
+          <text class="muted" x="350" y="152">image locality</text>
+
+          <rect class="accent" x="434" y="40" width="120" height="130" rx="10"/>
+          <text x="494" y="66">3. Bind</text>
+          <text class="muted" x="494" y="92">best node wins;</text>
+          <text class="muted" x="494" y="112">a Binding sets</text>
+          <text class="muted" x="494" y="132">spec.nodeName</text>
+
+          <rect x="578" y="40" width="120" height="130" rx="10"/>
+          <text x="638" y="66">kubelet</text>
+          <text class="muted" x="638" y="92">on that node</text>
+          <text class="muted" x="638" y="112">starts the</text>
+          <text class="muted" x="638" y="132">containers</text>
+
+          <path d="M122 105 H144" marker-end="url(#sched-arrow)"/>
+          <path d="M266 105 H288" marker-end="url(#sched-arrow)"/>
+          <path d="M410 105 H432" marker-end="url(#sched-arrow)"/>
+
+          <rect x="2" y="238" width="696" height="46" rx="10"/>
+          <text x="350" y="266">API server</text>
+          <path d="M40 238 V172" marker-end="url(#sched-arrow)"/>
+          <text x="84" y="212">watch</text>
+          <path d="M494 172 V236" marker-end="url(#sched-accent)" class="accent"/>
+          <text x="550" y="212">Binding</text>
+          <path d="M660 238 V172" marker-end="url(#sched-arrow)"/>
+          <text x="626" y="212">watch</text>
+        </svg>
+        <figcaption>Every step talks to the API server, never to another component directly: the scheduler only chooses a node, and the kubelet starts the Pod.</figcaption>
+      </figure>
+      <p>If no node passes the filter, the Pod stays <code>Pending</code>. The scheduler then writes a <code>FailedScheduling</code> event that explains each rejected node:</p>
+      <pre class="output"><code>Warning  FailedScheduling  default-scheduler  0/3 nodes are available: 1 node(s) had untolerated taint {dedicated: gpu}, 2 node(s) didn't match Pod's node affinity/selector.</code></pre>
+      <p>A Pending Pod is retried automatically when something changes, for example when a node gets a new label or reopens.</p>
+
+      <div class="example">
+        <p class="example-label">Example: the right hardware</p>
+        <p>The shop's database needs a fast SSD, and one node has it. A model that recommends products needs a GPU node, which should not fill up with storefront Pods. Scheduling rules express both wishes.</p>
+      </div>
+
+      <dl class="key-terms">
+        <div><dt>Label</dt><dd>A key and value on an object, such as <code>disktype=ssd</code> on a node.</dd></div>
+        <div><dt>nodeSelector</dt><dd>A Pod rule: run only on nodes with these labels.</dd></div>
+        <div><dt>Taint</dt><dd>A mark on a node that keeps Pods away.</dd></div>
+        <div><dt>Toleration</dt><dd>A Pod setting that accepts a matching taint.</dd></div>
+        <div><dt>Cordon</dt><dd>Marking a node so no new Pods are placed on it.</dd></div>
+      </dl>
+    </section>
+
+    <section id="attract">
+      <h2>Attracting Pods with labels</h2>
+      <p>Nodes differ in hardware, such as SSDs or GPUs, and in location. Labels describe those differences. This command labels a node, and <code>-L</code> adds the label as a column:</p>
+      <pre class="cmd"><code>kubectl label node minikube-m02 disktype=ssd
+kubectl get nodes -L disktype</code></pre>
+      <p>The simplest rule is a <code>nodeSelector</code> in the Pod template. The Pod runs only on nodes that carry every listed label:</p>
+      <pre><code class="lang-yaml">spec:
+  nodeSelector:
+    disktype: ssd
+  containers:
+  - name: db
+    image: redis:7</code></pre>
+      <p><strong>Node affinity</strong> is a richer form of the same idea. A <em>required</em> rule works like a filter and can use operators such as <code>In</code> or <code>NotIn</code>. A <em>preferred</em> rule only adds points during scoring, so the Pod still runs elsewhere if needed.</p>
+      <pre><code class="lang-yaml">affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 80
+      preference:
+        matchExpressions:
+        - {key: disktype, operator: In, values: [ssd]}</code></pre>
+      <p>"IgnoredDuringExecution" means a running Pod stays put if the node's labels change later.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: affinity logic, anti-affinity and topology spread</summary>
+        <p>A required node affinity rule lists one or more <code>nodeSelectorTerms</code>. A node passes if it matches any one term. Inside a term, every <code>matchExpressions</code> entry must match. Each preferred rule carries a <code>weight</code> that is added to the score of nodes it matches.</p>
+        <p><strong>Pod affinity</strong> places a Pod near other Pods, for example on the same node as a cache. A required rule that points at Pods which do not exist yet leaves the new Pod Pending until they appear, so a preferred rule is the gentler choice.</p>
+        <p><strong>Pod anti-affinity</strong> keeps a Pod away from other Pods, for example one replica per node. A required rule is strict: a fourth replica on three nodes stays Pending.</p>
+        <p><strong>Topology spread constraints</strong> allow a small imbalance instead. With <code>maxSkew: 1</code> and <code>topologyKey: topology.kubernetes.io/zone</code>, no zone may hold more than one extra replica. Spread is checked only at scheduling time and is not restored after Pods are deleted.</p>
+      </details>
+    </section>
+
+    <section id="taints-tolerations">
+      <h2>Repelling Pods with taints</h2>
+      <p>Labels attract Pods. A <strong>taint</strong> does the opposite: it keeps every Pod off a node unless the Pod has a matching <strong>toleration</strong>. A taint works like a "staff only" sign on a door. The toleration is the staff badge.</p>
+      <p>The first command taints a node. The same command with a trailing <code>-</code> removes the taint:</p>
+      <pre class="cmd"><code>kubectl taint node minikube-m03 dedicated=gpu:NoSchedule
+kubectl taint node minikube-m03 dedicated=gpu:NoSchedule-</code></pre>
+      <p>The part after the colon is the <strong>effect</strong>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Effect</th><th>New Pods</th><th>Pods already running</th></tr></thead>
+          <tbody>
+            <tr><td><code>NoSchedule</code></td><td>Kept off</td><td>Stay</td></tr>
+            <tr><td><code>PreferNoSchedule</code></td><td>Avoided if another node fits</td><td>Stay</td></tr>
+            <tr><td><code>NoExecute</code></td><td>Kept off</td><td>Evicted</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A Pod accepts the taint with a toleration that repeats its key, value and effect:</p>
+      <pre><code class="lang-yaml">tolerations:
+- key: dedicated
+  operator: Equal
+  value: gpu
+  effect: NoSchedule</code></pre>
+      <p>A toleration only permits. The Pod may still land on any other node. To reserve a node for certain Pods, a taint is paired with a nodeSelector or affinity. Kubernetes also uses taints itself: a node that stops responding gets a <code>NoExecute</code> taint, and its Pods are moved after five minutes.</p>
+      <details class="deep-dive">
+        <summary>Under the hood: toleration operators and built-in taints</summary>
+        <p>With <code>operator: Equal</code>, the default, a toleration must repeat the taint's key and value. With <code>operator: Exists</code>, it leaves out the value and matches any value of that key. A toleration without an <code>effect</code> matches every effect. An empty key with <code>Exists</code> tolerates every taint, which suits some system DaemonSets but lets an ordinary app land anywhere.</p>
+        <p>Every Pod gets two tolerations automatically, for the taints <code>node.kubernetes.io/not-ready</code> and <code>node.kubernetes.io/unreachable</code> with the effect <code>NoExecute</code>. Both carry <code>tolerationSeconds: 300</code>: the Pod stays on a failed node for five minutes before it is evicted and replaced. A Pod can shorten that with its own toleration. Cordoning a node adds a third built-in taint, <code>node.kubernetes.io/unschedulable:NoSchedule</code>, visible in <code>kubectl describe node</code>.</p>
+      </details>
+      <aside class="callout security"><p><strong>Security note.</strong> Taints are not a security boundary, because anyone who can create Pods can add a toleration. Keeping tenants off dedicated nodes takes admission policy (Lesson 26) or separate node pools.</p></aside>
+      <details class="deep-dive">
+        <summary>Under the hood: GPUs and Pod priority</summary>
+        <p><strong>Dynamic Resource Allocation</strong> (DRA, GA since v1.35) lets a Pod ask for a device with specific properties through a ResourceClaim. Device taints and tolerations are stable from v1.37, so a faulty device can be kept away from ordinary claims.</p>
+        <p>A <code>PriorityClass</code> gives Pods a number. When a high-priority Pod fits nowhere, the scheduler may <strong>preempt</strong> (evict) lower-priority Pods to make room.</p>
+      </details>
+    </section>
+
+    <section id="maintenance">
+      <h2>Emptying a node for maintenance</h2>
+      <p>A node sometimes needs a patch or a reboot. Its Pods move elsewhere first, so users notice nothing.</p>
+      <div class="stepper" data-stepper>
+        <section data-step="Cordon stops new Pods">
+          <p><code>kubectl cordon minikube-m02</code> marks the node unschedulable. <code>kubectl get nodes</code> shows it as <code>Ready,SchedulingDisabled</code>. Pods already there keep running.</p>
+        </section>
+        <section data-step="Drain moves the Pods away">
+          <p><code>kubectl drain minikube-m02 --ignore-daemonsets</code> cordons the node, then evicts its Pods. Their controllers create replacements on other nodes.</p>
+          <pre class="output"><code>node/minikube-m02 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-xtpdw, kube-system/kube-proxy-hf94l
+evicting pod default/web-757b6975cc-85nhh
+pod/web-757b6975cc-85nhh evicted
+node/minikube-m02 drained</code></pre>
+          <p>DaemonSet Pods run on every node by design, so drain skips them when given <code>--ignore-daemonsets</code>.</p>
+        </section>
+        <section data-step="The maintenance happens">
+          <p>The node is patched or rebooted. No new Pods land on it in the meantime.</p>
+        </section>
+        <section data-step="Uncordon reopens the node">
+          <p><code>kubectl uncordon minikube-m02</code> makes the node schedulable again. Pods that moved away stay where they are, because the scheduler places new Pods and never rebalances running ones.</p>
+        </section>
+      </div>
+      <p>Drain respects PodDisruptionBudgets, which set how many replicas of an app must stay up. A Pod with a nodeSelector that only one node satisfies has nowhere to go. It waits in <code>Pending</code> until that node returns.</p>
+    </section>
+
+    <section id="before-the-lab">
+      <h2>Before the lab</h2>
+      <p>The lab runs three nodes: <code>minikube</code>, <code>minikube-m02</code> and <code>minikube-m03</code>. It gives two files, <code>db.yaml</code> (a database Deployment) and <code>trainer.yaml</code> (a Pod that must run on <code>minikube-m03</code>). These commands appear in it:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>kubectl get nodes --show-labels</code></td><td>Lists nodes with all their labels, such as <code>kubernetes.io/hostname=minikube-m02</code>.</td></tr>
+            <tr><td><code>kubectl describe nodes | grep Taints</code></td><td>Shows each node's taints; <code>&lt;none&gt;</code> means none.</td></tr>
+            <tr><td><code>kubectl label node …</code> / <code>kubectl taint node …</code></td><td>Adds a label or a taint to a node.</td></tr>
+            <tr><td><code>kubectl get pods -o wide</code></td><td>Adds columns; <code>NODE</code> shows where each Pod runs.</td></tr>
+            <tr><td><code>kubectl describe pod trainer</code></td><td>Events at the end include <code>FailedScheduling</code> for a Pending Pod.</td></tr>
+            <tr><td><code>kubectl drain</code> / <code>kubectl uncordon</code></td><td>Empties a node, then reopens it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lab" class="lab-card" data-lab="scheduling">
+      <h2>Lab: steer Pods across three nodes</h2>
+      <p>Pin a database to the SSD node, reserve a node for GPU work, then drain the database's node and bring it back. Each task is checked automatically.</p>
+    </section>
+
+    <section id="quiz" class="quiz" data-quiz>
+      <h2>Check your understanding</h2>
+      <p class="quiz-intro">Five questions on the ideas in this lesson. Each answer comes with a short explanation.</p>
+      <div class="q" data-answer="b">
+        <p class="q-text">What does the scheduler decide?</p>
+        <ol class="q-options">
+          <li data-option="a">Which image a container uses</li>
+          <li data-option="b">Which node a new Pod runs on</li>
+          <li data-option="c">How many replicas a Deployment has</li>
+        </ol>
+        <p class="q-explain">The scheduler filters and scores nodes, then binds the Pod to the best one. The kubelet on that node starts it.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Node <code>node-3</code> has the taint <code>dedicated=gpu:NoSchedule</code>. A Pod tolerates it and has no nodeSelector. Where can it run?</p>
+        <ol class="q-options">
+          <li data-option="a">Only on <code>node-3</code></li>
+          <li data-option="b">On any node except <code>node-3</code></li>
+          <li data-option="c">On any node, <code>node-3</code> included</li>
+        </ol>
+        <p class="q-explain">A toleration only removes the barrier. Pulling the Pod onto <code>node-3</code> also takes a nodeSelector or node affinity.</p>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-text">A <code>NoSchedule</code> taint is added to a node that already runs five Pods. What happens to them?</p>
+        <ol class="q-options">
+          <li data-option="a">They keep running; only new Pods are affected</li>
+          <li data-option="b">They are evicted and placed elsewhere</li>
+          <li data-option="c">They restart in place</li>
+        </ol>
+        <p class="q-explain"><code>NoSchedule</code> only affects scheduling. <code>NoExecute</code> is the effect that evicts running Pods.</p>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-text">A Pod's events say <code>0/3 nodes are available: 3 node(s) didn't match Pod's node affinity/selector</code>. What is wrong?</p>
+        <ol class="q-options">
+          <li data-option="a">All three nodes are out of memory</li>
+          <li data-option="b">No node has the labels the Pod asks for</li>
+          <li data-option="c">The image name is misspelled</li>
+        </ol>
+        <p class="q-explain">The Pod's nodeSelector or affinity matches no node. Labelling a node, or fixing the rule, lets the scheduler place it.</p>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-text">Why is a taint alone not enough to keep other teams off a dedicated node?</p>
+        <ol class="q-options">
+          <li data-option="a">Taints expire after five minutes</li>
+          <li data-option="b">Taints only work on control-plane nodes</li>
+          <li data-option="c">Anyone who can create Pods can add a matching toleration</li>
+        </ol>
+        <p class="q-explain">Tolerations are part of the Pod spec, written by whoever creates the Pod. Admission policy or separate node pools enforce the rule.</p>
+      </div>
+    </section>
+
+    <section id="takeaways" class="takeaways">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>The scheduler filters nodes, scores the rest and binds the Pod; a Pod that fits nowhere stays Pending with a FailedScheduling event.</li>
+        <li>Labels with nodeSelector or affinity attract Pods; taints repel them; tolerations only permit.</li>
+        <li>Cordon stops new Pods, drain evicts running ones, and uncordon reopens the node.</li>
+        <li>Pods never move back on their own after a node returns.</li>
+      </ul>
+    </section>
+  </main>
+<aside class="page-toc" aria-label="On this page"><p class="page-toc-title">On this page</p><ol><li><a href="#how-scheduling-works" data-toc-for="how-scheduling-works">How the scheduler picks a node</a></li><li><a href="#attract" data-toc-for="attract">Attracting Pods with labels</a></li><li><a href="#taints-tolerations" data-toc-for="taints-tolerations">Repelling Pods with taints</a></li><li><a href="#maintenance" data-toc-for="maintenance">Emptying a node for maintenance</a></li><li><a href="#before-the-lab" data-toc-for="before-the-lab">Before the lab</a></li><li><a href="#lab" data-toc-for="lab">Lab: steer Pods across three nodes</a></li><li><a href="#quiz" data-toc-for="quiz">Check your understanding</a></li><li><a href="#takeaways" data-toc-for="takeaways">Key takeaways</a></li></ol></aside>
+</div><!-- /page-layout -->
+
+  <script src="../assets/js/course.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/sim/load.js" data-lab="../assets/labs/14-scheduling.js" defer></script>
+<!-- chrome:foot:start -->
+<footer class="site-footer"><div class="site-footer-inner"><p>© <span data-year>2026</span> Bishal Chapagain</p><nav class="footer-links" aria-label="Footer"><ul><li><a href="/blog/">Blog</a></li><li><a href="/learn/">Learn</a></li><li><a href="/blog/feed.xml">RSS</a></li><li><a href="https://www.linkedin.com/in/bishal123/" rel="me">LinkedIn</a></li><li><a href="https://github.com/bishalcpgn" rel="me">GitHub</a></li></ul></nav></div></footer>
+<!-- chrome:foot:end -->
+</body>
+</html>
