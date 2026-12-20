@@ -8,7 +8,7 @@ keywords: []
 medium: https://medium.com/@bishal_cpgn/four-supply-chain-attacks-that-changed-how-i-think-about-software-security-c0e93bf99ef9
 ---
 
-![](img-1.jpg)
+![Hand-drawn illustration of a developer running npm install on a laptop beside a chain from open source maintainer to npm, CI pipeline, build runner and production, each link flagged, with four attacks listed: maintainer phishing, CI worm, GitHub Action tag hijack and fake job interview](img-1.jpg)
 
 We started the project last spring. New service, six weeks to ship, so we did what everyone does and reached for the ecosystem. By the time the first build went green the lockfile had 1,247 entries in it. We had chosen about thirty. The rest arrived as dependencies of dependencies, and I could not have named one of their maintainers if you had paid me.
 
@@ -40,7 +40,7 @@ You add one package to package.json and run npm install. Three things had alread
 
 So the list of things you are trusting is always longer than your dependency list. It runs from the maintainer’s inbox all the way through to the base image under your container and the laptop you cloned that repository onto.
 
-![](img-2.png)
+![Diagram of the trust chain the four attacks broke: a phished maintainer inbox, stolen registry token, floating version range, CI runner secrets and a moved action tag lead to the cloud account, and an interview repo on a laptop reaches the same account through install scripts](img-2.png)
 
 Every link in that chain runs code you have not read using permissions you granted earlier and stopped thinking about. Both paths end in the same place, because a laptop and a build runner are the same kind of target: a machine holding live credentials, doing what it was told. Neither NIST nor SLSA has much to say about the laptop, which was never part of anybody’s build.
 

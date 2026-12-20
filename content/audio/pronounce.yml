@@ -1,0 +1,71 @@
+# How the Listen audio should say words the voice gets wrong (tools/blog.py audio).
+# Left: the word as written (whole word, case-sensitive). Right: what the voice should say.
+# A key starting with "re:" is a regular expression. Changing a line re-records only the paragraphs that use it.
+
+# Kubernetes and tools
+kubectl: cube control
+kubelet: cube let
+k8s: Kubernetes
+"re:\\bkube-": "cube "
+"re:\\bminikube\\b": mini cube
+"re:\\bMinikube\\b": Mini cube
+etcd: et C D
+nginx: engine X
+npm: N P M
+cosign: co-sign
+Trivy: Trivvy
+trivy: trivvy
+Kyverno: Kai verno
+Argo CD: Argo C D
+
+# Formats and acronyms said as words
+YAML: yammel
+yaml: yammel
+JSON: Jason
+SLSA: salsa
+SBOM: S-bomb
+SBOMs: S-bombs
+RBAC: R-back
+CEL: cell
+OWASP: Oh-wasp
+NIST: nist
+VEX: vex
+MITRE: Miter
+ATT&CK: Attack
+STRIDE: Stride
+MAESTRO: Maestro
+DREAD: Dread
+PASTA: Pasta
+
+# Acronyms spelled out
+CI/CD: C I C D
+OIDC: O I D C
+LLM: L L M
+LLMs: L L Ms
+CNCF: C N C F
+CVE: C V E
+CVEs: C V Es
+CVSS: C V S S
+CRD: C R D
+CRDs: C R Ds
+HPA: H P A
+PVC: P V C
+PVCs: P V Cs
+PV: P V
+SPDX: S P D X
+"re:\\bL([1-4])\\b": "level \\1"
+
+# Column names and severities written in capitals
+STATUS: status
+READY: ready
+NAME: name
+RESTARTS: restarts
+NAMESPACE: namespace
+CRITICAL: critical
+HIGH: high
+MEDIUM: medium
+LOW: low
+
+# Abbreviations
+e.g.: for example
+i.e.: that is

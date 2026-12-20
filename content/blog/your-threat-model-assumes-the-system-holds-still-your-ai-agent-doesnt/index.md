@@ -9,7 +9,7 @@ keywords: []
 medium: https://blog.stackademic.com/your-threat-model-assumes-the-system-holds-still-your-ai-agent-doesnt-f7148df1b0ea
 ---
 
-![](img-1.png)
+![Cover illustration contrasting a static world of known assets and stable flows, used by STRIDE, DREAD and PASTA, with an AI agent breaking through a wall to execute code, browse the web, send email and spawn resources in a dynamic world that needs MAESTRO](img-1.png)
 
 You know the ritual. Boxes for the processes, arrows for the data, a couple of dotted lines where trust changes hands, then a STRIDE pass laid over the top. If you have been doing this for more than a year, you can produce that diagram half asleep. It works. It has worked for twenty-five years.
 
@@ -31,7 +31,7 @@ Most write-ups list the classic frameworks as if they were competing products an
 
 Microsoft, 1999. STRIDE is six threat categories, each the mirror image of a security property you are trying to preserve.
 
-![](img-2.png "STRIDE: the six categories")
+![Table mapping each STRIDE threat to the property it violates: spoofing to authentication, tampering to integrity, repudiation to non-repudiation, information disclosure to confidentiality, denial of service to availability, and elevation of privilege to authorization](img-2.png "STRIDE: the six categories")
 
 The method is simple. Draw a data flow diagram, then walk each element and each flow asking “which of the six applies here?” Its strength is completeness and teachability. A junior engineer can be productive with it in an afternoon. Its limitation is just as clean: STRIDE *identifies* threats, it does not *prioritize* them. You finish a pass with a long list and no ranking.
 
@@ -39,7 +39,7 @@ The method is simple. Draw a data flow diagram, then walk each element and each 
 
 DREAD is the prioritization half that STRIDE lacks. Rate each threat 1 to 10 on five axes, then combine.
 
-![](img-3.png "DREAD: the five axes")
+![Table of the DREAD axes and the question each asks: damage, how bad the impact is; reproducibility, how reliably it triggers; exploitability, how much effort it takes; affected users, how many are hit; discoverability, how easily an attacker finds it](img-3.png "DREAD: the five axes")
 
 Its strength is fast triage, a rough number to sort a backlog. Its weakness is that the numbers are subjective. Two analysts score the same threat differently, and “Discoverability” in particular quietly rewards security-through-obscurity thinking. Which is why DREAD today is more remembered than used. Know it so you recognize it in an old doc. Do not build a program on it.
 
@@ -61,7 +61,7 @@ Its strength is business alignment. It ties every technical threat back to attac
 
 Look at what we just did.
 
-![](img-4.png "The classics, by the job they do")
+![Table comparing the classic frameworks: STRIDE is a taxonomy for what threats exist, DREAD a scoring model for how bad each is, and PASTA a process for running the whole engagement when the work justifies a program](img-4.png "The classics, by the job they do")
 
 These are not rivals. In a real engagement you would run PASTA as the outer process, reach for STRIDE inside its threat-analysis stage, and score the results with something (even if not DREAD specifically). Asking “should I use STRIDE or PASTA?” is like asking “should I use a hammer or a house?” One nests inside the other.
 
@@ -92,7 +92,7 @@ An LLM-driven agent violates both.
 
 **Data becomes control flow.** This is the one that truly breaks STRIDE. Injection is an old story ; SQL injection, XSS, command injection all turn untrusted input into execution. But those have a fix: keep the planes apart, parameterize, and the separation holds. Prompt injection is the injection you *can’t* parameterize. When an agent pulls untrusted text into its context window (a retrieved document, a tool’s output, the body of an email), that text can *become instructions* and nothing in the context window structurally marks the retrieved email as data and the system prompt as code. The model is built to obey natural language; that is the property no parameterized query can rescue you from.
 
-![](img-5.png "Data enters, gets read as a command")
+![Flow diagram: untrusted text such as an email, retrieved document or tool output enters the model context window as data and is then read as an instruction the agent obeys](img-5.png "Data enters, gets read as a command")
 
 That is prompt injection, and the direction is the whole story. Something enters as **data** and, by the time it reaches the model’s instruction-processing, gets treated as a **command**. Tampering (with data) and Elevation (of privilege) collapse into a single event. STRIDE’s entire organizing principle, that these are separate categories on separate flows, stops carving reality at the joints.
 
@@ -104,11 +104,11 @@ MAESTRO (**M**ulti-**A**gent **E**nvironment, **S**ecurity, **T**hreat, **R**isk
 
 ## The seven layers
 
-![](img-6.png "MAESTRO’s seven layers")
+![Table of MAESTRO's seven layers with what lives in each and representative threats, from foundation models and data operations through agent frameworks, infrastructure, observability and security controls, up to the multi-agent ecosystem](img-6.png "MAESTRO’s seven layers")
 
 A note on Layer 6: in CSA’s original architecture it is drawn as a *vertical* layer cutting across the other six, not a seventh rung in the ladder. It sits alongside everything else because it touches everything else.
 
-![](img-7.png "The agentic stack, with Security & Compliance cutting across it")
+![Diagram of the agentic stack drawn as layers 1 to 7, from foundation models up to the agent ecosystem, with layer 6, security and compliance, placed outside the stack as a vertical layer that touches all the others](img-7.png "The agentic stack, with Security & Compliance cutting across it")
 
 Two design choices deserve a security practitioner’s attention.
 
@@ -124,7 +124,7 @@ Abstract frameworks do not stick. So let us trace a real attack path through a c
 
 A **customer-support agent**. It reads incoming support emails, searches a knowledge base through RAG to draft answers, and can call an internal refund\_api for eligible cases. A standard agentic loop: perceive → retrieve → reason → act.
 
-![](img-8.png "The customer-support agent loop")
+![Diagram of the example support agent: an incoming email goes to the agent, which loops through retrieval from a knowledge base, reasoning with the LLM and a tool call that can hit refund_api or send an outbound email](img-8.png "The customer-support agent loop")
 
 ## Attack path A: live prompt injection
 
@@ -134,7 +134,7 @@ An attacker sends a support email with a payload buried in the signature:
 
 Now trace it across MAESTRO layers. Each hop is a crossing, and the crossings are the point.
 
-![](img-9.png "One email, four layers, three crossings")
+![Attack path across four MAESTRO layers: the email lands as data in layer 2, becomes an instruction in the foundation model at layer 1, the hijacked plan calls refund_api in layer 3, and customer data leaves the network at layer 4](img-9.png "One email, four layers, three crossings")
 
 - **Layer 2, Data Operations.** The email lands in context as *data*. Inert, supposedly. It enters wearing the “just content” costume.
 - **Layer 1, Foundation Model.** The LLM reads the context and cannot structurally distinguish the malicious signature from its real system instructions. The bytes cross from data-role to instruction-role. This is the data-becomes-instruction inversion, live.
@@ -145,7 +145,7 @@ One email. Four layers. No single component was “breached” in the classic se
 
 And the defenses fall out of the crossings, one per hop.
 
-![](img-10.png "Defend the crossings, not the boxes")
+![Table of one defense per crossing: provenance-tag ingested content from layer 2 to 1, require validated structured tool arguments from 1 to 3, and allowlist outbound destinations from 3 to 4 so exfiltration has nowhere to go](img-10.png "Defend the crossings, not the boxes")
 
 You defend the crossings, not the boxes.
 
@@ -163,7 +163,7 @@ Try tracing it yourself. Which layer does the payload *enter* at? Where does the
 
 MAESTRO does not retire the classics. It is the agentic-native orchestration frame you hang them inside.
 
-![](img-11.png "The classics, once MAESTRO is the frame")
+![Table of each classic tool's role inside MAESTRO: STRIDE within a single layer, attack trees spanning layers, MITRE ATLAS and OWASP LLM Top 10 as technique libraries, LINDDUN for privacy, and PASTA as the outer process](img-11.png "The classics, once MAESTRO is the frame")
 
 What MAESTRO adds that none of them have: the seven-layer stack, cross-layer path analysis, controls-as-attackable, and first-class treatment of emergent multi-agent behavior.
 

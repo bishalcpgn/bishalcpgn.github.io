@@ -1,0 +1,121 @@
+/* "Listen" tray for blog posts and course lessons (see assets/js/listen.js).
+   Shared by the main site and the course, so every colour falls back from the site's
+   variable names to the course's. */
+.listen {
+  --listen-accent: var(--blue, var(--accent, #1f55e6));
+  --listen-tint: var(--blue-tint, var(--info-soft, #e9efff));
+  --listen-line: var(--rule, var(--border, #dce1e8));
+  --listen-ink: var(--ink, var(--text, #12151c));
+  --listen-muted: var(--muted, var(--text-muted, #566070));
+
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem 0;
+  padding: 0.25rem;
+  background: var(--surface, #fff);
+  border: 1px solid var(--listen-line);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  font-size: 0.8125rem;
+  line-height: 1;
+  transition: border-color 0.15s ease;
+}
+.listen[hidden] { display: none; }
+.listen.is-active { border-color: var(--listen-accent); }
+
+.listen button,
+.listen select {
+  font: inherit;
+  color: var(--listen-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  height: 2rem;
+  cursor: pointer;
+}
+.listen button:hover,
+.listen select:hover { background: var(--listen-tint); }
+.listen button:focus-visible,
+.listen select:focus-visible {
+  outline: 2px solid var(--listen-accent);
+  outline-offset: 1px;
+}
+.listen button:disabled { cursor: progress; opacity: 0.7; }
+
+/* Listen / Pause / Resume */
+.listen__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.8rem 0 0.65rem;
+  font-weight: 600;
+  color: var(--listen-accent) !important;
+  background: var(--listen-tint) !important;
+}
+.listen__play:hover { filter: brightness(0.97); }
+.listen__time {
+  font-weight: 400;
+  color: var(--listen-muted);
+}
+.listen__time::before { content: "· "; }
+.listen__time[hidden] { display: none; }
+
+/* Stop */
+.listen__stop {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  padding: 0;
+}
+.listen__stop[hidden] { display: none; }
+
+/* Speed, after a thin divider */
+.listen__speed {
+  display: flex;
+  align-items: center;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--listen-line);
+}
+.listen select {
+  padding: 0 0.4rem 0 0.55rem;
+  color: var(--listen-muted);
+  font-variant-numeric: tabular-nums;
+}
+.listen select option { color: initial; background: initial; }
+
+.listen svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+  flex: none;
+}
+.listen__stop svg { width: 0.625rem; height: 0.625rem; }
+
+.listen .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The block being read. */
+.is-reading {
+  background: var(--blue-tint, var(--info-soft, #e9efff));
+  box-shadow: 0 0 0 0.35rem var(--blue-tint, var(--info-soft, #e9efff));
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .listen, .is-reading { transition: none; }
+}
+@media print {
+  .listen { display: none !important; }
+}

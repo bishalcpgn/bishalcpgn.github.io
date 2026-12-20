@@ -11,7 +11,7 @@ medium: https://medium.com/@bishal_cpgn/what-slsa-actually-promises-and-what-it-
 
 *A beginner’s guide to software supply chain security.*
 
-![](img-1.png)
+![Hand-drawn cover showing the supply chain stages source, build, package, distribute and use, a sample SLSA provenance record with repo, commit, workflow, builder and signature, and a note that provenance proves origin, not safety](img-1.png)
 
 For about a year I could explain SLSA, the software supply chain security framework to anyone who asked. Tracks, levels, provenance, attestations. I had the vocabulary down.
 
@@ -27,7 +27,7 @@ A supply chain attack targets that trust. Rather than breaking into your servers
 
 The chain has four stages and every one of them is a target.
 
-![](img-2.png "fig: supply-chain-map")
+![Diagram of the four supply chain stages, source, build, distribution and consumption, each with its typical attack: stolen maintainer account, poisoned cache or hijacked runner, typosquat or account takeover, and at consumption no gate that can fail](img-2.png "fig: supply-chain-map")
 
 Look at the last stage. Verification is your job, not the framework’s.
 
@@ -61,7 +61,7 @@ The signing usually runs through Sigstore, and the part worth understanding is t
 
 Inside one attestation you’ll find the following:
 
-![](img-3.png "fig: inside-attestation")
+![A sample SLSA provenance attestation whose fields, type, subject, digest, builder, build type, repo, ref and start time, all describe origin. It proves the artifact came untampered from that source, and says nothing about code quality, known CVEs, a legitimate commit or install-time behavior](img-3.png "fig: inside-attestation")
 
 Notice the red box. Every field answers a question about origin, and none of them says anything about code quality. That isn’t an oversight in the design; it’s the whole point of it.
 
@@ -75,7 +75,7 @@ The dependency list inside build provenance is explicitly best-effort, even at t
 
 SLSA is organised into tracks. Each covers a different part of the chain and has its own ladder of levels. Two tracks are approved today. Because they are separate ladders, saying “we’re SLSA L3” doesn’t mean much on its own, and Build L3 alongside Source L1 is a completely normal place to be sitting.
 
-![](img-4.png "fig: slsa-tracks")
+![Two separate SLSA ladders side by side: the Build track from L0, no guarantee, to L3, isolated builds, and the Source track from L1, version control, to L4, two-person review. A callout marks the gap between Build L2 and L3, where isolation lives](img-4.png "fig: slsa-tracks")
 
 ## The Build track: how the artifact was made
 
@@ -111,7 +111,7 @@ Build provenance proves the pipeline built what it claims to have built. Source 
 
 Since v1.0 the spec splits the work three ways: producing provenance, distributing it, and verifying it. The industry has poured nearly all of its energy into the first two.
 
-![](img-5.png "fig: generate-vs-verify")
+![Three columns showing where industry effort went: Produce and Distribute are full of tools such as actions/attest, npm provenance, Sigstore and OCI referrers, while the Verify column, the gate that stops a deploy, is mostly empty](img-5.png "fig: generate-vs-verify")
 
 Generating provenance and then never checking it accomplishes nothing. The attestation sits in a registry, correctly signed, describing a build that nobody ever compared against anything. Provenance you never verify is a log file.
 

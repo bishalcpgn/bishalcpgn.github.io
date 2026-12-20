@@ -138,6 +138,7 @@ keywords: [github actions security, github oidc aws]   # searches to rank for; t
 cover: cover.png           # optional social image; default is the first image in the post
 medium: https://medium.com/@bishal_cpgn/...   # optional, after importing to Medium
 draft: true                # optional; drafts are previewed locally but never published
+listen: false              # optional; hides the "Listen" button on this post (it is on by default)
 ---
 ```
 
@@ -184,6 +185,76 @@ so links to it break.
 | Tables, `**bold**`, `*italic*`, `` `code` ``, `> quote`, lists, `~~strike~~` | As usual. |
 | `[Other post](/blog/other-slug/)` | An internal link (the checks ask for at least one per post). |
 | `<!-- note -->` | A comment that is not published. |
+
+### Listen button (read aloud)
+
+Every post and every course lesson gets a "Listen" button under its title. You don't add the button: the build
+puts it there, so new posts and new lessons get it by themselves. What you do add is the **recorded audio**.
+
+**Recorded audio (Piper).** Each paragraph is recorded once on your computer with a natural-sounding
+[Piper](https://rhasspy.github.io/piper-samples/) voice (`en_US-ljspeech-high`, public domain), saved as a small
+MP3 in `content/audio/`, and committed to git like an image. Readers hear the same voice on every device.
+
+After you write or edit a post or lesson, before you push:
+
+```bash
+python3 tools/blog.py audio            # with the .venv active; records only new or changed paragraphs
+git add content/audio                  # commit the audio with the text it belongs to
+```
+
+- `audio --status` lists pages that still need recording; `audio --only 04-pods` records just matching pages.
+- A typo fix re-records only that paragraph (a few seconds). A whole new lesson takes about as long to record
+  as to listen to (the high-quality voice works at roughly real time on this laptop). Ctrl+C is safe: finished
+  paragraphs are kept, and the next run carries on.
+- Clips nobody uses any more are deleted automatically, so `content/audio/` only holds what the site plays.
+- If you push without recording, nothing breaks: `build` (and CI) prints a warning listing those pages, and
+  their Listen button uses the reader's browser voice until you record them.
+
+One-time setup for recording (CI never needs this):
+
+```bash
+. .venv/bin/activate
+pip install -r tools/requirements-audio.txt   # Piper and an MP3 encoder; no ffmpeg needed
+```
+
+The first `audio` run downloads the voice (about 115 MB) into `.cache/piper/`, which git ignores.
+
+**Settings** are under `listen:` in `content/site.yml` (voice, MP3 bit rate, speaking speed, pause between
+sentences). Changing one re-records everything (about 4.5 hours of audio for the current site), so choose once.
+
+**Pronunciation.** If the voice says a word wrongly, add it to `content/audio/pronounce.yml`, for example
+`kubectl: cube control` or `SLSA: salsa`, then run `audio` again. Only paragraphs with that word are re-recorded.
+The text on the page doesn't change.
+
+**What readers get**
+
+- Listen / Pause / Resume, Stop, and a speed choice (1× to 1.75×, remembered between pages). The paragraph being
+  read is highlighted and kept in view. Esc stops it; headphone and lock-screen buttons work too.
+- It reads the title, then the headings, paragraphs, lists, definitions, quotes and image captions. It skips
+  code blocks, tables, labs, quizzes, and anything marked `data-listen-skip`.
+- Nothing downloads until someone presses Listen, then one paragraph at a time, so pages load as fast as before
+  and SEO is unaffected. The audio isn't in the sitemap.
+- On a page without recordings, the browser's own voice is used (quality depends on the device). If the browser
+  can't speak either, the button stays hidden, so it never shows broken.
+
+**How it is wired up**
+
+| Where | What does it |
+|---|---|
+| Blog posts | `tools/templates/post.html` (`{{listen_head}}` and `{{listen}}`), filled by `build_post()` in `tools/blog.py` |
+| Course lessons and reference pages | `add_listen()` in `tools/learn.py`, run when the course is copied to `_site/`. Your lesson files are not changed. |
+| Recording and matching audio | `tools/audio.py`: `blog.py audio` records; every `build` copies `content/audio/` to `_site/audio/` and points each fully recorded page at its clip list |
+| The player | `site/assets/js/listen.js` and `site/assets/css/listen.css`, shared by the blog and the course |
+
+`tools/audio.py` and `listen.js` pick the text to read with the same rules (the READ/SKIP lists in both); if you
+change one, change the other. Clips are matched to paragraphs by a hash of their letters and digits, so changing
+punctuation or spacing doesn't need a new recording.
+
+To leave it out: `listen: false` in a post's front matter; `data-listen="off"` on a course page's `<main>`;
+or `data-listen-skip` on any block in a lesson (or in raw HTML in a post) that shouldn't be read aloud.
+
+Image descriptions (the alt text in `![What it shows](img.png)`) are what screen readers say for a picture,
+so write one for every image. `check` warns about images without one.
 
 ### Comments
 
@@ -242,7 +313,8 @@ GitHub Actions runs all of these before every deploy, so a broken lab can't go l
 
 - Runs the course's generator (Node), then checks every page: canonical URL, description present and
   120–160 characters, no duplicate ids, no broken relative links. Errors stop the build.
-- Copies the course to `_site/learn/<slug>/`, minus the files that are not deployed.
+- Copies the course to `_site/learn/<slug>/`, minus the files that are not deployed, and adds the
+  "Listen" button to every lesson and reference page (see "Listen button" above).
 - Lists the course on `/learn/`. Its title and description come from the course home page, which the generator
   fills from `course.js`, so they are written once.
 - Adds every course page to `sitemap.xml` and `llms.txt`.

@@ -5,6 +5,7 @@
     python3 tools/blog.py check                 SEO and content checks only
     python3 tools/blog.py serve                 build with drafts, preview at http://127.0.0.1:8000, rebuild on save
     python3 tools/blog.py build                 production build into _site/ (what GitHub Actions deploys)
+    .venv/bin/python tools/blog.py audio        record Listen audio for new or changed paragraphs (Piper)
 
 Each post is a folder:  content/blog/<slug>/index.md  plus its images (png, jpg, jpeg, gif, webp).
 The folder name is the URL: /blog/<slug>/. See README.md for the front matter.
@@ -40,6 +41,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
 
+import audio
 import learn
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,7 +59,8 @@ OG_WIDTH = 1200
 WORDS_PER_MINUTE = 230
 
 CSP_POST = ("default-src 'none'; script-src 'self' https://giscus.app; style-src 'self' https://giscus.app; "
-            "frame-src https://giscus.app; img-src 'self' data:; font-src 'self'; base-uri 'none'; "
+            "frame-src https://giscus.app; img-src 'self' data:; font-src 'self'; media-src 'self'; "
+            "connect-src 'self'; base-uri 'none'; "
             "form-action 'none'; upgrade-insecure-requests")
 CSP_PAGE = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
             "base-uri 'none'; form-action 'none'; upgrade-insecure-requests")
@@ -119,6 +122,11 @@ class Post:
     @property
     def minutes(self) -> int:
         return max(1, -(-self.words // WORDS_PER_MINUTE))
+
+    @property
+    def listen(self) -> bool:
+        """Show the Listen button (on unless the front matter says listen: false)."""
+        return self.meta.get("listen", True) is not False
 
     @property
     def path(self) -> str:
@@ -551,6 +559,8 @@ def build_post(post: Post, posts: list[Post]) -> None:
         "updated_html": (f'<span>Updated <time datetime="{post.updated}">{long_date(post.updated)}</time></span>'
                          if post.updated != post.date else ""),
         "minutes": post.minutes, "post_title": esc(post.title),
+        "listen_head": learn.LISTEN_HEAD.rstrip() if post.listen else "",
+        "listen": ("        " + learn.listen_bar(".prose-body")) if post.listen else "",
         "tags_html": "".join(f'<li><a class="tag" href="{tag_path(t)}">{esc(t)}</a></li>' for t in post.tags),
         "body": post.html.rstrip(), "related": related(post, posts),
         "medium_html": f'Also published on <a href="{esc(medium)}">Medium</a>.' if medium else "",
@@ -800,6 +810,7 @@ def build(drafts: bool, quiet: bool = False) -> int:
         report_courses(courses)
         return 1
     build_feeds(published, courses, tag_paths)
+    audio.install(OUT, quiet)
     if not quiet:
         print(paint("32", f"\nbuilt {len(published)} post(s), {len(courses)} course(s) and {redirects} redirect(s) "
                           f"into {OUT.relative_to(ROOT)}/"))
@@ -810,11 +821,31 @@ def cmd_build(args) -> int:
     return build(drafts=args.drafts)
 
 
+def cmd_audio(args) -> int:
+    # Read pages from a private build, so a running `serve` (which rebuilds _site/ on every save) can't
+    # pull the files away mid-run. `serve` and `build` pick the new audio up by themselves.
+    global OUT
+    site_out, OUT = OUT, ROOT / ".cache" / "audio-build"
+    try:
+        if build(drafts=False, quiet=True):
+            return 1
+        if args.status:
+            return audio.status(OUT)
+        code = audio.record(OUT, only=args.only, jobs=args.jobs)
+        if code == 0:
+            stale = audio.install(OUT, quiet=True)
+            print(f"\naudio ready for {len(audio.listen_pages(OUT)) - len(stale)} of {len(audio.listen_pages(OUT))} "
+                  "page(s). Commit content/audio/ with your changes.")
+        return code
+    finally:
+        OUT = site_out
+
+
 def snapshot() -> dict:
     files = {}
     for base in (CONTENT, SITE_SRC, TEMPLATES):
         for f in base.rglob("*"):
-            if f.is_file():
+            if f.is_file() and not f.is_relative_to(audio.CLIPS):   # clips change all through a recording
                 files[f] = f.stat().st_mtime
     return files
 
@@ -921,6 +952,11 @@ def main() -> int:
     p = sub.add_parser("serve", help="build with drafts and preview locally, rebuilding on save")
     p.add_argument("--port", type=int, default=8000)
     p.set_defaults(func=cmd_serve)
+    p = sub.add_parser("audio", help="record Listen audio with Piper (run with .venv/bin/python)")
+    p.add_argument("--status", action="store_true", help="only list pages that need recording")
+    p.add_argument("--only", metavar="TEXT", help="only pages whose path contains TEXT, e.g. 04-pods")
+    p.add_argument("--jobs", type=int, help="parallel workers (default: about a third of your CPU cores, max 4)")
+    p.set_defaults(func=cmd_audio)
     args = parser.parse_args()
     return args.func(args)
 

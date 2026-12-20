@@ -170,6 +170,33 @@ def copy_course(course: Course, out: Path) -> None:
         return NOT_DEPLOYED & set(names) if Path(folder) == course.src else set()
 
     shutil.copytree(course.src, dest, ignore=ignore)
+    for page in [*sorted((dest / "lessons").glob("*.html")), *sorted((dest / "reference").glob("*.html"))]:
+        page.write_text(add_listen(page.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+# ---------- "Listen" button (site/assets/js/listen.js) ----------
+# Blog posts get it from tools/templates/post.html. Course lessons and reference pages get it here,
+# when the course is copied into _site/, so a new lesson needs nothing extra. Leave a page out with
+# data-listen="off" on its <main>, or a block with data-listen-skip.
+LISTEN_HEAD = ('  <link rel="stylesheet" href="/assets/css/listen.css">\n'
+               '  <script src="/assets/js/listen.js" defer></script>\n')
+
+
+def listen_bar(selector: str) -> str:
+    """The placeholder listen.js fills in: it stays hidden in browsers that can't speak."""
+    return f'<div class="listen" data-listen="{html.escape(selector, quote=True)}" hidden></div>'
+
+
+def add_listen(page: str, selector: str = "#main") -> str:
+    """Add the Listen button under the page's first <h1>, and its script and styles to the <head>."""
+    main = re.search(r"<main\b[^>]*>", page)
+    if not main or "data-listen" in page or 'data-listen="off"' in main.group(0):
+        return page
+    h1 = re.compile(r"</h1>", re.I).search(page, main.end())
+    if not h1 or "</head>" not in page:
+        return page
+    page = page[:h1.end()] + "\n" + listen_bar(selector) + page[h1.end():]
+    return page.replace("</head>", LISTEN_HEAD + "</head>", 1)
 
 
 REDIRECT_PAGE = """<!DOCTYPE html>

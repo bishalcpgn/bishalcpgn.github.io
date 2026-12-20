@@ -32,6 +32,14 @@ topics:
   - Threat modeling
   - AI for red teaming
 
+# Recorded audio for the "Listen" button on posts and lessons (tools/blog.py audio).
+# Changing any of these re-records everything (about 4.5 hours of audio), so choose once.
+listen:
+  voice: en_US-ljspeech-high   # a Piper voice; public domain. See https://rhasspy.github.io/piper-samples/
+  bitrate: 48                  # MP3 kbit/s, mono. 48 is clear for speech at about 360 KB a minute
+  length_scale: 1.0            # above 1 speaks slower, below 1 faster (readers can also pick 1x to 1.75x)
+  sentence_silence: 0.3        # seconds of pause between sentences
+
 profiles:
   linkedin: https://www.linkedin.com/in/bishal123/
   github: https://github.com/bishalcpgn
