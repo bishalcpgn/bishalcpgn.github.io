@@ -26,7 +26,7 @@ finished site in `_site/`, and GitHub Actions publishes `_site/` to GitHub Pages
 │   └── learn/<slug>/         one folder per course (static pages + course.yml)  →  /learn/<slug>/
 ├── site/                     hand-written pages and shared assets, copied as they are
 │   ├── index.html            home page: work, skills, certifications, contact
-│   ├── 404.html, robots.txt, CNAME, favicon.svg, og-image.png, .well-known/
+│   ├── 404.html, robots.txt, CNAME, favicon.png, favicon.ico, apple-touch-icon.png, og-image.png, .well-known/
 │   └── assets/               css/, js/, fonts/, img/
 ├── tools/
 │   ├── blog.py               the build: check, build, serve, new

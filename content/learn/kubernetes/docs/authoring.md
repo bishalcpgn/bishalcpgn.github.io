@@ -56,7 +56,7 @@ write any of those yourself**.
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pods: your first workload · Kubernetes Labs</title>
   <meta name="description" content="Run, inspect, debug and delete your first Pod.">
-  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
   <link rel="preload" href="../assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/fonts.css">   <!-- Recursive, shared with the main site -->
   <link rel="stylesheet" href="../assets/css/tokens.css">
