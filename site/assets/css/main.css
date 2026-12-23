@@ -869,6 +869,24 @@ code {
   font-size: var(--fs-small);
 }
 
+/* "Container security series · Part 1", above the title in lists and on the post. */
+.series {
+  margin-bottom: 0.2rem;
+  color: var(--purple);
+  font-size: var(--fs-small);
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.post-head .series {
+  margin: 1.1rem 0 0;
+  font-size: 1.0625rem;
+}
+
+.post-head .series + .post-head__title {
+  margin-top: 0.35rem;
+}
+
 .post__title {
   font-size: 1.3rem;
   font-weight: 750;
@@ -1407,7 +1425,9 @@ abbr[title] {
 }
 
 .prose-body pre {
-  padding: 1rem 1.2rem;
+  --pad: 1.2rem;
+
+  padding: 1rem var(--pad);
   overflow-x: auto;
   border: 1px solid var(--rule);
   border-radius: 12px;
@@ -1416,10 +1436,13 @@ abbr[title] {
   line-height: 1.6;
 }
 
+/* A block at the size of its <pre>, so every line is equally tall, also a highlighted one. */
 .prose-body pre code {
+  display: block;
   padding: 0;
   border: 0;
   background: none;
+  font-size: 1em;
 }
 
 .prose-body img {
@@ -1577,17 +1600,138 @@ abbr[title] {
 /* ---------- code, tables and drafts in posts (tools/blog.py) ---------- */
 
 /* Syntax colours come from the site palette, so they follow light and dark themes. */
-.prose-body pre.code {
+.code-box {
   position: relative;
 }
 
-.prose-body pre.code[data-lang]::before {
-  content: attr(data-lang);
+.prose-body .code-box pre {
+  margin: 0;
+}
+
+.prose-body .code-box--low pre {
+  padding-top: 2.9rem;
+}
+
+.code-box[data-label]::before {
+  content: attr(data-label);
   position: absolute;
-  top: 0.4rem;
-  right: 0.75rem;
+  top: 0.65rem;
+  right: 3.1rem;
   color: var(--muted);
   font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.no-js .code-box[data-label]::before {
+  right: 0.9rem;
+}
+
+/* The copy button on code and commands. site.js adds it. */
+.copy {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--muted);
+  color: var(--ink);
+}
+
+/* Commands and their output (```terminal in a post): one box, the command on top and the output underneath. */
+.prose-body .terminal {
+  --pad: 1.2rem;
+
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.prose-body .terminal pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.prose-body .terminal pre:focus-visible {
+  outline-offset: -3px;
+}
+
+.terminal__cmd {
+  position: relative;
+}
+
+.terminal__cmd + .terminal__cmd,
+.terminal__cmd + .terminal__out,
+.terminal__out + .terminal__cmd {
+  border-top: 1px solid var(--rule);
+}
+
+.terminal__note {
+  color: var(--muted);
+}
+
+.terminal__prompt {
+  color: var(--purple);
+  user-select: none;
+}
+
+.terminal__out {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.terminal__label {
+  display: block;
+  padding: 0.7rem var(--pad);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.prose-body .terminal__label + pre {
+  margin-top: -0.4rem;
+  padding-top: 0;
+}
+
+/* The line that matters. It reaches both edges of the box, also when the output scrolls sideways. */
+.terminal__key {
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: calc(100% + 2 * var(--pad));
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: calc(var(--pad) - 3px) var(--pad);
+  border-left: 3px solid var(--purple);
+  background: var(--purple-tint);
+  color: var(--ink);
+}
+
+@media (max-width: 40rem) {
+  /* Room to scroll the end of a long command out from under the button. */
+  .prose-body .terminal__cmd pre {
+    padding-right: 3.4rem;
+  }
+}
+
+@media (max-width: 47rem) {
+  /* On a small screen most first lines are too long to share a row with the label and the button. */
+  .prose-body .code-box pre {
+    padding-top: 2.9rem;
+  }
 }
 
 .hl-c, .hl-c1, .hl-cm, .hl-cs, .hl-ch, .hl-cp { color: var(--muted); font-style: italic; }
@@ -1604,6 +1748,10 @@ abbr[title] {
   overflow-x: auto;
   border-collapse: collapse;
   font-size: var(--fs-small);
+}
+
+.prose-body > * + table {
+  margin-top: 1.38em;              /* the same gap as the text around it, which is larger */
 }
 
 .prose-body th,

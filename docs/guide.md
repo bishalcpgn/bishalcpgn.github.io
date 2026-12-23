@@ -135,6 +135,8 @@ tags:                      # categories; see "Tags (categories)" below
 - Supply chain security
 - CI/CD
 keywords: [github actions security, github oidc aws]   # searches to rank for; the first is the main one
+series: Container security # optional; shows "Container security series · Part 1" above the title everywhere
+part: 1                    # the number of this post in the series
 cover: cover.png           # optional social image; default is the first image in the post
 medium: https://medium.com/@bishal_cpgn/...   # optional, after importing to Medium
 draft: true                # optional; drafts are previewed locally but never published
@@ -181,7 +183,8 @@ so links to it break.
 | `## Heading` | A section heading with a link anchor. Don't use `#`: the title is the page's H1. |
 | `![What it shows](diagram.png)` | A WebP image with its size set, lazy-loaded after the first. Alt text matters for search and screen readers. |
 | `![What it shows](diagram.png "Caption")` | The same, with a caption underneath. |
-| ` ```bash ` … ` ``` ` | A highlighted code block (any Pygments language: bash, yaml, python, go, hcl, json, dockerfile, …). |
+| ` ```bash ` … ` ``` ` | A highlighted code block with a copy button (any Pygments language: bash, yaml, python, go, hcl, json, dockerfile, …). Its label is the language, or the file name if you add one: ` ```js server.js `. |
+| ` ```terminal ` … ` ``` ` | Commands with their real output, in one box with a copy button. `$ ` starts a command, `> ` continues it, and the rest is output. Start an output line with `! ` to highlight it. Mark cut lines with `...`, and end with only `$` when a command prints nothing. An empty line between two commands gives the next one its own copy button. About 75 characters fit on a line. |
 | Tables, `**bold**`, `*italic*`, `` `code` ``, `> quote`, lists, `~~strike~~` | As usual. |
 | `[Other post](/blog/other-slug/)` | An internal link (the checks ask for at least one per post). |
 | `<!-- note -->` | A comment that is not published. |
@@ -202,6 +205,8 @@ python3 tools/blog.py audio            # with the .venv active; records only new
 git add content/audio                  # commit the audio with the text it belongs to
 ```
 
+- Drafts are recorded too, so `serve` plays the recorded voice before you publish. A draft that isn't recorded yet
+  plays in the browser's own voice, which sounds different.
 - `audio --status` lists pages that still need recording; `audio --only 04-pods` records just matching pages.
 - A typo fix re-records only that paragraph (a few seconds). A whole new lesson takes about as long to record
   as to listen to (the high-quality voice works at roughly real time on this laptop). Ctrl+C is safe: finished

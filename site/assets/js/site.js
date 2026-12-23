@@ -100,6 +100,54 @@
     apply(fromUrl(), false);
   }
 
+  /* ---------- a copy button on code and commands in posts ----------
+     A file is copied whole. Commands are copied without the "$" and without their # notes, which some
+     shells don't accept at the prompt. */
+
+  if (navigator.clipboard) {
+    const icon = (paths) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+    const copyIcon = icon('<rect x="9" y="9" width="11" height="11" rx="2.5"/>' +
+      '<path d="M5.5 15A1.5 1.5 0 0 1 4 13.5v-8A1.5 1.5 0 0 1 5.5 4h8A1.5 1.5 0 0 1 15 5.5"/>');
+    const doneIcon = icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+    const failIcon = icon('<path d="M7 7l10 10M17 7L7 17"/>');
+    const boxes = $$('.code-box, .terminal__cmd');
+    const status = doc.createElement('p');           // tells screen readers that the copy worked
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    if (boxes.length) doc.body.append(status);
+
+    boxes.forEach((box) => {
+      const isFile = box.classList.contains('code-box');
+      const label = isFile ? 'Copy code' : 'Copy command';
+      const button = doc.createElement('button');
+      let timer = 0;
+      const show = (svg, text) => {
+        button.innerHTML = svg;
+        button.title = text;
+        button.setAttribute('aria-label', text);
+      };
+      const say = (svg, text) => {
+        show(svg, text);
+        status.textContent = text;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { show(copyIcon, label); status.textContent = ''; }, 1600);
+      };
+      button.type = 'button';
+      button.className = 'copy';
+      show(copyIcon, label);
+      button.addEventListener('click', () => {
+        const code = $('code', box).cloneNode(true);
+        $$('.terminal__note, .terminal__prompt', code).forEach((node) => node.replaceWith(''));
+        let text = code.textContent.trimEnd();
+        if (!isFile) text = text.split('\n').filter((line) => line.trim()).join('\n');
+        navigator.clipboard.writeText(isFile ? text + '\n' : text)
+          .then(() => say(doneIcon, 'Copied'), () => say(failIcon, 'Could not copy'));
+      });
+      box.append(button);
+    });
+  }
+
   /* ---------- small things ---------- */
 
   $$('[data-year]').forEach((node) => { node.textContent = String(new Date().getFullYear()); });

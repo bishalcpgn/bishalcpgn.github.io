@@ -22,6 +22,7 @@ import datetime as dt
 import hashlib
 import html
 import http.server
+import itertools
 import json
 import re
 import shutil
@@ -116,6 +117,21 @@ class Post:
         return [str(k) for k in (self.meta.get("keywords") or [])]
 
     @property
+    def series(self) -> str:
+        """The series this post belongs to, without the word "series" ("Container security")."""
+        return str(self.meta.get("series") or "").strip()
+
+    @property
+    def series_label(self) -> str:
+        """Shown above the title on the site: "Container security series · Part 1"."""
+        return f"{self.series} series · Part {self.meta.get('part')}" if self.series else ""
+
+    @property
+    def share_title(self) -> str:
+        """The title where there is no room for a label: browser tab, search results, shared links and RSS."""
+        return f"{self.title} ({self.series}, part {self.meta.get('part')})" if self.series else self.title
+
+    @property
     def draft(self) -> bool:
         return bool(self.meta.get("draft"))
 
@@ -172,6 +188,55 @@ def slugify(text: str) -> str:
     return re.sub(r"[\s_-]+", "-", text).strip("-")
 
 
+CODE_LABELS = {"dockerfile": "Dockerfile", "js": "JavaScript", "bash": "Bash", "text": ""}    # else Pygments' own name
+
+
+def terminal(session: str) -> str:
+    """```terminal  ->  a box with the commands on top and their real output underneath.
+
+    "$ " starts a command, "> " continues it, and anything else is output. "! " marks the output line that matters.
+    An empty line between two commands starts a new part, with its own copy button (site.js adds the buttons).
+    A last line with only "$" says that the command prints nothing."""
+    parts: list[tuple[str, list[str]]] = []         # ("cmd" or "out", lines), in the order they were typed
+    typed = session.rstrip("\n").split("\n")
+    for i, line in enumerate(typed):
+        kind = "cmd" if re.match(r"[$>]( |$)", line) else "out"
+        if not line and parts and parts[-1][0] == "cmd" and typed[i + 1:i + 2] and typed[i + 1].startswith("$ "):
+            parts.append(("cmd", []))
+            continue
+        if not parts or parts[-1][0] != kind:
+            parts.append((kind, []))
+        parts[-1][1].append(line)
+    silent = parts[-1][1][-1] == "$"
+    if silent:
+        parts[-1][1].pop()
+
+    def command_line(line: str) -> str:
+        text = html.escape(line[2:], quote=False)
+        if line.startswith("$ #"):
+            return f'<span class="terminal__note">{text}</span>'
+        return f'<span class="terminal__prompt" aria-hidden="true">{"$" if line[0] == "$" else " "} </span>{text}'
+
+    body, command = "", ""
+    for kind, lines in parts:
+        if kind == "cmd":
+            command = next((line for line in lines if not line.startswith("$ #")), lines[0])[2:]
+            code = "\n".join(map(command_line, lines))
+            label = ""
+        else:
+            code = ""
+            for marked, group in itertools.groupby(lines, lambda text: text.startswith("! ")):
+                text = "\n".join(html.escape(t[2:] if marked else t, quote=False) for t in group)
+                code += f'<mark class="terminal__key">{text}</mark>' if marked else text + "\n"
+            label = '<span class="terminal__label">Output</span>'
+        name = html.escape(("Command: " if kind == "cmd" else "Output of ") + command, quote=True)
+        body += (f'<div class="terminal__{kind}">{label}'
+                 f'<pre tabindex="0" role="group" aria-label="{name}"><code>{code}</code></pre></div>')
+    if silent:
+        body += '<div class="terminal__out"><span class="terminal__label">No output</span></div>'
+    return f'<div class="terminal">{body}</div>\n'
+
+
 def make_markdown(post: Post) -> MarkdownIt:
     md = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
     seen_ids: dict[str, int] = {}
@@ -202,6 +267,8 @@ def make_markdown(post: Post) -> MarkdownIt:
         tok = tokens[idx]
         lang = (tok.info or "").split()[0] if tok.info else ""
         code = tok.content
+        if lang == "terminal":
+            return terminal(code)
         try:
             lexer = get_lexer_by_name(lang) if lang else None
         except ClassNotFound:
@@ -211,8 +278,12 @@ def make_markdown(post: Post) -> MarkdownIt:
             body = highlight(code, lexer, HtmlFormatter(nowrap=True, classprefix="hl-"))
         else:
             body = html.escape(code)
-        label = f' data-lang="{html.escape(lang)}"' if lang else ""
-        return f'<pre class="code"{label}><code>{body}</code></pre>\n'
+        # The label is the file name when the post gives one (```js server.js), else the language.
+        name = tok.info.strip()[len(lang):].strip() or CODE_LABELS.get(lang, lexer.name if lexer else lang)
+        label = f' data-label="{html.escape(name)}"' if name else ""
+        # A long first line would run under the label and the copy button, so it starts below them.
+        low = " code-box--low" if len(code.split("\n", 1)[0]) > 64 else ""
+        return f'<div class="code-box{low}"{label}><pre class="code"><code>{body}</code></pre></div>\n'
 
     md.add_render_rule("heading_open", heading_open)
     md.add_render_rule("image", image)
@@ -328,8 +399,15 @@ def check_post(post: Post, all_posts: list[Post]) -> None:
                 post.warn(f"tag '{t}' is spelled '{same[0]}' in {other.slug}: use one spelling")
                 break
     for key in m:
-        if key not in {"title", "description", "date", "updated", "tags", "keywords", "cover", "medium", "draft"}:
+        if key not in {"title", "description", "date", "updated", "tags", "keywords", "cover", "medium", "draft", "listen",
+                       "series", "part"}:
             post.warn(f"front matter: unknown field '{key}' is ignored")
+
+    part = m.get("part")
+    if post.series and not (isinstance(part, int) and part > 0):
+        post.error("front matter: a post in a series needs its number, such as 'part: 1'")
+    elif part is not None and not post.series:
+        post.error("front matter: 'part' needs 'series' as well")
 
     body = COMMENT.sub("", post.body_md)
     text = re.sub(r"```.*?```", " ", body, flags=re.S)
@@ -372,6 +450,8 @@ def check_post(post: Post, all_posts: list[Post]) -> None:
             continue
         if post.title and other.title.lower() == post.title.lower():
             post.error(f"same title as {other.slug}")
+        if post.series and (other.series, other.meta.get("part")) == (post.series, part):
+            post.error(f"same series and part as {other.slug}")
         if post.description and other.description == post.description:
             post.error(f"same description as {other.slug}")
 
@@ -493,9 +573,10 @@ def topic_nav(posts: list[Post], current: str | None) -> str:
 def post_list_item(p: Post, heading: str, href: str) -> str:
     tags = "".join(f'<a class="tag" href="{tag_path(t)}">{esc(t)}</a>' for t in p.tags)
     slugs = " ".join(slugify(t) for t in p.tags)
+    series = f'          <p class="series">{esc(p.series_label)}</p>\n' if p.series else ""
     return (f'      <li class="post" data-post data-tags="{slugs}">\n'
             f'        <p class="post__date mono"><time datetime="{p.date}">{short_date(p.date)}</time></p>\n'
-            f'        <div>\n'
+            f'        <div>\n{series}'
             f'          <{heading} class="post__title"><a href="{href}" data-post-title>{esc(p.title)}</a></{heading}>\n'
             f'          <p class="post__excerpt">{esc(p.description)}</p>\n'
             f'          <p class="post__meta"><span>{p.minutes} min read</span>{tags}</p>\n'
@@ -538,7 +619,9 @@ def build_post(post: Post, posts: list[Post]) -> None:
          "keywords": post.tags + [k for k in post.keywords if k not in post.tags],
          "wordCount": post.words, "timeRequired": f"PT{post.minutes}M",
          "author": person, "publisher": person, "mainEntityOfPage": url,
-         "isPartOf": {"@type": "Blog", "@id": f"{site}/blog/#blog"},
+         "isPartOf": [{"@type": "Blog", "@id": f"{site}/blog/#blog"},
+                      *([{"@type": "CreativeWorkSeries", "name": f"{post.series} series"}] if post.series else [])],
+         **({"position": post.meta["part"]} if post.series else {}),
          **({"sameAs": post.meta["medium"]} if post.meta.get("medium") else {})},
         breadcrumbs(("Home", f"{site}/"), ("Blog", f"{site}/blog/"), (post.title, url)),
     ]}
@@ -551,14 +634,15 @@ def build_post(post: Post, posts: list[Post]) -> None:
     extra.append(ld_json(data))
     medium = post.meta.get("medium")
     page = render("post.html", {
-        "csp": CSP_POST, "title": esc(post.title), "url": url, "author": esc(author), "year": dt.date.today().year,
-        "seo": seo_block("article", post.title, post.description, url, image, w, h, alt, extra),
+        "csp": CSP_POST, "title": esc(post.share_title), "url": url, "author": esc(author), "year": dt.date.today().year,
+        "seo": seo_block("article", post.share_title, post.description, url, image, w, h, alt, extra),
         "nav_blog": ' aria-current="true"', "slug": post.slug,
         "draft_banner": '    <p class="draft-banner">Draft: only visible in local preview.</p>' if post.draft else "",
         "date": post.date, "date_long": long_date(post.date),
         "updated_html": (f'<span>Updated <time datetime="{post.updated}">{long_date(post.updated)}</time></span>'
                          if post.updated != post.date else ""),
         "minutes": post.minutes, "post_title": esc(post.title),
+        "series_html": f'        <p class="series">{esc(post.series_label)}</p>' if post.series else "",
         "listen_head": learn.LISTEN_HEAD.rstrip() if post.listen else "",
         "listen": ("        " + learn.listen_bar(".prose-body")) if post.listen else "",
         "tags_html": "".join(f'<li><a class="tag" href="{tag_path(t)}">{esc(t)}</a></li>' for t in post.tags),
@@ -686,7 +770,7 @@ def build_feeds(posts: list[Post], courses: list[learn.Course], tag_paths: list[
     for p in posts:
         items.append(
             "    <item>\n"
-            f"      <title>{esc(p.title)}</title>\n      <link>{site}{p.path}</link>\n"
+            f"      <title>{esc(p.share_title)}</title>\n      <link>{site}{p.path}</link>\n"
             f'      <guid isPermaLink="true">{site}{p.path}</guid>\n      <pubDate>{rfc822(p.date)}</pubDate>\n'
             f"      <description>{esc(p.description)}</description>\n"
             + "".join(f"      <category>{esc(t)}</category>\n" for t in p.tags)
@@ -708,7 +792,7 @@ def build_feeds(posts: list[Post], courses: list[learn.Course], tag_paths: list[
             f"- [Blog]({site}/blog/): {blog['description']}",
             *([f"- [Learn]({site}/learn/): {CONFIG['learn']['description']}"] if courses else []),
             "", "## Posts", "",
-            *[f"- [{p.title}]({site}{p.path}): {p.description}" for p in posts],
+            *[f"- [{p.share_title}]({site}{p.path}): {p.description}" for p in posts],
             *(["", "## Courses", ""] if courses else []),
             *[f"- [{c.title}]({site}{c.path}): {c.description}" for c in courses],
             "", "## Elsewhere", "",
@@ -824,10 +908,11 @@ def cmd_build(args) -> int:
 def cmd_audio(args) -> int:
     # Read pages from a private build, so a running `serve` (which rebuilds _site/ on every save) can't
     # pull the files away mid-run. `serve` and `build` pick the new audio up by themselves.
+    # Drafts are recorded too, so the local preview plays the same voice readers will hear.
     global OUT
     site_out, OUT = OUT, ROOT / ".cache" / "audio-build"
     try:
-        if build(drafts=False, quiet=True):
+        if build(drafts=True, quiet=True):
             return 1
         if args.status:
             return audio.status(OUT)
@@ -904,6 +989,8 @@ date: {date}
 # updated: {date}       # set when you revise the post
 tags: [Security]
 keywords: []            # searches this post should rank for; the first is the main one
+# series: Container security   # only for a post in a series, with its number on the next line
+# part: 2
 # cover: cover.png      # social preview image; defaults to the first image in the post
 # medium: https://medium.com/@bishal_cpgn/...   # add after importing to Medium
 draft: true             # remove this line to publish

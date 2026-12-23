@@ -18,6 +18,15 @@ trivy: trivvy
 Kyverno: Kai verno
 Argo CD: Argo C D
 
+# Dockerfile words and AWS services
+COPY . .: copy dot dot
+WORKDIR: work directory
+ENV: env
+dhi.io: D H I dot I O
+EC2: E C 2
+ECS: E C S
+EKS: E K S
+
 # Formats and acronyms said as words
 YAML: yammel
 yaml: yammel
