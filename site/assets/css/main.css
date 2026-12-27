@@ -40,6 +40,17 @@
   --mark-purple: #6a3de8;
   --node-line: #7d8799;
 
+  /* Commands and their output, as in the Kubernetes course (its tokens.css). A command is dark in both themes. */
+  --output-bg: #f1f3f7;
+  --term-bg: #080c14;
+  --term-bar: #0f1726;
+  --term-border: #1f2c42;
+  --term-fg: #e2e8f0;
+  --term-dim: #79879c;
+  --term-green: #34d399;
+  --term-white: #f8fafc;
+  --term-selection: rgba(56, 189, 248, 0.28);
+
   --font: "Recursive", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Recursive", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
@@ -76,6 +87,7 @@
     --mark-blue: #6f98ff;
     --mark-purple: #a98bff;
     --node-line: #7880ab;
+    --output-bg: #0a0c1a;
   }
 }
 
@@ -99,6 +111,7 @@
   --mark-blue: #6f98ff;
   --mark-purple: #a98bff;
   --node-line: #7880ab;
+  --output-bg: #0a0c1a;
 }
 
 :root[data-theme="light"] {
@@ -1273,11 +1286,18 @@ a.tag:hover {
     --blue-tint: #fff;
     --red-tint: #fff;
     --purple-tint: #fff;
+    --output-bg: #fff;
+    --term-bg: #fff;
+    --term-border: #bbb;
+    --term-fg: #000;
+    --term-dim: #444;
+    --term-green: #000;
   }
 
   .top,
   .skip,
   .term,
+  .copy,
   .cta {
     display: none !important;
   }
@@ -1649,14 +1669,33 @@ abbr[title] {
   color: var(--ink);
 }
 
-/* Commands and their output (```terminal in a post): one box, the command on top and the output underneath. */
+/* Commands and their output (```terminal in a post), in the style of the Kubernetes course:
+   a dark box with a green prompt for each command, and a second box under it for the output. */
 .prose-body .terminal {
   --pad: 1.2rem;
 
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.terminal__cmd,
+.terminal__out {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 10px;
+}
+
+.terminal__cmd {
+  border-color: var(--term-border);
+  background: var(--term-bg);
+  color: var(--term-fg);
+}
+
+.terminal__out {
+  background: var(--output-bg);
+  color: var(--muted);
 }
 
 .prose-body .terminal pre {
@@ -1664,47 +1703,72 @@ abbr[title] {
   border: 0;
   border-radius: 0;
   background: none;
+  font-size: 0.875rem;
+  line-height: 1.65;
 }
 
 .prose-body .terminal pre:focus-visible {
   outline-offset: -3px;
 }
 
-.terminal__cmd {
-  position: relative;
-}
-
-.terminal__cmd + .terminal__cmd,
-.terminal__cmd + .terminal__out,
-.terminal__out + .terminal__cmd {
-  border-top: 1px solid var(--rule);
+.terminal__cmd ::selection {
+  background: var(--term-selection);
 }
 
 .terminal__note {
-  color: var(--muted);
+  color: var(--term-dim);
 }
 
 .terminal__prompt {
-  color: var(--purple);
+  color: var(--term-green);
   user-select: none;
-}
-
-.terminal__out {
-  background: var(--bg);
-  color: var(--muted);
 }
 
 .terminal__label {
   display: block;
-  padding: 0.7rem var(--pad);
-  font-size: var(--fs-xs);
+  padding: 1rem var(--pad) 0.25rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  line-height: 1.4;
+  letter-spacing: 0.08em;
+  line-height: 1.65;
+  text-transform: uppercase;
+}
+
+.terminal__label:last-child {
+  padding-bottom: 1rem;             /* "No output" has nothing under it */
 }
 
 .prose-body .terminal__label + pre {
-  margin-top: -0.4rem;
   padding-top: 0;
+}
+
+.terminal__cmd .copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  height: 1.875rem;
+  padding: 0.25rem 0.625rem;
+  border-color: var(--term-border);
+  border-radius: 6px;
+  background: var(--term-bar);
+  color: var(--term-fg);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.terminal__cmd .copy:hover {
+  background: var(--term-border);
+  color: var(--term-white);
+}
+
+.terminal__cmd .copy.is-copied {
+  color: var(--term-green);
+}
+
+.prose-body .terminal__cmd--long pre {
+  padding-right: 6.5rem;
 }
 
 /* The line that matters. It reaches both edges of the box, also when the output scrolls sideways. */
@@ -1723,7 +1787,7 @@ abbr[title] {
 @media (max-width: 40rem) {
   /* Room to scroll the end of a long command out from under the button. */
   .prose-body .terminal__cmd pre {
-    padding-right: 3.4rem;
+    padding-right: 6.5rem;
   }
 }
 

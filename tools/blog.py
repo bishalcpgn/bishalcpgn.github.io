@@ -224,13 +224,17 @@ def terminal(session: str) -> str:
             code = "\n".join(map(command_line, lines))
             label = ""
         else:
+            while len(lines) > 1 and not lines[-1].strip():     # the empty line before the next command
+                lines.pop()
             code = ""
             for marked, group in itertools.groupby(lines, lambda text: text.startswith("! ")):
                 text = "\n".join(html.escape(t[2:] if marked else t, quote=False) for t in group)
                 code += f'<mark class="terminal__key">{text}</mark>' if marked else text + "\n"
             label = '<span class="terminal__label">Output</span>'
         name = html.escape(("Command: " if kind == "cmd" else "Output of ") + command, quote=True)
-        body += (f'<div class="terminal__{kind}">{label}'
+        # A long first line reaches the copy button, so it gets room to scroll out from under it.
+        wide = " terminal__cmd--long" if kind == "cmd" and len(lines[0]) > 71 else ""
+        body += (f'<div class="terminal__{kind}{wide}">{label}'
                  f'<pre tabindex="0" role="group" aria-label="{name}"><code>{code}</code></pre></div>')
     if silent:
         body += '<div class="terminal__out"><span class="terminal__label">No output</span></div>'

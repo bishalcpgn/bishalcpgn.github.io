@@ -123,15 +123,21 @@
       const button = doc.createElement('button');
       let timer = 0;
       const show = (svg, text) => {
-        button.innerHTML = svg;
+        const word = svg === failIcon ? 'Failed' : text.split(' ')[0];         // "Copy" or "Copied"
+        button.innerHTML = isFile ? svg : svg + '<span>' + word + '</span>';
         button.title = text;
         button.setAttribute('aria-label', text);
       };
       const say = (svg, text) => {
         show(svg, text);
+        button.classList.toggle('is-copied', svg === doneIcon);
         status.textContent = text;
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => { show(copyIcon, label); status.textContent = ''; }, 1600);
+        timer = window.setTimeout(() => {
+          show(copyIcon, label);
+          button.classList.remove('is-copied');
+          status.textContent = '';
+        }, 1600);
       };
       button.type = 'button';
       button.className = 'copy';

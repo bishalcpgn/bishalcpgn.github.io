@@ -184,7 +184,7 @@ so links to it break.
 | `![What it shows](diagram.png)` | A WebP image with its size set, lazy-loaded after the first. Alt text matters for search and screen readers. |
 | `![What it shows](diagram.png "Caption")` | The same, with a caption underneath. |
 | ` ```bash ` … ` ``` ` | A highlighted code block with a copy button (any Pygments language: bash, yaml, python, go, hcl, json, dockerfile, …). Its label is the language, or the file name if you add one: ` ```js server.js `. |
-| ` ```terminal ` … ` ``` ` | Commands with their real output, in one box with a copy button. `$ ` starts a command, `> ` continues it, and the rest is output. Start an output line with `! ` to highlight it. Mark cut lines with `...`, and end with only `$` when a command prints nothing. An empty line between two commands gives the next one its own copy button. About 75 characters fit on a line. |
+| ` ```terminal ` … ` ``` ` | Commands with their real output, as in the Kubernetes course: a dark box with a Copy button for the command, and a second box for the output. `$ ` starts a command, `> ` continues it, and the rest is output. Start an output line with `! ` to highlight it. Mark cut lines with `...`, and end with only `$` when a command prints nothing. An empty line between two commands gives the next one its own copy button. About 75 characters fit on a line. |
 | Tables, `**bold**`, `*italic*`, `` `code` ``, `> quote`, lists, `~~strike~~` | As usual. |
 | `[Other post](/blog/other-slug/)` | An internal link (the checks ask for at least one per post). |
 | `<!-- note -->` | A comment that is not published. |
