@@ -264,7 +264,7 @@ Our production stage still has a shell, npm and a package manager. The app does 
 
 ### Google distroless
 
-**Google distroless** images contain only the app's runtime and the libraries it needs, with no shell or package manager. Only the second stage changes:
+[**Google distroless**](https://github.com/GoogleContainerTools/distroless) images contain only the app's runtime and the libraries it needs, with no shell or package manager. Only the second stage changes:
 
 ```dockerfile
 # Stage 2: the nonroot tag runs as a normal user instead of root
@@ -279,7 +279,7 @@ CMD ["server.js"]
 
 ### Docker Hardened Images
 
-**Docker Hardened Images** are minimal and secure images maintained by Docker. They are free to use, but we need to log in with `docker login dhi.io` first:
+[**Docker Hardened Images**](https://www.docker.com/products/hardened-images/) are minimal and secure images maintained by Docker. They are free to use, but we need to log in with `docker login dhi.io` first:
 
 ```dockerfile
 # Stage 1: the -dev image has npm and a shell
@@ -552,8 +552,3 @@ We do not have to do all of this at once. A multi-stage build, a non-root user a
 We now have a small image, but we still do not know every package inside it, or which of them have known vulnerabilities. In part 2, we will generate an SBOM (software bill of materials), which is a list of everything in the image. Then we will scan it, and in part 3 we will work out which results really matter.
 
 Thank you !
-
-## References
-
-1. [Distroless container images](https://github.com/GoogleContainerTools/distroless)
-2. [Docker Hardened Images](https://www.docker.com/products/hardened-images/)
