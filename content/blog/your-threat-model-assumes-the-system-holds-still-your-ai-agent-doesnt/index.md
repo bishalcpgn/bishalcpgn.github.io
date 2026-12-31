@@ -32,7 +32,19 @@ Most write-ups list the classic frameworks as if they were competing products an
 
 Microsoft, 1999. STRIDE is six threat categories, each the mirror image of a security property you are trying to preserve.
 
-![Table mapping each STRIDE threat to the property it violates: spoofing to authentication, tampering to integrity, repudiation to non-repudiation, information disclosure to confidentiality, denial of service to availability, and elevation of privilege to authorization](img-2.png "STRIDE: the six categories")
+<figure>
+
+| Category                   | Violates        | What it looks like                               |
+|----------------------------|-----------------|--------------------------------------------------|
+| **Spoofing**               | Authentication  | Pretending to be another user or service         |
+| **Tampering**              | Integrity       | Modifying data in transit or at rest             |
+| **Repudiation**            | Non-repudiation | Denying an action with no way to prove otherwise |
+| **Information disclosure** | Confidentiality | Leaking data to an unauthorized party            |
+| **Denial of service**      | Availability    | Exhausting a resource so others cannot use it    |
+| **Elevation of privilege** | Authorization   | Gaining rights you were never granted            |
+
+<figcaption>STRIDE: the six categories</figcaption>
+</figure>
 
 The method is simple. Draw a data flow diagram, then walk each element and each flow asking “which of the six applies here?” Its strength is completeness and teachability. A junior engineer can be productive with it in an afternoon. Its limitation is just as clean: STRIDE *identifies* threats, it does not *prioritize* them. You finish a pass with a long list and no ranking.
 
@@ -40,7 +52,18 @@ The method is simple. Draw a data flow diagram, then walk each element and each 
 
 DREAD is the prioritization half that STRIDE lacks. Rate each threat 1 to 10 on five axes, then combine.
 
-![Table of the DREAD axes and the question each asks: damage, how bad the impact is; reproducibility, how reliably it triggers; exploitability, how much effort it takes; affected users, how many are hit; discoverability, how easily an attacker finds it](img-3.png "DREAD: the five axes")
+<figure>
+
+| Axis                | Asks                                   |
+|---------------------|----------------------------------------|
+| **Damage**          | How bad is the impact?                 |
+| **Reproducibility** | How reliably can it be triggered?      |
+| **Exploitability**  | How much skill or effort does it take? |
+| **Affected users**  | How many people are hit?               |
+| **Discoverability** | How easily can an attacker find it?    |
+
+<figcaption>DREAD: the five axes</figcaption>
+</figure>
 
 Its strength is fast triage, a rough number to sort a backlog. Its weakness is that the numbers are subjective. Two analysts score the same threat differently, and “Discoverability” in particular quietly rewards security-through-obscurity thinking. Which is why DREAD today is more remembered than used. Know it so you recognize it in an old doc. Do not build a program on it.
 
@@ -62,7 +85,16 @@ Its strength is business alignment. It ties every technical threat back to attac
 
 Look at what we just did.
 
-![Table comparing the classic frameworks: STRIDE is a taxonomy for what threats exist, DREAD a scoring model for how bad each is, and PASTA a process for running the whole engagement when the work justifies a program](img-4.png "The classics, by the job they do")
+<figure>
+
+| Framework  | What kind of thing | Question it answers                 | Reach for it when                              |
+|------------|--------------------|-------------------------------------|------------------------------------------------|
+| **STRIDE** | A taxonomy         | What threats exist here?            | You need coverage and a shared vocabulary      |
+| **DREAD**  | A scoring model    | How bad is each one?                | You need to rank a backlog fast (with caveats) |
+| **PASTA**  | A process          | How do we run the whole engagement? | The work is big enough to justify a program    |
+
+<figcaption>The classics, by the job they do</figcaption>
+</figure>
 
 These are not rivals. In a real engagement you would run PASTA as the outer process, reach for STRIDE inside its threat-analysis stage, and score the results with something (even if not DREAD specifically). Asking “should I use STRIDE or PASTA?” is like asking “should I use a hammer or a house?” One nests inside the other.
 
@@ -105,7 +137,20 @@ MAESTRO (**M**ulti-**A**gent **E**nvironment, **S**ecurity, **T**hreat, **R**isk
 
 ## The seven layers
 
-![Table of MAESTRO's seven layers with what lives in each and representative threats, from foundation models and data operations through agent frameworks, infrastructure, observability and security controls, up to the multi-agent ecosystem](img-6.png "MAESTRO’s seven layers")
+<figure>
+
+| Layer                              | What lives here                            | Representative threats                               |
+|------------------------------------|--------------------------------------------|------------------------------------------------------|
+| **1. Foundation Models**           | The LLM itself                             | Poisoning, backdoors, jailbreaks, alignment failures |
+| **2. Data Operations**             | RAG stores, embeddings, vector DBs, memory | Data poisoning, retrieval manipulation               |
+| **3. Agent Frameworks**            | Orchestration, tool interfaces, planning   | Insecure tool integration, unsafe function-calling   |
+| **4. Deployment & Infrastructure** | Containers, APIs, networking               | Classic infra threats, still present                 |
+| **5. Evaluation & Observability**  | Monitoring, logging, guardrails            | Detection blind spots, evasion                       |
+| **6. Security & Compliance**       | The controls layer itself                  | Bypass or subversion of your own controls            |
+| **7. Agent Ecosystem**             | Multi-agent interaction, delegation        | Agent collusion, cascading trust, impersonation      |
+
+<figcaption>MAESTRO’s seven layers</figcaption>
+</figure>
 
 A note on Layer 6: in CSA’s original architecture it is drawn as a *vertical* layer cutting across the other six, not a seventh rung in the ladder. It sits alongside everything else because it touches everything else.
 
@@ -146,7 +191,16 @@ One email. Four layers. No single component was “breached” in the classic se
 
 And the defenses fall out of the crossings, one per hop.
 
-![Table of one defense per crossing: provenance-tag ingested content from layer 2 to 1, require validated structured tool arguments from 1 to 3, and allowlist outbound destinations from 3 to 4 so exfiltration has nowhere to go](img-10.png "Defend the crossings, not the boxes")
+<figure>
+
+| Crossing   | Defense                                                                                 |
+|------------|-----------------------------------------------------------------------------------------|
+| **2 to 1** | Provenance-tag retrieved and ingested content, so the model layer knows it is untrusted |
+| **1 to 3** | Require structured, validated tool arguments that a free-text plan cannot forge         |
+| **3 to 4** | Allowlist outbound destinations, so exfiltration has nowhere to go                      |
+
+<figcaption>Defend the crossings, not the boxes</figcaption>
+</figure>
 
 You defend the crossings, not the boxes.
 
@@ -164,7 +218,18 @@ Try tracing it yourself. Which layer does the payload *enter* at? Where does the
 
 MAESTRO does not retire the classics. It is the agentic-native orchestration frame you hang them inside.
 
-![Table of each classic tool's role inside MAESTRO: STRIDE within a single layer, attack trees spanning layers, MITRE ATLAS and OWASP LLM Top 10 as technique libraries, LINDDUN for privacy, and PASTA as the outer process](img-11.png "The classics, once MAESTRO is the frame")
+<figure>
+
+| Classic tool                         | Its role once MAESTRO is the frame                                                                  |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------|
+| **STRIDE**                           | Still works within a single layer (for example, a plain STRIDE pass over Layer 4 infrastructure)    |
+| **Attack Trees**                     | Still express the adversary’s goal decomposition, now potentially spanning layers                   |
+| **MITRE ATLAS and OWASP LLM Top 10** | Your technique libraries: the specific TTPs you populate each layer with                            |
+| **LINDDUN**                          | Still owns the privacy dimension                                                                    |
+| **PASTA**                            | Can still be the outer process; MAESTRO becomes how you decompose the system in its analysis stages |
+
+<figcaption>The classics, once MAESTRO is the frame</figcaption>
+</figure>
 
 What MAESTRO adds that none of them have: the seven-layer stack, cross-layer path analysis, controls-as-attackable, and first-class treatment of emergent multi-agent behavior.
 

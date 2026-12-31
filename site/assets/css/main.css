@@ -1514,14 +1514,14 @@ abbr[title] {
 }
 
 /* A diagram that has not been imported yet: re-run tools/blog.py import for the post to bring it in. */
-.prose-body figure:not(:has(img)) {
+.prose-body figure:not(:has(img, table)) {
   padding: 1rem 1.25rem;
   border: 1.5px dashed var(--node-line);
   border-radius: 12px;
   background: var(--surface);
 }
 
-.prose-body figure:not(:has(img))::before {
+.prose-body figure:not(:has(img, table))::before {
   content: "Diagram";
   display: block;
   margin-bottom: 0.2rem;
@@ -1531,7 +1531,7 @@ abbr[title] {
   font-variation-settings: "MONO" 1;
 }
 
-.prose-body figure:not(:has(img)) figcaption {
+.prose-body figure:not(:has(img, table)) figcaption {
   margin-top: 0;
   color: var(--ink);
   font-size: 1rem;
@@ -1836,6 +1836,11 @@ abbr[title] {
 .prose-body th {
   border-bottom-width: 2px;
   font-weight: 700;
+}
+
+/* A table with a caption: <figure>, the table, <figcaption>. */
+.prose-body figure:has(table) figcaption {
+  text-align: left;
 }
 
 .draft-banner {
