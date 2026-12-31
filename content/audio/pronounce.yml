@@ -147,3 +147,15 @@ list-findings: list findings
 "{\"service.archived\": {\"Equals\": [\"true\"]}}": service archived equals true
 with --region for: with the region option for
 "[SAMPLE]": sample, in square brackets
+
+# Words of the AWS Security Hub article
+ASFF: A-S-F-F
+OCSF: O C S F
+$3.75: 3 dollars 75
+$270: 270 dollars
+update-security-hub-v2 --security-hub-plan SECURITYHUB: update security hub V 2, security hub plan, security hub
+enable-security-hub-v2: enable security hub V 2
+leave out --security-hub-plan: leave out security hub plan
+SECURITYHUB_ESSENTIALS: security hub essentials
+aws.securityhub: AWS dot security hub
+aws events test-event-pattern: AWS events, test event pattern
