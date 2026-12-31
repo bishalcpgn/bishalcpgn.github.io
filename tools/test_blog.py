@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from PIL import Image
+
 import blog
 import learn
 
@@ -58,6 +60,15 @@ class BuildTest(unittest.TestCase):
             page = (self.out / name).read_text(encoding="utf-8")
             order = list(dict.fromkeys(re.findall(r"/blog/(new-post|old-post|part-one|part-two)/", page)))
             self.assertEqual(order, ["new-post", "part-two", "part-one", "old-post"], name)
+
+    def test_only_drawings_on_white_turn_dark(self):
+        folder = self.posts / "with-pictures"
+        write_post(folder, "With pictures", "2026-05-01", "![A](paper.png)\n\n![B](photo.png)", dark_figures="true")
+        for name, colour in {"paper.png": "white", "photo.png": "beige"}.items():
+            Image.new("RGB", (40, 30), colour).save(folder / name)
+        self.assertEqual(blog.build(drafts=False, quiet=True), 0)
+        page = (self.out / "blog/with-pictures/index.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'<img class="drawing" src="([^"]+)"', page), ["paper.webp"])
 
     def test_a_mistake_in_a_post_stops_the_build_and_keeps_the_last_site(self):
         self.assertEqual(blog.build(drafts=False, quiet=True), 0)

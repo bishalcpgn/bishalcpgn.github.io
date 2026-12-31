@@ -5,6 +5,7 @@ date: '2026-07-31'
 tags:
 - Supply chain security
 keywords: []
+dark_figures: true
 medium: https://medium.com/@bishal_cpgn/four-supply-chain-attacks-that-changed-how-i-think-about-software-security-c0e93bf99ef9
 ---
 

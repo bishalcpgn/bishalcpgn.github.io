@@ -261,12 +261,13 @@ def make_markdown(post: Post) -> MarkdownIt:
         title = tok.attrGet("title") or ""
         env["img_count"] = env.get("img_count", 0) + 1
         load = ' fetchpriority="high"' if env["img_count"] == 1 else ' loading="lazy"'
-        size = ""
+        size = drawing = ""
         if src in post.images:
+            if post.meta.get("dark_figures") and on_white(post.folder / src):
+                drawing = ' class="drawing"'                    # dark in dark mode, see main.css
             src_out, w, h = post.images[src]
             src, size = src_out, f' width="{w}" height="{h}"'
         cap = f' data-caption="{html.escape(title, quote=True)}"' if title else ""
-        drawing = ' class="drawing"' if post.meta.get("dark_figures") else ""       # dark in dark mode, see main.css
         return f'<img{drawing} src="{html.escape(src, quote=True)}" alt="{alt}"{size}{load} decoding="async"{cap}>'
 
     def fence(self, tokens, idx, options, env):
@@ -338,6 +339,15 @@ def cached_convert(src: Path, fmt: str, width: int) -> Path:
                 flat.paste(rgba, mask=rgba.split()[3])
                 flat.save(target, "JPEG", quality=85, optimize=True, progressive=True)
     return target
+
+
+def on_white(path: Path) -> bool:
+    """A drawing on white: the picture is white in all four corners. A photo or an illustration with its own background
+    would look wrong with its colours turned around."""
+    with Image.open(path) as im:
+        w, h = im.size
+        rgb = im.convert("RGB")
+        return all(min(rgb.getpixel((x, y))) > 245 for x in (3, w - 4) for y in (3, h - 4))
 
 
 def prepare_images(post: Post, out_dir: Path | None) -> None:

@@ -141,7 +141,7 @@ part: 1                    # the number of this post in the series
 cover: cover.png           # optional social image; default is the first image in the post
 medium: https://medium.com/@bishal_cpgn/...   # optional, after importing to Medium
 draft: true                # optional; drafts are previewed locally but never published
-dark_figures: true         # optional; the pictures are drawings on white: turn them dark in dark mode
+dark_figures: true         # optional; turns drawings on white dark in dark mode (other pictures stay as they are)
 listen: false              # optional; hides the "Listen" button on this post (it is on by default)
 ---
 ```

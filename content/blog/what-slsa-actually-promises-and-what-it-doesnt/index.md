@@ -6,6 +6,7 @@ tags:
 - Supply chain security
 - SLSA
 keywords: []
+dark_figures: true
 medium: https://medium.com/@bishal_cpgn/what-slsa-actually-promises-and-what-it-doesnt-fd7686667725
 ---
 

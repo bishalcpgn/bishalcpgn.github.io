@@ -6,6 +6,7 @@ tags:
 - AI security
 - Threat modeling
 keywords: []
+dark_figures: true
 medium: https://blog.stackademic.com/your-threat-model-assumes-the-system-holds-still-your-ai-agent-doesnt-f7148df1b0ea
 ---
 
