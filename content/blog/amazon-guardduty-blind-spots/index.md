@@ -196,14 +196,3 @@ Which of these blind spots have you run into? Or is there one we haven't found y
 ## Related posts
 
 - [Amazon Inspector: why empty lists and CRITICAL labels mislead you](/blog/amazon-inspector-guide/)
-
-## Sources
-
-Checked on December 31, 2026.
-
-- [What is Amazon GuardDuty?](https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html), [foundational data sources](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html), [the AWS resolver's addresses](https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html) and [Runtime Monitoring](https://docs.aws.amazon.com/guardduty/latest/ug/runtime-monitoring.html)
-- [Finding format](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-format.html), [severity levels](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html), and finding types for [EC2](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html) and [Runtime Monitoring](https://docs.aws.amazon.com/guardduty/latest/ug/findings-runtime-monitoring.html)
-- [Extended Threat Detection](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html) and [EventBridge integration](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html)
-- [Regions and endpoints](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_regions.html), [suspending GuardDuty](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_suspend-disable.html), [AWS Organizations](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html), [adding members](https://docs.aws.amazon.com/guardduty/latest/ug/add-member-accounts-guardduty-organization.html), [auto-enable preferences](https://docs.aws.amazon.com/guardduty/latest/ug/set-guardduty-auto-enable-preferences.html) and [GuardDuty organization policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_guardduty.html)
-- [Suppression rules](https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html) and [sample findings](https://docs.aws.amazon.com/guardduty/latest/ug/sample_findings.html)
-- [GuardDuty pricing](https://aws.amazon.com/guardduty/pricing/), [estimating GuardDuty cost](https://docs.aws.amazon.com/guardduty/latest/ug/monitoring_costs.html) and the [AWS CLI reference](https://docs.aws.amazon.com/cli/latest/reference/guardduty/)
