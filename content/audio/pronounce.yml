@@ -118,3 +118,32 @@ Log4Shell: log four shell
 log4j-core: log four J core
 GuardDuty: Guard Duty
 CIS: C I S
+
+# Words of the Amazon GuardDuty article
+guardduty: guard duty
+aws guard duty: AWS guard duty
+CryptoCurrency:E C 2/BitcoinTool.B!DNS: Crypto currency, E C 2, bitcoin tool, B, D N S
+the suffix !DNS means: the suffix D N S means
+Backdoor:Runtime/C&CActivity.B!DNS: Backdoor, runtime, C and C activity, B, D N S
+Stealth:IAMUser/CloudTrailLoggingDisabled: Stealth, I A M user, CloudTrail logging disabled
+Discovery:IAMUser/AnomalousBehavior: Discovery, I A M user, anomalous behavior
+AmazonProvidedDNS: Amazon provided D N S
+169.254.169.253: 169 dot 254 dot 169 dot 253
+"fd00:ec2::253": its I P version 6 address
+10.0.0.2 in a 10.0.0.0/16 VPC: 10 dot 0 dot 0 dot 2 in a 10 dot 0 dot 0 dot 0 slash 16 V P C
+That makes 111122223333 the account: That makes account 1 1 1 1, 2 2 2 2, 3 3 3 3, the account
+ENABLED is what you want. DISABLED means: Enabled is what you want. Disabled means
+NEW enrolls: New enrolls
+NONE enrolls: none enrolls
+NEW is the trap: New is the trap
+switching it to NONE: switching it to none
+DETECTOR_ID: the detector I D
+create-detector --enable --region <region>: create detector, enable, and the region
+list-detectors: list detectors
+describe-regions: describe regions
+list-filters --detector-id: list filters, with
+get-filter: get filter
+list-findings: list findings
+"{\"service.archived\": {\"Equals\": [\"true\"]}}": service archived equals true
+with --region for: with the region option for
+"[SAMPLE]": sample, in square brackets
