@@ -78,3 +78,43 @@ LOW: low
 # Abbreviations
 e.g.: for example
 i.e.: that is
+
+# AWS words of the Amazon Inspector guide
+KMS: K M S
+EPSS: E P S S
+Grype: gripe
+CycloneDX: Cyclone D X
+CISA: sissa
+ECR: E C R
+web-1: web one
+batch-1: batch one
+CSPM: C S P M
+AMIs: A M Is
+SSM: S S M
+ARN: A R N
+ARNs: A R Ns
+UNTRIAGED: untriaged
+fixAvailable: fix available
+runtimeReachability: runtime reachability
+fixedInVersion: fixed in version
+dateAdded: date added
+cisaData: sissa data
+exploitObserved: exploit observed
+reportId: report I D
+failedAccounts: failed accounts
+errorCode: error code
+ecrImageInUseCount: E C R image in use count
+ALREADY_ENABLED: already enabled
+ACCESS_DENIED: access denied
+BLOCKED_BY_ORGANIZATION_POLICY: blocked by organization policy
+UNMANAGED_EC2_INSTANCE: unmanaged E C 2 instance
+SCAN_ELIGIBILITY_EXPIRED: scan eligibility expired
+SUCCEEDED: succeeded
+AWS_REGION: A W S region
+AmazonInspector2FullAccess_v2: Amazon Inspector 2 full access, version 2
+AmazonInspector2FullAccess: Amazon Inspector 2 full access
+AmazonInspector2ReadOnlyAccess: Amazon Inspector 2 read only access
+Log4Shell: log four shell
+log4j-core: log four J core
+GuardDuty: Guard Duty
+CIS: C I S
