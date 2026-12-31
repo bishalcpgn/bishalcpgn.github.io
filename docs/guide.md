@@ -31,6 +31,7 @@ finished site in `_site/`, and GitHub Actions publishes `_site/` to GitHub Pages
 ├── tools/
 │   ├── blog.py               the build: check, build, serve, new
 │   ├── learn.py              the courses part of the build (used by blog.py)
+│   ├── test_blog.py          tests for the build
 │   ├── templates/            HTML for posts, the blog index, /learn/, and the shared header and footer
 │   └── requirements.txt      Python packages the build needs
 ├── docs/guide.md             this guide
@@ -140,6 +141,7 @@ part: 1                    # the number of this post in the series
 cover: cover.png           # optional social image; default is the first image in the post
 medium: https://medium.com/@bishal_cpgn/...   # optional, after importing to Medium
 draft: true                # optional; drafts are previewed locally but never published
+dark_figures: true         # optional; the pictures are drawings on white: turn them dark in dark mode
 listen: false              # optional; hides the "Listen" button on this post (it is on by default)
 ---
 ```
@@ -184,7 +186,7 @@ so links to it break.
 | `![What it shows](diagram.png)` | A WebP image with its size set, lazy-loaded after the first. Alt text matters for search and screen readers. |
 | `![What it shows](diagram.png "Caption")` | The same, with a caption underneath. |
 | ` ```bash ` … ` ``` ` | A highlighted code block with a copy button (any Pygments language: bash, yaml, python, go, hcl, json, dockerfile, …). Its label is the language, or the file name if you add one: ` ```js server.js `. |
-| ` ```terminal ` … ` ``` ` | Commands with their real output, as in the Kubernetes course: a dark box with a Copy button for the command, and a second box for the output. `$ ` starts a command, `> ` continues it, and the rest is output. Start an output line with `! ` to highlight it. Mark cut lines with `...`, and end with only `$` when a command prints nothing. An empty line between two commands gives the next one its own copy button. About 75 characters fit on a line. |
+| ` ```terminal ` … ` ``` ` | Commands with their real output, as in the Kubernetes course: a dark box with a Copy button for the command, and a second box for the output. `$ ` starts a command, `> ` continues it, and the rest is output. Start an output line with `! ` to highlight it. Mark cut lines with `...`, and end with only `$` when a command prints nothing. An empty line between two commands gives the next one its own copy button. About 75 characters fit on a line, and about 70 on the first one, next to the button. Split a longer command with `\`. |
 | Tables, `**bold**`, `*italic*`, `` `code` ``, `> quote`, lists, `~~strike~~` | As usual. |
 | `[Other post](/blog/other-slug/)` | An internal link (the checks ask for at least one per post). |
 | `<!-- note -->` | A comment that is not published. |
@@ -350,7 +352,8 @@ git commit -m "Describe the change"
 git push
 ```
 
-Every push to `main` runs `.github/workflows/deploy.yml`: it runs the course tests, builds the site with
+Every push to `main` runs `.github/workflows/deploy.yml`: it runs the course tests and the build tests
+(`python -m unittest discover tools`), builds the site with
 `tools/blog.py build` and publishes `_site/`. Follow it in the repository's **Actions** tab. The site is live a
 minute or two after it turns green. If a step fails, nothing is published and the live site stays as it was.
 

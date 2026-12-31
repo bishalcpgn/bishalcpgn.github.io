@@ -88,6 +88,8 @@
     --mark-purple: #a98bff;
     --node-line: #7880ab;
     --output-bg: #0a0c1a;
+    --drawing-filter: invert(1) hue-rotate(180deg);
+    --drawing-blend: screen;
   }
 }
 
@@ -112,6 +114,8 @@
   --mark-purple: #a98bff;
   --node-line: #7880ab;
   --output-bg: #0a0c1a;
+  --drawing-filter: invert(1) hue-rotate(180deg);
+  --drawing-blend: screen;
 }
 
 :root[data-theme="light"] {
@@ -1287,6 +1291,8 @@ a.tag:hover {
     --red-tint: #fff;
     --purple-tint: #fff;
     --output-bg: #fff;
+    --drawing-filter: none;
+    --drawing-blend: normal;
     --term-bg: #fff;
     --term-border: #bbb;
     --term-fg: #000;
@@ -1382,13 +1388,6 @@ abbr[title] {
   letter-spacing: -0.03em;
 }
 
-.post-head__dek {
-  margin-top: 1rem;
-  color: var(--muted);
-  font-size: var(--fs-lede);
-  line-height: 1.5;
-}
-
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -1471,6 +1470,13 @@ abbr[title] {
   height: auto;
   margin-inline: auto;
   border-radius: 12px;
+}
+
+/* A drawing on white (dark_figures: true in the post). In dark mode, the filter turns black and white around and keeps
+   the colours, and "screen" lets the page show through where the paper was. */
+.prose-body img.drawing {
+  filter: var(--drawing-filter, none);
+  mix-blend-mode: var(--drawing-blend, normal);
 }
 
 .prose-body figure {
@@ -1600,7 +1606,7 @@ abbr[title] {
   border: 0;
 }
 
-/* ---------- related posts (written by scripts/seo.py) ---------- */
+/* ---------- related posts (written by tools/blog.py) ---------- */
 
 .related {
   margin-top: 3.5rem;
@@ -1767,8 +1773,9 @@ abbr[title] {
   color: var(--term-green);
 }
 
+/* A first line that can't be split, such as a digest, starts below the copy button. */
 .prose-body .terminal__cmd--long pre {
-  padding-right: 6.5rem;
+  padding-top: 3rem;
 }
 
 /* The line that matters. It reaches both edges of the box, also when the output scrolls sideways. */
@@ -1785,9 +1792,9 @@ abbr[title] {
 }
 
 @media (max-width: 40rem) {
-  /* Room to scroll the end of a long command out from under the button. */
+  /* Most commands are too long to share the first line with the button, so they start below it. */
   .prose-body .terminal__cmd pre {
-    padding-right: 6.5rem;
+    padding-top: 3rem;
   }
 }
 

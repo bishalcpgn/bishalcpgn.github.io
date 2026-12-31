@@ -176,7 +176,8 @@ def load_posts() -> list[Post]:
         if not m:
             post.error("no front matter: the file must start with a --- block (see README.md)")
         posts.append(post)
-    posts.sort(key=lambda p: p.date, reverse=True)
+    # Newest first. Parts of a series that share a date stay in order, with the latest part on top.
+    posts.sort(key=lambda p: (p.date, p.meta["part"] if isinstance(p.meta.get("part"), int) else 0), reverse=True)
     return posts
 
 
@@ -232,7 +233,7 @@ def terminal(session: str) -> str:
                 code += f'<mark class="terminal__key">{text}</mark>' if marked else text + "\n"
             label = '<span class="terminal__label">Output</span>'
         name = html.escape(("Command: " if kind == "cmd" else "Output of ") + command, quote=True)
-        # A long first line reaches the copy button, so it gets room to scroll out from under it.
+        # A long first line would run under the copy button, so it starts below it.
         wide = " terminal__cmd--long" if kind == "cmd" and len(lines[0]) > 71 else ""
         body += (f'<div class="terminal__{kind}{wide}">{label}'
                  f'<pre tabindex="0" role="group" aria-label="{name}"><code>{code}</code></pre></div>')
@@ -265,7 +266,8 @@ def make_markdown(post: Post) -> MarkdownIt:
             src_out, w, h = post.images[src]
             src, size = src_out, f' width="{w}" height="{h}"'
         cap = f' data-caption="{html.escape(title, quote=True)}"' if title else ""
-        return f'<img src="{html.escape(src, quote=True)}" alt="{alt}"{size}{load} decoding="async"{cap}>'
+        drawing = ' class="drawing"' if post.meta.get("dark_figures") else ""       # dark in dark mode, see main.css
+        return f'<img{drawing} src="{html.escape(src, quote=True)}" alt="{alt}"{size}{load} decoding="async"{cap}>'
 
     def fence(self, tokens, idx, options, env):
         tok = tokens[idx]
@@ -404,7 +406,7 @@ def check_post(post: Post, all_posts: list[Post]) -> None:
                 break
     for key in m:
         if key not in {"title", "description", "date", "updated", "tags", "keywords", "cover", "medium", "draft", "listen",
-                       "series", "part"}:
+                       "series", "part", "dark_figures"}:
             post.warn(f"front matter: unknown field '{key}' is ignored")
 
     part = m.get("part")

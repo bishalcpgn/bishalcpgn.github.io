@@ -46,6 +46,10 @@ jobs:
           node dev/run.cjs tests
           node dev/run.cjs labs
 
+      # The build must keep its promises: no draft online, newest post first, a mistake stops the deploy.
+      - name: Test the site build
+        run: python -m unittest discover -b tools
+
       # Fails the deploy on any error (missing image, missing title or description, broken course link, ...).
       - name: Check and build
         run: python tools/blog.py build
